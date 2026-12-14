@@ -1,7 +1,7 @@
 /* Carte du sous-marin (présente dans toutes les salles)
-   États (attribut data-etat sur #carte) : "mini" en haut à gauche, "grand" au centre.
-   Taille et position de #carte sont animées en JS (GSAP) : seules les valeurs
-   de départ de l'état mini sont ici. */
+  États (attribut data-etat sur #carte) : "mini" en haut à gauche, "grand" au centre.
+  Taille et position de #carte sont animées en JS (GSAP) : seules les valeurs
+  de départ de l'état mini sont ici. */
 
 #carte {
   position: fixed;
@@ -31,29 +31,31 @@
    Placeholder : div blanc semi-transparent, à remplacer par les SVG. */
 .carte-plan {
   position: absolute;
-  inset: 8%;
+  /* Toute la largeur du canvas, 1/3 de sa hauteur, centré verticalement
+     (le sous-marin est cadré bord à bord en largeur) */
+  inset: 33.333% 0;
   display: grid;
   place-items: center;
-  background: rgba(255, 255, 255, .55);
+  background: rgba(255, 255, 255, .25);
   border: 1px dashed #fff;
   border-radius: 8px;
   color: var(--abysse);
 }
 
-.placeholder-titre {
-  position: absolute;
-  top: .5em;
-  left: .75em;
-  font-size: .8rem;
+/* Plan en coupe : bas et hauteur recalculés en JS (positionnerPlanCoupe dans carte.js)
+   pour se caler sur la coque du sous-marin vu de profil ; valeurs ci-dessous = repli.
+   Caché au départ (GSAP gère ensuite opacity/visibility). */
+#plan-coupe {
+  inset: auto 0 0 0;
+  height: 33.333%;
+  opacity: 0;
+  visibility: hidden;
 }
-
-/* La vue en coupe est cachée au départ (GSAP gère ensuite opacity/visibility) */
-#plan-coupe { opacity: 0; visibility: hidden; }
 
 /* Escalier en colimaçon, au milieu du plan : cliquable seulement en grand */
 .carte-escalier {
-  width: 64px;
-  height: 64px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border-radius: 50%;
   font-size: .7rem;
@@ -61,8 +63,7 @@
   color: var(--texte);
 }
 
-#carte[data-etat="mini"] .carte-escalier,
-#carte[data-etat="mini"] .placeholder-titre { display: none; }
+#carte[data-etat="mini"] .carte-escalier { display: none; }
 
 /* Croix de fermeture (visible seulement en grand) */
 #carte-fermer {

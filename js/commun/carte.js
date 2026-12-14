@@ -10,6 +10,9 @@
 // La carte ne sert pas à se déplacer : on change de salle par les portes.
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPixelatedPass } from "three/addons/postprocessing/RenderPixelatedPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { gsap } from "gsap";
 import { lireEtat, sauvegarderEtat } from "./etat.js";
 
@@ -34,11 +37,32 @@ const planDessus = document.getElementById("plan-dessus");
 const planCoupe = document.getElementById("plan-coupe");
 const btnFermer = document.getElementById("carte-fermer");
 
-// Durées des animations (secondes)
-const DUREE = { fondu: 0.35, taille: 0.8, rotation: 1 };
+// ========== RÉGLAGES ==========
 
-// Marge autour du sous-marin dans le cadre (1.15 = 15 %)
-const MARGE = 1.15;
+// Durées des animations, en secondes
+const DUREE = {
+  disparitionPlan: 0.6, // fondu du plan AVANT chaque animation 3D (agrandir, pivoter, réduire)
+  apparitionPlan: 0.6,  // fondu du plan APRÈS chaque animation 3D
+  taille: 1.8,           // agrandissement / réduction de la carte (et du fond flouté)
+  rotation: 2.5,           // quart de tour vers la vue en coupe et retour
+};
+
+// Effet de pixelisation (post-processing Three.js)
+// active : false pour revenir au rendu normal
+// mini / grand : taille d'un "pixel" à l'écran (en pixels CSS) quand la carte est
+//                petite / en grand ; la valeur change en douceur pendant l'agrandissement
+// contours : intensité des contours dessinés sur les arêtes du modèle (0 = aucun)
+const PIXELISATION = { active: true, mini: 2, grand: 4, contours: 0.3 };
+
+// Part de la hauteur du sous-marin (vu de profil) occupée par la coque, kiosque exclu.
+// Sert à donner au plan en coupe la hauteur du corps du navire.
+// Mesurée sur sous-marin.glb : coque ≈ 0,375 sur 0,615 de haut. À ajuster si on change de modèle.
+const COQUE = 0.61;
+
+// ==============================
+
+// Taille de pixel actuelle (animée entre PIXELISATION.mini et PIXELISATION.grand)
+const pixel = { taille: PIXELISATION.mini };
 
 // ---------- Scène Three.js ----------
 
@@ -84,8 +108,43 @@ new GLTFLoader().load(new URL("../../models/sous-marin.glb", import.meta.url).hr
   rendre();
 });
 
+// Chaîne de rendu avec pixelisation : rendu pixelisé, puis conversion des couleurs
+const composer = new EffectComposer(renderer);
+const passePixel = new RenderPixelatedPass(pixel.taille, scene, camera, {
+  normalEdgeStrength: PIXELISATION.contours,
+  depthEdgeStrength: PIXELISATION.contours,
+});
+composer.addPass(passePixel);
+composer.addPass(new OutputPass());
+
 function rendre() {
-  renderer.render(scene, camera);
+  if (PIXELISATION.active) composer.render();
+  else renderer.render(scene, camera);
+}
+
+// Plan en coupe calé sur la coque du sous-marin vu de profil (le modèle reste centré) :
+// bas du plan = quille, hauteur du plan = corps du navire (kiosque exclu).
+function positionnerPlanCoupe(hauteurVisible) {
+  if (!dimensions) return;
+  const espaceSousQuille = (hauteurVisible - dimensions.y) / 2;
+  planCoupe.style.bottom = `${(espaceSousQuille / hauteurVisible) * 100}%`;
+  planCoupe.style.height = `${((dimensions.y * COQUE) / hauteurVisible) * 100}%`;
+}
+
+// Appliquer la taille de pixel actuelle (même rendu sur un écran haute densité)
+function appliquerPixelisation() {
+  const taille = Math.max(1, Math.round(pixel.taille * renderer.getPixelRatio()));
+  if (taille !== passePixel.pixelSize) passePixel.setPixelSize(taille);
+}
+
+// Animation de la pixelisation, jouée en même temps que le changement de taille
+function animerPixelisation(taille) {
+  return gsap.to(pixel, {
+    taille,
+    duration: DUREE.taille,
+    ease: "power3.inOut",
+    onUpdate: () => { appliquerPixelisation(); rendre(); },
+  });
 }
 
 // Adapter le rendu et le cadrage à la taille actuelle de la carte
@@ -95,21 +154,22 @@ function cadrer() {
   if (!largeur || !hauteur) return;
 
   renderer.setSize(largeur, hauteur, false);
+  composer.setPixelRatio(renderer.getPixelRatio());
+  composer.setSize(largeur, hauteur);
+  appliquerPixelisation();
   const ratio = largeur / hauteur;
 
-  // Hauteur visible : le sous-marin doit tenir en longueur, et en épaisseur
-  // dans les deux vues (largeur vue de dessus, hauteur vue en coupe).
-  let visible = 1;
-  if (dimensions) {
-    const epaisseur = Math.max(dimensions.y, dimensions.z);
-    visible = Math.max(dimensions.x / ratio, epaisseur) * MARGE;
-  }
+  // Le sous-marin est cadré bord à bord en largeur : sa longueur = largeur du canvas.
+  // Le plan vectoriel (toute la largeur, 1/3 de la hauteur) s'aligne sur ses extrémités.
+  const visible = dimensions ? dimensions.x / ratio : 1;
 
   camera.left = (-visible * ratio) / 2;
   camera.right = (visible * ratio) / 2;
   camera.top = visible / 2;
   camera.bottom = -visible / 2;
   camera.updateProjectionMatrix();
+
+  positionnerPlanCoupe(visible);
 }
 
 // La carte change de taille pendant les animations : on recadre à chaque fois
@@ -133,8 +193,8 @@ const RECT_MINI = {
 };
 
 function rectGrand() {
-  const width = Math.min(innerWidth * 0.9, 1100);
-  const height = Math.min(innerHeight * 0.8, 650);
+  const width = Math.min(innerWidth * 0.95, 1100);
+  const height = Math.min(innerHeight * 0.3, 650);
   return { width, height, top: (innerHeight - height) / 2, left: (innerWidth - width) / 2 };
 }
 
@@ -156,11 +216,12 @@ function ouvrir() {
   enAnimation = true;
 
   gsap.timeline({ onComplete: () => { enAnimation = false; btnFermer.focus(); } })
-    .to(planDessus, { autoAlpha: 0, duration: DUREE.fondu })
+    .to(planDessus, { autoAlpha: 0, duration: DUREE.disparitionPlan })
     .add(() => definirEtat("grand"))
     .to(fond, { autoAlpha: 1, duration: DUREE.taille }, "agrandir")
     .to(carte, { ...rectGrand(), duration: DUREE.taille, ease: "power3.inOut" }, "agrandir")
-    .to([planDessus, btnFermer], { autoAlpha: 1, duration: DUREE.fondu });
+    .add(animerPixelisation(PIXELISATION.grand), "agrandir")
+    .to([planDessus, btnFermer], { autoAlpha: 1, duration: DUREE.apparitionPlan });
 }
 
 function basculerVue() {
@@ -171,14 +232,14 @@ function basculerVue() {
   const [sortant, entrant] = versCoupe ? [planDessus, planCoupe] : [planCoupe, planDessus];
 
   gsap.timeline({ onComplete: () => { vue = versCoupe ? "coupe" : "dessus"; enAnimation = false; } })
-    .to(sortant, { autoAlpha: 0, duration: DUREE.fondu })
+    .to(sortant, { autoAlpha: 0, duration: DUREE.disparitionPlan })
     .to(pivot.rotation, {
       x: versCoupe ? -Math.PI / 2 : 0, // quart de tour autour de la longueur du navire
       duration: DUREE.rotation,
       ease: "power2.inOut",
       onUpdate: rendre,
     })
-    .to(entrant, { autoAlpha: 1, duration: DUREE.fondu });
+    .to(entrant, { autoAlpha: 1, duration: DUREE.apparitionPlan });
 }
 
 function fermer() {
@@ -195,12 +256,13 @@ function fermer() {
       carte.focus();
     },
   })
-    .to([planVisible, btnFermer], { autoAlpha: 0, duration: DUREE.fondu })
+    .to([planVisible, btnFermer], { autoAlpha: 0, duration: DUREE.disparitionPlan })
     .to(fond, { autoAlpha: 0, duration: DUREE.taille }, "reduire")
     .to(carte, { ...RECT_MINI, duration: DUREE.taille, ease: "power3.inOut" }, "reduire")
     .to(pivot.rotation, { x: 0, duration: DUREE.taille, ease: "power2.inOut", onUpdate: rendre }, "reduire")
+    .add(animerPixelisation(PIXELISATION.mini), "reduire")
     .add(() => definirEtat("mini"))
-    .to(planDessus, { autoAlpha: 1, duration: DUREE.fondu });
+    .to(planDessus, { autoAlpha: 1, duration: DUREE.apparitionPlan });
 }
 
 // ---------- Événements ----------
