@@ -21,21 +21,19 @@
 </head>
 <body>
   <!-- Carte : sous-marin 3D + plan vectoriel par-dessus.
-       Petite en haut à gauche, s'agrandit au clic. -->
+    Petite en haut à gauche, s'agrandit au clic. -->
   <div id="carte-fond"></div>
   <section id="carte" data-etat="mini" role="button" tabindex="0" aria-label="Ouvrir la carte du sous-marin">
     <div id="carte-3d"></div>
 
     <!-- Plan vu de dessus (placeholder : à remplacer par le SVG) -->
     <div class="carte-plan" id="plan-dessus">
-      <span class="placeholder-titre">Plan — vue de dessus</span>
-      <button class="carte-escalier" aria-label="Escalier : voir la vue en coupe">Escalier</button>
+      <button class="carte-escalier" aria-label="Escalier : voir la vue en coupe">↓</button>
     </div>
 
     <!-- Plan en coupe : étage supérieur + soute (placeholder : à remplacer par le SVG) -->
     <div class="carte-plan" id="plan-coupe">
-      <span class="placeholder-titre">Plan — vue en coupe</span>
-      <button class="carte-escalier" aria-label="Escalier : revenir à la vue de dessus">Escalier</button>
+      <button class="carte-escalier" aria-label="Escalier : revenir à la vue de dessus">↑</button>
     </div>
 
     <button id="carte-fermer" aria-label="Fermer la carte">&times;</button>
@@ -45,7 +43,7 @@
     <h1>La salle de commande</h1>
 
     <!-- Portes vers les autres salles, par exemple :
-         <a class="porte" href="commande.html">Porte vers la salle de commande</a> -->
+    <a class="porte" href="commande.html">Porte vers la salle de commande</a> -->
   </main>
 
   <script type="module" src="../js/commun/carte.js"></script>
