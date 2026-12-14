@@ -9,12 +9,12 @@
 // - Croix (ou touche Échap) : retour à la petite carte en haut à gauche.
 // La carte ne sert pas à se déplacer : on change de salle par les portes.
 import * as THREE from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPixelatedPass } from "three/addons/postprocessing/RenderPixelatedPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { gsap } from "gsap";
 import { lireEtat, sauvegarderEtat } from "./etat.js";
+import { chargerSousMarin } from "./sous-marin.js";
 
 // ---------- Salle actuelle ----------
 
@@ -89,20 +89,8 @@ const pivot = new THREE.Group();
 scene.add(pivot);
 let dimensions = null;
 
-new GLTFLoader().load(new URL("../../models/sous-marin.glb", import.meta.url).href, (gltf) => {
-  const modele = gltf.scene;
-
-  // Aligner la longueur du sous-marin sur l'axe X (horizontal à l'écran)
-  let boite = new THREE.Box3().setFromObject(modele);
-  if (boite.getSize(new THREE.Vector3()).z > boite.getSize(new THREE.Vector3()).x) {
-    modele.rotation.y = Math.PI / 2;
-    boite = new THREE.Box3().setFromObject(modele);
-  }
-
-  // Centrer le modèle sur le pivot
-  modele.position.sub(boite.getCenter(new THREE.Vector3()));
-  dimensions = boite.getSize(new THREE.Vector3());
-
+chargerSousMarin().then(({ modele, dimensions: taille }) => {
+  dimensions = taille;
   pivot.add(modele);
   cadrer();
   rendre();

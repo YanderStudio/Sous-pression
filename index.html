@@ -6,12 +6,44 @@
   <title>Sous-Pression</title>
   <link rel="stylesheet" href="css/commun.css">
   <link rel="stylesheet" href="css/accueil.css">
+
+  <!-- Librairies (CDN, versions figées). Three.js : garder le même numéro sur les deux lignes. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+      "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.15.1/+esm"
+    }
+  }
+  </script>
 </head>
 <body>
+  <!-- Scène 3D : le sous-marin juste sous la surface -->
+  <div id="scene-accueil"></div>
+
+  <!-- Icônes en haut à droite -->
+  <nav class="hud-accueil" aria-label="Options">
+    <button id="btn-parametres" class="icone" aria-label="Paramètres">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+    </button>
+    <button id="btn-son" class="icone" aria-label="Couper le son" aria-pressed="false">
+      <svg class="icone-son-actif" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="icone-son-coupe" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </nav>
+
   <main id="ecran-accueil">
-    <h1>Sous-Pression</h1>
-    <button id="btn-entrer">Entrer</button>
+    <!-- Emplacement du logo : remplacer le h1 par <img src="img/accueil/logo.png" alt="Sous-Pression"> -->
+    <div id="logo">
+      <h1>Sous-Pression</h1>
+    </div>
+
+    <button id="btn-plonger">Plonger</button>
   </main>
+
+  <!-- Écran noir de fin de plongée -->
+  <div id="fondu-noir"></div>
 
   <script type="module" src="js/accueil.js"></script>
 </body>

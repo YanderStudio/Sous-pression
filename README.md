@@ -9,19 +9,20 @@ Ne pas ouvrir le fichier en double-cliquant : les modules JS et Three.js seraien
 
 ## Parcours
 
-`index.html` (accueil) → première salle → les portes de chaque salle mènent aux autres salles (une page par salle, 9 au total).
+`index.html` (accueil, plongée) → `intro.html` (écran noir, lore) → première salle → les portes de chaque salle mènent aux autres salles (une page par salle, 9 au total).
 
 ## La carte
 
 Présente dans toutes les salles (pas sur l'accueil), en aperçu en haut à gauche.
 Au clic, le sous-marin 3D (Three.js) s'affiche en grand avec le plan des salles découvertes et « vous êtes ici ».
 La carte ne sert pas à se déplacer : on change de salle uniquement par les portes.
-Three.js n'est chargé qu'à l'ouverture de la carte, pour que les changements de salle restent rapides.
+Le modèle 3D est léger (moins d'1 Mo) et mis en cache par le navigateur : les changements de salle restent rapides.
 
 ## Arborescence
 
 ```
-index.html            page d'accueil (sans carte)
+index.html            page d'accueil (sous-marin 3D, bouton Plonger, sans carte)
+intro.html            écran noir après la plongée (lore façon visual novel)
 salles/               une page HTML par salle
   modele-salle.html   gabarit à copier pour créer une nouvelle salle
   soute.html
@@ -35,7 +36,9 @@ js/
   commun/etat.js      état du jeu partagé entre les pages (localStorage)
   commun/salles.js    liste des salles + première salle
   commun/carte.js     carte du sous-marin (Three.js)
-  accueil.js
+  commun/sous-marin.js chargement du modèle 3D (carte + accueil)
+  commun/son.js       son activé/coupé, ambiances, bruitages
+  accueil.js / intro.js
   salles/<nom>.js     code propre à chaque salle
   lib/                librairies téléchargées
 img/accueil/, img/carte/, img/salles/
