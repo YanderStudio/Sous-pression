@@ -1,0 +1,93 @@
+/* Carte du sous-marin (présente dans toutes les salles)
+   États (attribut data-etat sur #carte) : "mini" en haut à gauche, "grand" au centre.
+   Taille et position de #carte sont animées en JS (GSAP) : seules les valeurs
+   de départ de l'état mini sont ici. */
+
+#carte {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  width: 260px;
+  height: 150px;
+  z-index: 200;
+  border: 1px solid rgba(230, 241, 245, .35);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+#carte[data-etat="mini"] { cursor: pointer; }
+#carte[data-etat="mini"]:focus-visible { outline: 2px solid var(--sonar); outline-offset: 3px; }
+
+/* Canvas Three.js */
+#carte-3d,
+#carte-3d canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Plans vectoriels posés sur le sous-marin.
+   Placeholder : div blanc semi-transparent, à remplacer par les SVG. */
+.carte-plan {
+  position: absolute;
+  inset: 8%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, .55);
+  border: 1px dashed #fff;
+  border-radius: 8px;
+  color: var(--abysse);
+}
+
+.placeholder-titre {
+  position: absolute;
+  top: .5em;
+  left: .75em;
+  font-size: .8rem;
+}
+
+/* La vue en coupe est cachée au départ (GSAP gère ensuite opacity/visibility) */
+#plan-coupe { opacity: 0; visibility: hidden; }
+
+/* Escalier en colimaçon, au milieu du plan : cliquable seulement en grand */
+.carte-escalier {
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: .7rem;
+  background: var(--abysse);
+  color: var(--texte);
+}
+
+#carte[data-etat="mini"] .carte-escalier,
+#carte[data-etat="mini"] .placeholder-titre { display: none; }
+
+/* Croix de fermeture (visible seulement en grand) */
+#carte-fermer {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  font-size: 1.6rem;
+  line-height: 1;
+  border-radius: 50%;
+  background: rgba(11, 26, 36, .8);
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Fond derrière la carte en grand : flou + voile noir */
+#carte-fond {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: rgba(0, 0, 0, .6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+}

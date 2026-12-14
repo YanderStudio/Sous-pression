@@ -1,0 +1,7 @@
+/* Mise en page commune à toutes les salles */
+
+.salle {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+}

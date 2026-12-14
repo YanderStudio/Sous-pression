@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sous-Pression — La soute</title>
+  <link rel="stylesheet" href="../css/commun.css">
+  <link rel="stylesheet" href="../css/salle.css">
+  <link rel="stylesheet" href="../css/carte.css">
+
+  <!-- Librairies (CDN, versions figées). Three.js : garder le même numéro sur les deux lignes. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+      "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.15.1/+esm"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- Carte : sous-marin 3D + plan vectoriel par-dessus.
+       Petite en haut à gauche, s'agrandit au clic. -->
+  <div id="carte-fond"></div>
+  <section id="carte" data-etat="mini" role="button" tabindex="0" aria-label="Ouvrir la carte du sous-marin">
+    <div id="carte-3d"></div>
+
+    <!-- Plan vu de dessus (placeholder : à remplacer par le SVG) -->
+    <div class="carte-plan" id="plan-dessus">
+      <span class="placeholder-titre">Plan — vue de dessus</span>
+      <button class="carte-escalier" aria-label="Escalier : voir la vue en coupe">Escalier</button>
+    </div>
+
+    <!-- Plan en coupe : étage supérieur + soute (placeholder : à remplacer par le SVG) -->
+    <div class="carte-plan" id="plan-coupe">
+      <span class="placeholder-titre">Plan — vue en coupe</span>
+      <button class="carte-escalier" aria-label="Escalier : revenir à la vue de dessus">Escalier</button>
+    </div>
+
+    <button id="carte-fermer" aria-label="Fermer la carte">&times;</button>
+  </section>
+
+  <main class="salle" id="salle-soute" data-salle="soute">
+    <h1>La soute</h1>
+
+    <!-- Portes vers les autres salles, par exemple :
+         <a class="porte" href="commande.html">Porte vers la salle de commande</a> -->
+  </main>
+
+  <script type="module" src="../js/commun/carte.js"></script>
+  <script type="module" src="../js/salles/soute.js"></script>
+</body>
+</html>
