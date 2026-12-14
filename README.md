@@ -68,3 +68,21 @@ Librairies chargées par CDN (import map) ou copiées dans `js/lib/`.
 - `main` : version en ligne (GitHub Pages)
 - `dev` : intégration du travail de l'équipe
 - une branche par fonctionnalité, créée depuis `dev`, puis fusionnée dans `dev`
+
+## Déclaration d'utilisation de l'IA
+
+Par souci de transparence, voici comment l'intelligence artificielle a été utilisée dans ce projet.
+
+**Partie technique.** Nous avons utilisé une IA générative (Claude, d'Anthropic, via Claude Code) comme assistant de développement : mise en place de l'arborescence, intégration de Three.js et GSAP, logique de la carte, de la page d'accueil et du son. Le projet devait être réalisé en trois jours, et l'IA nous a permis d'aller plus vite sur ces aspects techniques. Chaque modification a été relue, testée et ajustée par l'équipe avant d'être intégrée : rien n'a été ajouté au projet sans relecture humaine.
+
+**Partie créative.** L'IA n'a pratiquement pas servi au processus créatif, sinon comme source d'inspiration ponctuelle. L'univers, le scénario, les énigmes et la direction artistique viennent de l'équipe. Un storyboard et plusieurs croquis ont été réalisés à la main en amont du développement.
+
+## Crédits des ressources externes
+
+Certaines ressources n'ont pas été créées par l'équipe et proviennent de sources en ligne :
+
+| Ressource | Fichier | Auteur | Source | Licence |
+| --- | --- | --- | --- | --- |
+| Modèle 3D du sous-marin (Yasen-M) | `models/sous-marin.glb` | *à compléter* | Sketchfab (*lien à compléter*) | *à compléter* |
+
+Les effets sonores, musiques, images et autres ressources externes ajoutés par la suite seront crédités dans ce tableau de la même manière.
