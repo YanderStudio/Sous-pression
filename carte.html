@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sous-Pression — Carte du sous-marin</title>
+  <link rel="stylesheet" href="css/commun.css">
+  <link rel="stylesheet" href="css/carte.css">
+
+  <!-- Three.js depuis un CDN, version figée : garder le même numéro sur les deux lignes -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="scene-carte"></div>
+
+  <script type="module" src="js/carte.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+/* Carte 3D du sous-marin : le canvas Three.js occupe tout l'écran */
+
+body { overflow: hidden; }
+#scene-carte { position: fixed; inset: 0; }
