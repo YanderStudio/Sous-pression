@@ -6,13 +6,32 @@
   <title>Sous-Pression — La soute</title>
   <link rel="stylesheet" href="../css/commun.css">
   <link rel="stylesheet" href="../css/salle.css">
+  <link rel="stylesheet" href="../css/carte.css">
+
+  <!-- Three.js (pour la carte), chargé seulement à l'ouverture de la carte.
+       Version figée : garder le même numéro sur les deux lignes. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+    }
+  }
+  </script>
 </head>
 <body>
-  <main class="salle" id="salle-soute">
+  <!-- Carte : aperçu en haut à gauche + vue ouverte en plein écran -->
+  <button id="carte-apercu" aria-label="Ouvrir la carte du sous-marin">Carte</button>
+  <div id="carte-ouverte" hidden></div>
+
+  <main class="salle" id="salle-soute" data-salle="soute">
     <h1>La soute</h1>
-    <a href="../carte.html">Retour à la carte</a>
+
+    <!-- Portes vers les autres salles, par exemple :
+         <a class="porte" href="commande.html">Porte vers la salle de commande</a> -->
   </main>
 
+  <script type="module" src="../js/commun/carte.js"></script>
   <script type="module" src="../js/salles/soute.js"></script>
 </body>
 </html>

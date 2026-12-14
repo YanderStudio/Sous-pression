@@ -9,13 +9,19 @@ Ne pas ouvrir le fichier en double-cliquant : les modules JS et Three.js seraien
 
 ## Parcours
 
-`index.html` (accueil) → `carte.html` (sous-marin en 3D, Three.js) → `salles/<nom>.html` (une page par salle, 9 au total)
+`index.html` (accueil) → première salle → les portes de chaque salle mènent aux autres salles (une page par salle, 9 au total).
+
+## La carte
+
+Présente dans toutes les salles (pas sur l'accueil), en aperçu en haut à gauche.
+Au clic, le sous-marin 3D (Three.js) s'affiche en grand avec le plan des salles découvertes et « vous êtes ici ».
+La carte ne sert pas à se déplacer : on change de salle uniquement par les portes.
+Three.js n'est chargé qu'à l'ouverture de la carte, pour que les changements de salle restent rapides.
 
 ## Arborescence
 
 ```
-index.html            page d'accueil
-carte.html            carte 3D du sous-marin (seule page qui charge Three.js)
+index.html            page d'accueil (sans carte)
 salles/               une page HTML par salle
   modele-salle.html   gabarit à copier pour créer une nouvelle salle
   soute.html
@@ -23,21 +29,30 @@ salles/               une page HTML par salle
   machines.html
 css/
   commun.css          couleurs, typo, boutons (toutes les pages)
-  accueil.css / carte.css / salle.css
+  accueil.css / salle.css
+  carte.css           aperçu + carte ouverte (HUD des salles)
 js/
   commun/etat.js      état du jeu partagé entre les pages (localStorage)
-  accueil.js / carte.js
+  commun/salles.js    liste des salles + première salle
+  commun/carte.js     carte du sous-marin (Three.js)
+  accueil.js
   salles/<nom>.js     code propre à chaque salle
   lib/                librairies téléchargées
-img/accueil/, img/salles/
+img/accueil/, img/carte/, img/salles/
 sons/ambiances/, sons/effets/
 models/               modèles 3D .glb (ex. sous-marin.glb)
 ```
 
 ## Ajouter une salle
 
-1. Copier `salles/modele-salle.html` en `salles/<nom>.html` et `js/salles/modele-salle.js` en `js/salles/<nom>.js`.
-2. Dans le HTML, changer le titre, l'`id` et le chemin du script.
+1. Copier `salles/modele-salle.html` en `salles/<id>.html` et `js/salles/modele-salle.js` en `js/salles/<id>.js`.
+2. Dans le HTML, changer le titre, le `<h1>`, l'`id`, le `data-salle` et le chemin du dernier script.
+3. Ajouter la salle dans `js/commun/salles.js`.
+
+## GitHub Pages
+
+Le site doit tourner tel quel sur GitHub Pages : pas de Node ni d'étape de build.
+Librairies chargées par CDN (import map) ou copiées dans `js/lib/`.
 
 ## Conventions
 

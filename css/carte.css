@@ -1,4 +1,23 @@
-/* Carte 3D du sous-marin : le canvas Three.js occupe tout l'écran */
+/* Carte du sous-marin (HUD présent dans toutes les salles) */
 
-body { overflow: hidden; }
-#scene-carte { position: fixed; inset: 0; }
+/* Aperçu en haut à gauche */
+#carte-apercu {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 100;
+  width: 160px;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 50%;
+}
+
+/* Carte ouverte en plein écran (sous-marin 3D + plan par-dessus) */
+#carte-ouverte {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: var(--abysse);
+}
+
+#carte-ouverte[hidden] { display: none; }
