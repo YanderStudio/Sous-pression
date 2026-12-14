@@ -9,4 +9,4 @@ export const SALLES = [
 ];
 
 // Salle où arrive le joueur en quittant l'accueil
-export const PREMIERE_SALLE = "soute";
+export const PREMIERE_SALLE = "commande";
