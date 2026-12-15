@@ -47,20 +47,21 @@ const PIXELISATION = { active: true, taille: 4 };
 
 // Durées de la plongée, en secondes
 const DUREE = {
-  disparitionInterface: 0.6, // logo, bouton et icônes
+  disparitionInterface: 0.3, // logo, bouton et icônes
   plongee: 4,                // descente du sous-marin et de la caméra
-  fonduNoir: 1.2,            // passage au noir à la fin
+  fonduNoir: 0.3,            // passage au noir à la fin
 };
 
 // Sons (fichiers à déposer dans sons/ ; sans fichier, rien n'est joué)
 const SONS = {
   ambiance: "sons/ambiances/sous-la-surface.mp3",
-  plongee: "sons/effets/plongee.mp3",   // joué au clic sur "Plonger"
-  submerge: "sons/effets/submerge.mp3", // joué juste après (voir DECALAGE_SUBMERGE)
+  plongee: "sons/effets/plongee.mp3",
+  submerge: "sons/effets/submerge.mp3",
 };
 
-// Décalage entre le son "plongee" et le son "submerge", en secondes
-const DECALAGE_SUBMERGE = 1;
+// Moment où chaque son de plongée démarre, en secondes après le clic sur "Plonger".
+// On ne change de page qu'une fois "submerge" terminé.
+const DEPART_SONS = { plongee: 0.5, submerge: 1.5 };
 
 // Page affichée après la plongée
 const PAGE_SUIVANTE = "intro.html";
@@ -291,13 +292,23 @@ btnPlonger.addEventListener("click", () => {
 
   // Nouvelle partie : on repart d'un état de jeu vierge
   reinitialiserEtat();
-  effet(SONS.plongee);
-  gsap.delayedCall(DECALAGE_SUBMERGE, () => effet(SONS.submerge));
+  let sonSubmerge = null;
+  gsap.delayedCall(DEPART_SONS.plongee, () => effet(SONS.plongee));
+  gsap.delayedCall(DEPART_SONS.submerge, () => { sonSubmerge = effet(SONS.submerge); });
+
+  // Page suivante à la fin de l'animation, mais pas avant la fin du son "submerge"
+  const pageSuivante = () => {
+    if (sonSubmerge && !sonSubmerge.paused && !sonSubmerge.ended) {
+      sonSubmerge.addEventListener("ended", pageSuivante, { once: true });
+      return;
+    }
+    location.href = PAGE_SUIVANTE;
+  };
 
   const brouillard = { densite: BROUILLARD.surface };
   const couleurFond = new THREE.Color(EAU.fond);
 
-  gsap.timeline({ onComplete: () => { location.href = PAGE_SUIVANTE; } })
+  gsap.timeline({ onComplete: pageSuivante })
     // L'interface disparaît
     .to(["#logo", "#btn-plonger", ".hud-accueil"], { autoAlpha: 0, duration: DUREE.disparitionInterface })
     // Le sous-marin pique du nez et coule
