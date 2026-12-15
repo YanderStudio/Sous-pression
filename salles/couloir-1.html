@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sous-Pression — Le couloir, côté poupe</title>
+  <link rel="stylesheet" href="../css/commun.css">
+  <link rel="stylesheet" href="../css/salle.css">
+  <link rel="stylesheet" href="../css/carte.css">
+
+  <!-- Librairies (CDN, versions figées). Three.js : garder le même numéro sur les deux lignes. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+      "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.15.1/+esm"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- Carte : sous-marin 3D + plan vectoriel par-dessus.
+       Petite en haut à gauche, s'agrandit au clic. -->
+  <div id="carte-fond"></div>
+  <section id="carte" data-etat="mini" role="button" tabindex="0" aria-label="Ouvrir la carte du sous-marin">
+    <div id="carte-3d"></div>
+
+    <!-- Plan vu de dessus (étage 1) : SVG img/carte/plan-dessus.svg, inséré par carte.js -->
+    <div class="carte-plan" id="plan-dessus"></div>
+
+    <!-- Plan en coupe (étage 1 + soute) : SVG img/carte/plan-coupe.svg, inséré par carte.js -->
+    <div class="carte-plan" id="plan-coupe"></div>
+
+    <button id="carte-fermer" aria-label="Fermer la carte">&times;</button>
+  </section>
+
+  <main class="salle" id="salle-couloir-1" data-salle="couloir-1">
+    <h1 class="salle-titre">Le couloir, côté poupe</h1>
+
+    <!-- Vue de la salle : capture de la scène 3D, point de vue CAM_8.
+         Quand la capture est prête : la mettre dans img/salles/couloir-1.jpg
+         et ajouter style="background-image: url(../img/salles/couloir-1.jpg)" ci-dessous. -->
+    <div class="salle-vue" data-cam="CAM_8"></div>
+
+    <!-- Portes vers les salles voisines (à placer sur la capture plus tard) -->
+    <nav class="portes" aria-label="Portes">
+      <a class="porte" href="batteries.html">Porte étanche vers la salle des batteries</a>
+      <a class="porte" href="commande.html">Porte vers la salle des commandes</a>
+      <a class="porte" href="poste-central.html">Porte vers le poste central</a>
+      <a class="porte" href="couloir-2.html">Avancer vers le milieu du couloir</a>
+    </nav>
+  </main>
+
+  <script type="module" src="../js/commun/carte.js"></script>
+  <script type="module" src="../js/salles/couloir-1.js"></script>
+</body>
+</html>

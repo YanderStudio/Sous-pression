@@ -36,10 +36,17 @@
   </section>
 
   <main class="salle" id="salle-machines" data-salle="machines">
-    <h1>La salle des machines</h1>
+    <h1 class="salle-titre">La salle des machines</h1>
 
-    <!-- Portes vers les autres salles, par exemple :
-         <a class="porte" href="commande.html">Porte vers la salle de commande</a> -->
+    <!-- Vue de la salle : capture de la scène 3D, point de vue CAM_5.
+         Quand la capture est prête : la mettre dans img/salles/machines.jpg
+         et ajouter style="background-image: url(../img/salles/machines.jpg)" ci-dessous. -->
+    <div class="salle-vue" data-cam="CAM_5"></div>
+
+    <!-- Portes vers les salles voisines (à placer sur la capture plus tard) -->
+    <nav class="portes" aria-label="Portes">
+      <a class="porte" href="couloir-2.html">Porte vers le couloir</a>
+    </nav>
   </main>
 
   <script type="module" src="../js/commun/carte.js"></script>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sous-Pression — La salle de commande</title>
+  <title>Sous-Pression — La salle des commandes</title>
   <link rel="stylesheet" href="../css/commun.css">
   <link rel="stylesheet" href="../css/salle.css">
   <link rel="stylesheet" href="../css/carte.css">
@@ -21,7 +21,7 @@
 </head>
 <body>
   <!-- Carte : sous-marin 3D + plan vectoriel par-dessus.
-    Petite en haut à gauche, s'agrandit au clic. -->
+       Petite en haut à gauche, s'agrandit au clic. -->
   <div id="carte-fond"></div>
   <section id="carte" data-etat="mini" role="button" tabindex="0" aria-label="Ouvrir la carte du sous-marin">
     <div id="carte-3d"></div>
@@ -36,10 +36,17 @@
   </section>
 
   <main class="salle" id="salle-commande" data-salle="commande">
-    <h1>La salle de commande</h1>
+    <h1 class="salle-titre">La salle des commandes</h1>
 
-    <!-- Portes vers les autres salles, par exemple :
-    <a class="porte" href="commande.html">Porte vers la salle de commande</a> -->
+    <!-- Vue de la salle : capture de la scène 3D, point de vue CAM_2.
+         Quand la capture est prête : la mettre dans img/salles/commande.jpg
+         et ajouter style="background-image: url(../img/salles/commande.jpg)" ci-dessous. -->
+    <div class="salle-vue" data-cam="CAM_2"></div>
+
+    <!-- Portes vers les salles voisines (à placer sur la capture plus tard) -->
+    <nav class="portes" aria-label="Portes">
+      <a class="porte" href="couloir-1.html">Porte vers le couloir</a>
+    </nav>
   </main>
 
   <script type="module" src="../js/commun/carte.js"></script>
