@@ -1,20 +1,22 @@
 // Carte du sous-marin, présente dans toutes les salles (pas sur l'accueil).
 //
-// - Petite en haut à gauche : sous-marin 3D vu de dessus + plan vectoriel par-dessus.
-// - Clic : le plan disparaît en fondu, la carte s'agrandit au centre (fond flouté
+// - Petite en haut à gauche : sous-marin 3D vu de dessus seul (plan masqué).
+// - Clic : la carte s'agrandit au centre (fond flouté
 //   et assombri derrière), puis le plan revient.
-// - Clic sur l'escalier : le plan disparaît, le sous-marin pivote d'un quart de tour
-//   pour montrer sa tranche, puis le plan en coupe (étage supérieur + soute) apparaît.
-//   Recliquer sur l'escalier fait l'inverse.
+// - Clic sur l'escalier de la soute (plan de l'étage 1) : le plan disparaît, le sous-marin
+//   pivote d'un quart de tour pour montrer sa tranche, puis le plan en coupe (étage 1 +
+//   soute) apparaît. Clic sur l'étage 1 dans la vue en coupe : retour à la vue de dessus.
+// - La zone de la salle actuelle est éclairée ; les autres s'éclairent au survol.
 // - Croix (ou touche Échap) : retour à la petite carte en haut à gauche.
 // La carte ne sert pas à se déplacer : on change de salle par les portes.
 import * as THREE from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPixelatedPass } from "three/addons/postprocessing/RenderPixelatedPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { gsap } from "gsap";
 import { lireEtat, sauvegarderEtat } from "./etat.js";
+import { chargerSousMarin } from "./sous-marin.js";
+import { SALLES } from "./salles.js";
 
 // ---------- Salle actuelle ----------
 
@@ -37,6 +39,58 @@ const planDessus = document.getElementById("plan-dessus");
 const planCoupe = document.getElementById("plan-coupe");
 const btnFermer = document.getElementById("carte-fermer");
 
+// ---------- Plans vectoriels (SVG) ----------
+
+// Les SVG sont insérés directement dans la page (et non en <img>) pour que le CSS
+// puisse éclairer les zones et que l'escalier soit cliquable.
+const PLANS = [
+  [planDessus, "../../img/carte/plan-dessus.svg"],
+  [planCoupe, "../../img/carte/plan-coupe.svg"],
+];
+
+// Zone de la salle actuelle (voir js/commun/salles.js)
+const zoneActuelle = SALLES.find((s) => s.id === salleActuelle)?.zone;
+
+async function chargerPlans() {
+  await Promise.all(PLANS.map(async ([conteneur, chemin]) => {
+    const reponse = await fetch(new URL(chemin, import.meta.url));
+    conteneur.innerHTML = await reponse.text();
+    // Proportions lues dans le SVG lui-même : si le dessin change de taille, rien à modifier ici
+    const { width, height } = conteneur.querySelector("svg").viewBox.baseVal;
+    conteneur.style.aspectRatio = `${width} / ${height}`;
+  }));
+
+  // Vous êtes ici : la zone de la salle sur le plan de l'étage 1, ou la soute ;
+  // dans la vue en coupe, l'étage 1 est éclairé si la salle s'y trouve.
+  if (zoneActuelle) {
+    document.querySelectorAll(`.zone[data-zone="${zoneActuelle}"]`).forEach((z) => z.classList.add("ici"));
+    if (zoneActuelle !== "Soute") planCoupe.querySelector('.zone[data-zone="E1"]')?.classList.add("ici");
+  }
+
+  // Boutons du plan (escalier de la soute, étage 1 de la vue en coupe)
+  for (const bouton of document.querySelectorAll(".zone-bouton")) {
+    bouton.addEventListener("click", (e) => {
+      if (carte.dataset.etat !== "grand") return; // en petit, le clic ouvre la carte
+      e.stopPropagation();
+      basculerVue();
+    });
+    bouton.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        bouton.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      }
+    });
+  }
+  activerBoutonsPlan(carte.dataset.etat === "grand");
+}
+
+// Les boutons du plan ne sont atteignables au clavier que carte ouverte
+function activerBoutonsPlan(actifs) {
+  document.querySelectorAll(".zone-bouton").forEach((b) => b.setAttribute("tabindex", actifs ? "0" : "-1"));
+}
+
+chargerPlans();
+
 // ========== RÉGLAGES ==========
 
 // Durées des animations, en secondes
@@ -54,10 +108,6 @@ const DUREE = {
 // contours : intensité des contours dessinés sur les arêtes du modèle (0 = aucun)
 const PIXELISATION = { active: true, mini: 2, grand: 4, contours: 0.3 };
 
-// Part de la hauteur du sous-marin (vu de profil) occupée par la coque, kiosque exclu.
-// Sert à donner au plan en coupe la hauteur du corps du navire.
-// Mesurée sur sous-marin.glb : coque ≈ 0,375 sur 0,615 de haut. À ajuster si on change de modèle.
-const COQUE = 0.61;
 
 // ==============================
 
@@ -89,20 +139,8 @@ const pivot = new THREE.Group();
 scene.add(pivot);
 let dimensions = null;
 
-new GLTFLoader().load(new URL("../../models/sous-marin.glb", import.meta.url).href, (gltf) => {
-  const modele = gltf.scene;
-
-  // Aligner la longueur du sous-marin sur l'axe X (horizontal à l'écran)
-  let boite = new THREE.Box3().setFromObject(modele);
-  if (boite.getSize(new THREE.Vector3()).z > boite.getSize(new THREE.Vector3()).x) {
-    modele.rotation.y = Math.PI / 2;
-    boite = new THREE.Box3().setFromObject(modele);
-  }
-
-  // Centrer le modèle sur le pivot
-  modele.position.sub(boite.getCenter(new THREE.Vector3()));
-  dimensions = boite.getSize(new THREE.Vector3());
-
+chargerSousMarin().then(({ modele, dimensions: taille }) => {
+  dimensions = taille;
   pivot.add(modele);
   cadrer();
   rendre();
@@ -122,13 +160,13 @@ function rendre() {
   else renderer.render(scene, camera);
 }
 
-// Plan en coupe calé sur la coque du sous-marin vu de profil (le modèle reste centré) :
-// bas du plan = quille, hauteur du plan = corps du navire (kiosque exclu).
+// Plan en coupe calé sur la quille du sous-marin vu de profil (le modèle reste centré).
+// Sa hauteur suit les proportions du SVG (voir carte.css), ce qui correspond à peu près
+// au corps du navire.
 function positionnerPlanCoupe(hauteurVisible) {
   if (!dimensions) return;
   const espaceSousQuille = (hauteurVisible - dimensions.y) / 2;
   planCoupe.style.bottom = `${(espaceSousQuille / hauteurVisible) * 100}%`;
-  planCoupe.style.height = `${((dimensions.y * COQUE) / hauteurVisible) * 100}%`;
 }
 
 // Appliquer la taille de pixel actuelle (même rendu sur un écran haute densité)
@@ -200,6 +238,7 @@ function rectGrand() {
 
 function definirEtat(etat) {
   carte.dataset.etat = etat;
+  activerBoutonsPlan(etat === "grand");
   if (etat === "mini") {
     carte.setAttribute("role", "button");
     carte.setAttribute("tabindex", "0");
@@ -215,8 +254,8 @@ function ouvrir() {
   if (enAnimation || carte.dataset.etat !== "mini") return;
   enAnimation = true;
 
+  // En petit, le plan est masqué (trop déformé) : la carte s'agrandit directement
   gsap.timeline({ onComplete: () => { enAnimation = false; btnFermer.focus(); } })
-    .to(planDessus, { autoAlpha: 0, duration: DUREE.disparitionPlan })
     .add(() => definirEtat("grand"))
     .to(fond, { autoAlpha: 1, duration: DUREE.taille }, "agrandir")
     .to(carte, { ...rectGrand(), duration: DUREE.taille, ease: "power3.inOut" }, "agrandir")
@@ -261,8 +300,7 @@ function fermer() {
     .to(carte, { ...RECT_MINI, duration: DUREE.taille, ease: "power3.inOut" }, "reduire")
     .to(pivot.rotation, { x: 0, duration: DUREE.taille, ease: "power2.inOut", onUpdate: rendre }, "reduire")
     .add(animerPixelisation(PIXELISATION.mini), "reduire")
-    .add(() => definirEtat("mini"))
-    .to(planDessus, { autoAlpha: 1, duration: DUREE.apparitionPlan });
+    .add(() => definirEtat("mini")); // le plan reste masqué en petit
 }
 
 // ---------- Événements ----------
@@ -274,13 +312,6 @@ carte.addEventListener("keydown", (e) => {
     ouvrir();
   }
 });
-
-for (const escalier of document.querySelectorAll(".carte-escalier")) {
-  escalier.addEventListener("click", (e) => {
-    e.stopPropagation();
-    basculerVue();
-  });
-}
 
 btnFermer.addEventListener("click", (e) => {
   e.stopPropagation();
