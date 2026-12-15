@@ -44,6 +44,59 @@ export function ambiance(src, { volume = 0.5 } = {}) {
   return piste;
 }
 
+// ---------- Ambiances qui continuent d'une page à l'autre ----------
+// Chaque page est un fichier HTML à part : le son s'arrête forcément au changement
+// de page. Pour donner l'impression qu'il continue, on retient où en était chaque
+// ambiance en quittant la page, et la page suivante la reprend au même endroit.
+//
+//   const pistes = ambiancesContinues([{ fichier: "sons/ambiances/alarme.mp3", volume: 0.5 }]);
+//   ... et sur la page suivante : const pistes = reprendreAmbiances();
+
+const CLE_AMBIANCES = "sous-pression-ambiances";
+
+// Lance des ambiances en boucle et les rend « continues » (voir reprendreAmbiances)
+export function ambiancesContinues(liste, { depuis = [] } = {}) {
+  const pistes = liste.map(({ fichier, volume }, i) => {
+    const piste = ambiance(new URL(fichier, location.href).href, { volume });
+    piste.volumeDeBase = volume; // retenu tel quel, même si on baisse le volume ensuite
+    // Reprise : on se cale là où en était le son, plus le temps du changement de page
+    const temps = depuis[i];
+    if (temps !== undefined) {
+      const caler = () => { piste.currentTime = temps % (piste.duration || Infinity); };
+      if (piste.readyState >= 1) caler();
+      else piste.addEventListener("loadedmetadata", caler, { once: true });
+    }
+    return piste;
+  });
+
+  addEventListener("pagehide", () => {
+    sessionStorage.setItem(CLE_AMBIANCES, JSON.stringify({
+      quitte: Date.now(),
+      pistes: pistes.map((p) => ({ fichier: p.src, volume: p.volumeDeBase, temps: p.currentTime })),
+    }));
+  });
+  return pistes;
+}
+
+// Reprend les ambiances de la page précédente (rien si on arrive directement sur la page)
+export function reprendreAmbiances() {
+  const sauvegarde = JSON.parse(sessionStorage.getItem(CLE_AMBIANCES) || "null");
+  if (!sauvegarde) return [];
+  const ecart = (Date.now() - sauvegarde.quitte) / 1000;
+  return ambiancesContinues(sauvegarde.pistes, { depuis: sauvegarde.pistes.map((p) => p.temps + ecart) });
+}
+
+// Arrête les ambiances continues : la page suivante ne les reprendra pas
+export function arreterAmbiancesContinues() {
+  sessionStorage.removeItem(CLE_AMBIANCES);
+}
+
+// Télécharge des sons à l'avance (ex. ceux de la page suivante) pour qu'ils
+// démarrent sans attendre quand on y arrive
+export function precharger(fichiers) {
+  for (const fichier of fichiers) fetch(fichier).catch(() => {});
+}
+
 // Son ponctuel (bruitage). Rien n'est joué si le son est coupé.
 export function effet(src, { volume = 1 } = {}) {
   if (!actif) return null;

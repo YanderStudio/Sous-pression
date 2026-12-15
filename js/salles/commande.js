@@ -1,6 +1,7 @@
 // Salle : La salle des commandes
 import { lireEtat, sauvegarderEtat } from "../commun/etat.js";
 import { afficherSceneSalle } from "../commun/scene-salle.js";
+import { reprendreAmbiances } from "../commun/son.js";
 
 // ===== RÉGLAGES DE LA SCÈNE 3D =====
 
@@ -20,10 +21,28 @@ const SCENE = {
   // Puissance des lampes de Blender : exportées en watts, elles sont beaucoup trop fortes
   // dans le navigateur, d'où ce petit multiplicateur (1 = valeurs du fichier)
   intensiteLampes: 0.004,
+
+  // Lampes qui clignotent (noms des lampes / matériaux dans Blender, voir js/commun/scene-salle.js).
+  // Le modèle va changer : si les noms changent, mettre les nouveaux ici.
+  clignotements: [
+    // Éclairage de secours rouge : flash toutes les 2 s, comme la lumière d'alarme de l'intro
+    {
+      lampes: ["secours"],
+      materiaux: ["Ampoule rouge", "Lampe porte rouge"],
+      mode: "alarme",
+      periode: 2,
+      minimum: 0.15,
+    },
+    // Plafonniers sur l'alimentation de secours : ils grésillent
+    { lampes: ["plafonnier"], mode: "gresille", minimum: 0.1 },
+  ],
 };
 
 // ===================================
 
 afficherSceneSalle(document.querySelector(".salle-vue"), SCENE);
+
+// Sons d'ambiance de l'intro (alarme, bruit de fond) : ils continuent ici
+reprendreAmbiances();
 
 // À faire : objets cliquables, énigme, déblocage de la salle suivante

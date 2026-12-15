@@ -33,7 +33,72 @@ const PAR_DEFAUT = {
   lumiereAmbiante: 0.4,
   // Multiplie la puissance des lampes venues de Blender (1 = valeurs du fichier)
   intensiteLampes: 1,
+  // Lampes qui clignotent (voir js/salles/commande.js pour un exemple). Pour chaque groupe :
+  //   lampes    : morceaux de nom des lampes de Blender concernées (majuscules ignorées)
+  //   materiaux : noms des matériaux lumineux (ampoules…) qui clignotent avec elles
+  //   mode      : "alarme" (flash régulier toutes les `periode` secondes)
+  //               ou "gresille" (néon fatigué qui saute de temps en temps)
+  //   minimum   : luminosité quand la lampe est « éteinte » (0 à 1)
+  // Si le modèle change et qu'aucun nom ne correspond, rien ne clignote (pas d'erreur).
+  clignotements: [],
 };
+
+// Vrai si `nom` contient un des morceaux de texte de `motifs`
+function correspond(nom, motifs) {
+  if (!motifs || !nom) return false;
+  return [].concat(motifs).some((motif) => nom.toLowerCase().includes(motif.toLowerCase()));
+}
+
+// Forme d'un flash d'alarme sur une période (p de 0 à 1) : monte, redescend, puis reste éteint.
+// Même rythme que la lumière rouge de l'intro (voir intro.css, @keyframes gyrophare).
+function flashAlarme(p) {
+  const doux = (x) => x * x * (3 - 2 * x);
+  if (p < 0.25) return doux(p / 0.25);
+  if (p < 0.6) return 1 - doux((p - 0.25) / 0.35);
+  return 0;
+}
+
+// Prépare les groupes de lampes qui clignotent
+function preparerClignotements(racine, groupes) {
+  return groupes.map((groupe) => {
+    const lampes = [];
+    const materiaux = new Map();
+    racine.traverse((objet) => {
+      if (objet.isLight && correspond(objet.name, groupe.lampes)) {
+        lampes.push({ lampe: objet, base: objet.intensity });
+      }
+      if (objet.isMesh) {
+        for (const m of [].concat(objet.material)) {
+          if (!materiaux.has(m) && correspond(m.name, groupe.materiaux)) materiaux.set(m, m.emissiveIntensity);
+        }
+      }
+    });
+    return {
+      mode: groupe.mode ?? "alarme",
+      periode: groupe.periode ?? 2,
+      minimum: groupe.minimum ?? 0,
+      lampes,
+      materiaux: [...materiaux].map(([materiau, base]) => ({ materiau, base })),
+      gresille: { niveau: 1, jusqua: 0 },
+    };
+  }).filter((g) => g.lampes.length || g.materiaux.length);
+}
+
+// Luminosité d'un groupe (0 à 1) au temps t (secondes)
+function niveauClignotement(groupe, t) {
+  if (groupe.mode === "gresille") {
+    const etat = groupe.gresille;
+    if (t >= etat.jusqua) {
+      // Le plus souvent allumé ; parfois une courte coupure
+      const coupure = etat.niveau === 1 && Math.random() < 0.35;
+      etat.niveau = coupure ? groupe.minimum + Math.random() * (0.5 - groupe.minimum / 2) : 1;
+      etat.jusqua = t + (coupure ? 0.04 + Math.random() * 0.12 : 0.2 + Math.random() * 2.5);
+    }
+    return etat.niveau;
+  }
+  const p = (t % groupe.periode) / groupe.periode;
+  return groupe.minimum + (1 - groupe.minimum) * flashAlarme(p);
+}
 
 export async function afficherSceneSalle(conteneur, options) {
   const reglages = {
@@ -65,6 +130,8 @@ export async function afficherSceneSalle(conteneur, options) {
   gltf.scene.traverse((objet) => {
     if (objet.isLight) objet.intensity *= reglages.intensiteLampes;
   });
+
+  const clignotements = preparerClignotements(gltf.scene, reglages.clignotements);
 
   // Caméra cherchée par son nom (celui de l'objet dans Blender), sinon la première du fichier
   let camera = gltf.cameras.find((c) => c.name === reglages.camera || c.parent?.name === reglages.camera)
@@ -144,6 +211,17 @@ export async function afficherSceneSalle(conteneur, options) {
       rotation.set(-actuel.y * angle, -actuel.x * angle, 0);
       decalage.setFromEuler(rotation);
       camera.quaternion.copy(orientationBase).multiply(decalage);
+      aRendre = true;
+    }
+
+    // Lampes qui clignotent : on redessine à chaque image
+    if (clignotements.length) {
+      const t = performance.now() / 1000;
+      for (const groupe of clignotements) {
+        const niveau = niveauClignotement(groupe, t);
+        for (const { lampe, base } of groupe.lampes) lampe.intensity = base * niveau;
+        for (const { materiau, base } of groupe.materiaux) materiau.emissiveIntensity = base * niveau;
+      }
       aRendre = true;
     }
 

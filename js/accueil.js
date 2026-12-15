@@ -11,7 +11,7 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { gsap } from "gsap";
 import { chargerSousMarin } from "./commun/sous-marin.js";
 import { reinitialiserEtat } from "./commun/etat.js";
-import { ambiance, effet, brancherBoutonSon } from "./commun/son.js";
+import { ambiance, effet, brancherBoutonSon, precharger, arreterAmbiancesContinues } from "./commun/son.js";
 
 // ========== RÉGLAGES ==========
 
@@ -57,6 +57,8 @@ const SONS = {
   ambiance: "sons/ambiances/sous-la-surface.mp3",
   plongee: "sons/effets/plongee.mp3",
   submerge: "sons/effets/submerge.mp3",
+  // Sons de la page d'intro, téléchargés pendant la plongée pour démarrer sans attendre
+  intro: ["sons/ambiances/alarme.mp3", "sons/ambiances/bruit-de-fond.mp3"],
 };
 
 // Moment où chaque son de plongée démarre, en secondes après le clic sur "Plonger".
@@ -292,6 +294,8 @@ btnPlonger.addEventListener("click", () => {
 
   // Nouvelle partie : on repart d'un état de jeu vierge
   reinitialiserEtat();
+  arreterAmbiancesContinues();
+  precharger(SONS.intro);
   let sonSubmerge = null;
   gsap.delayedCall(DEPART_SONS.plongee, () => effet(SONS.plongee));
   gsap.delayedCall(DEPART_SONS.submerge, () => { sonSubmerge = effet(SONS.submerge); });

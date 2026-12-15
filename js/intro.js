@@ -3,7 +3,7 @@
 // - Clic, Espace ou Entrée : affiche tout le texte de l'écran, puis passe au suivant.
 // - Bouton « Passer » : va directement à la première salle.
 import { PREMIERE_SALLE } from "./commun/salles.js";
-import { ambiance } from "./commun/son.js";
+import { ambiancesContinues } from "./commun/son.js";
 
 // ===== RÉGLAGES =====
 
@@ -22,7 +22,9 @@ const ECRANS = [
 // Vitesse d'écriture : millisecondes par lettre, et pause en fin de phrase
 const VITESSE = { lettre: 35, ponctuation: 250 };
 
-// Sons joués en boucle dès le premier écran (volume de 0 à 1)
+// Sons joués en boucle dès le premier écran (volume de 0 à 1).
+// Ils continuent dans la première salle (voir reprendreAmbiances dans js/salles/commande.js).
+// Ils sont téléchargés à l'avance pendant la plongée (SONS.intro dans js/accueil.js).
 const SONS = [
   { fichier: "sons/ambiances/alarme.mp3", volume: 0.5 },
   { fichier: "sons/ambiances/bruit-de-fond.mp3", volume: 0.6 },
@@ -44,7 +46,7 @@ const texte = document.getElementById("dialogue-texte");
 const btnPasser = document.getElementById("btn-passer");
 const fondu = document.getElementById("fondu-noir");
 
-const pistes = SONS.map(({ fichier, volume }) => ambiance(fichier, { volume }));
+const pistes = ambiancesContinues(SONS);
 
 // Lumière d'alarme : lancée en même temps que le son de l'alarme (1er son de SONS).
 // Si le navigateur bloque le son jusqu'au premier clic, la lumière attend aussi.
@@ -118,14 +120,7 @@ function allerPremiereSalle() {
   fini = true;
   ecriture?.fin();
   fondu.classList.add("visible");
-  // Les sons baissent pendant le fondu
-  const debut = performance.now();
-  const volumes = pistes.map((p) => p.volume);
-  (function baisser() {
-    const t = Math.min(1, (performance.now() - debut) / DUREE_FONDU);
-    pistes.forEach((p, i) => { p.volume = volumes[i] * (1 - t); });
-    if (t < 1) requestAnimationFrame(baisser);
-  })();
+  // Les sons ne s'arrêtent pas : ils continuent dans la première salle
   setTimeout(() => { location.href = `salles/${PREMIERE_SALLE}.html`; }, DUREE_FONDU);
 }
 
