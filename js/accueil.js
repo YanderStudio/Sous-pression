@@ -13,7 +13,8 @@ import { chargerSousMarin } from "./commun/sous-marin.js";
 import { reinitialiserEtat } from "./commun/etat.js";
 import { ambiance, arreterAmbiance, effet, brancherBoutonSon, precharger, arreterAmbiancesContinues } from "./commun/son.js";
 import { finChargement } from "./commun/chargement.js";
-import { parametres, qualite, changerParametre, limiterImages } from "./commun/parametres.js";
+import { parametres, qualite, limiterImages } from "./commun/parametres.js";
+import "./commun/panneau-parametres.js"; // panneau ouvert par l'icône ⚙
 
 // ========== RÉGLAGES ==========
 
@@ -75,33 +76,6 @@ const PAGE_SUIVANTE = "intro.html";
 
 brancherBoutonSon(document.getElementById("btn-son"));
 const musique = ambiance(SONS.ambiance, { volume: 0.5 });
-
-// ---------- Paramètres ----------
-// Panneau ouvert par l'icône ; chaque choix est enregistré tout de suite (js/commun/parametres.js)
-
-const panneau = document.getElementById("panneau-parametres");
-const formulaire = panneau.querySelector("form");
-
-function remplirPanneau() {
-  const { mouvementsReduits, qualite: niveau } = parametres();
-  formulaire.elements.mouvementsReduits.checked = mouvementsReduits;
-  formulaire.elements.qualite.value = niveau;
-}
-
-document.getElementById("btn-parametres").addEventListener("click", () => {
-  remplirPanneau();
-  panneau.showModal();
-});
-formulaire.elements.mouvementsReduits.addEventListener("change", (e) => {
-  changerParametre("mouvementsReduits", e.target.checked);
-});
-for (const bouton of formulaire.elements.qualite) {
-  bouton.addEventListener("change", (e) => changerParametre("qualite", e.target.value));
-}
-// Clic sur le fond sombre autour du panneau : on le ferme
-panneau.addEventListener("click", (e) => {
-  if (e.target === panneau) panneau.close();
-});
 
 // ---------- Décor vectoriel (ciel, soleil, mer) ----------
 

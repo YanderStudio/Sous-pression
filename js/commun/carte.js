@@ -18,6 +18,7 @@ import { SALLES, nomZone } from "./salles.js";
 import { lireEtat, sauvegarderEtat } from "./etat.js";
 import { chargerSousMarin } from "./sous-marin.js";
 import { parametres, qualite } from "./parametres.js";
+import "./panneau-parametres.js"; // bouton ⚙ en haut à droite de chaque salle
 
 // ---------- Salle actuelle ----------
 
@@ -144,7 +145,14 @@ const DUREE = {
   rotation: 2.5,           // quart de tour vers la vue en coupe et retour
 };
 // Mouvements réduits (js/commun/parametres.js) : animations de la carte presque instantanées
-if (parametres().mouvementsReduits) for (const cle in DUREE) DUREE[cle] = Math.min(DUREE[cle], 0.2);
+const DUREE_NORMALE = { ...DUREE };
+function majDurees() {
+  for (const cle in DUREE) {
+    DUREE[cle] = parametres().mouvementsReduits ? Math.min(DUREE_NORMALE[cle], 0.2) : DUREE_NORMALE[cle];
+  }
+}
+majDurees();
+document.addEventListener("parametres-change", majDurees);
 
 // Effet de pixelisation (post-processing Three.js)
 // active : false pour revenir au rendu normal

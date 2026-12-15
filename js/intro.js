@@ -4,7 +4,7 @@
 // - Bouton « Passer » : va directement à la première salle.
 import { PREMIERE_SALLE } from "./commun/salles.js";
 import { ambiancesContinues } from "./commun/son.js";
-import "./commun/parametres.js"; // classe "mouvements-reduits" sur <html> (voir intro.css)
+import "./commun/panneau-parametres.js"; // bouton ⚙ ; classe "mouvements-reduits" sur <html> (voir intro.css)
 
 // ===== RÉGLAGES =====
 

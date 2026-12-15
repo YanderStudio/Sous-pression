@@ -37,3 +37,97 @@ button {
   border: 1px solid currentColor;
   cursor: pointer;
 }
+
+/* ---------- Bouton et panneau Paramètres (js/commun/panneau-parametres.js) ---------- */
+
+/* Bouton rond avec une icône Pixelarticons */
+.icone {
+  width: 44px;
+  height: 44px;
+  padding: 10px;             /* icône de 24px : la grille exacte des Pixelarticons */
+  border-radius: 50%;
+  background: rgba(11, 26, 36, .5);
+}
+.icone svg { width: 100%; height: 100%; fill: currentColor; shape-rendering: crispEdges; }
+
+/* Bouton ⚙ ajouté en haut à droite des pages de jeu (intro, salles) */
+.hud-jeu {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 300;              /* au-dessus de la carte agrandie */
+}
+
+#panneau-parametres {
+  margin: auto;
+  width: min(92vw, 420px);
+  padding: 1.6rem;
+  color: var(--texte);
+  background: rgba(11, 26, 36, .95);
+  border: 1px solid rgba(230, 241, 245, .35);
+  border-radius: 10px;
+}
+#panneau-parametres::backdrop { background: rgba(0, 0, 0, .55); }
+#panneau-parametres h2 { margin-bottom: 1.2rem; font-size: 1.3rem; letter-spacing: .08em; }
+
+.reglage {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+  border: 0;
+}
+fieldset.reglage { display: block; }
+.reglage-texte { display: grid; gap: .2rem; }
+.reglage-texte small { opacity: .7; font-size: .8rem; }
+fieldset.reglage .reglage-texte { margin-bottom: .6rem; padding: 0; }
+
+/* Interrupteur (case à cocher restylée) */
+.interrupteur {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 46px;
+  height: 26px;
+  border-radius: 13px;
+  background: rgba(230, 241, 245, .2);
+  cursor: pointer;
+  transition: background .15s;
+}
+.interrupteur::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--texte);
+  transition: translate .15s;
+}
+.interrupteur:checked { background: var(--sonar); }
+.interrupteur:checked::after { translate: 20px 0; }
+
+/* Choix Basse / Élevée : deux boutons côte à côte */
+.choix { display: grid; grid-template-columns: 1fr 1fr; }
+.choix label { cursor: pointer; }
+.choix input { position: absolute; opacity: 0; }
+.choix span {
+  display: block;
+  padding: .55em;
+  text-align: center;
+  border: 1px solid rgba(230, 241, 245, .35);
+  transition: background .15s, color .15s;
+}
+.choix label:first-child span { border-radius: 6px 0 0 6px; }
+.choix label:last-child span { border-radius: 0 6px 6px 0; border-left: 0; }
+.choix input:checked + span { background: var(--texte); color: var(--abysse); }
+.interrupteur:focus-visible,
+.choix input:focus-visible + span { outline: 2px solid var(--sonar); outline-offset: 2px; }
+
+.parametres-fermer { display: block; margin: .4rem 0 0 auto; padding: .5em 1.4em; border-radius: 6px; }
+
+/* Mouvements réduits : pas d'animation d'interface */
+.mouvements-reduits #panneau-parametres *,
+.mouvements-reduits #panneau-parametres *::after { transition: none; }

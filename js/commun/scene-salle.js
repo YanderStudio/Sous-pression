@@ -197,9 +197,9 @@ export async function afficherSceneSalle(conteneur, options) {
 
   // ---------- Rendu ----------
 
-  const niveau = qualite();
-  const reduit = parametres().mouvementsReduits;
-  if (reduit) reglages.souris = { ...reglages.souris, active: false };
+  // Paramètres du joueur : relus quand il les change en cours de partie (voir plus bas)
+  let niveau = qualite();
+  let reduit = parametres().mouvementsReduits;
 
   const renderer = new THREE.WebGLRenderer({ antialias: niveau.antialias });
   renderer.setPixelRatio(Math.min(devicePixelRatio, niveau.ratioPixels));
@@ -263,11 +263,13 @@ export async function afficherSceneSalle(conteneur, options) {
   // ---------- Pixelisation et vignetage ----------
 
   const composer = new EffectComposer(renderer);
-  const contours = niveau.contours ? reglages.pixelisation.contours : 0;
-  const passePixel = new RenderPixelatedPass(1, scene, camera, {
-    normalEdgeStrength: contours,
-    depthEdgeStrength: contours,
-  });
+  const passePixel = new RenderPixelatedPass(1, scene, camera);
+  function appliquerContours() {
+    const contours = niveau.contours ? reglages.pixelisation.contours : 0;
+    passePixel.normalEdgeStrength = contours;
+    passePixel.depthEdgeStrength = contours;
+  }
+  appliquerContours();
   composer.addPass(reglages.pixelisation.active ? passePixel : new RenderPass(scene, camera));
   composer.addPass(new OutputPass());
   // Après OutputPass (couleurs finales) : sinon le tone mapping « écrase » l'assombrissement
@@ -300,6 +302,7 @@ export async function afficherSceneSalle(conteneur, options) {
   const actuel = { x: 0, y: 0 };
   if (reglages.souris.active) {
     addEventListener("pointermove", (e) => {
+      if (reduit) return; // mouvements réduits : la caméra reste fixe
       cible.x = (e.clientX / innerWidth) * 2 - 1;
       cible.y = (e.clientY / innerHeight) * 2 - 1;
     });
@@ -311,7 +314,7 @@ export async function afficherSceneSalle(conteneur, options) {
 
   // ---------- Boucle ----------
 
-  let premiereImage = true;
+  let lampesAFixer = true; // mouvements réduits : lampes réglées une fois, puis plus de calcul
   const limiteur = limiterImages(); // 30 images par seconde en qualité basse
 
   function boucle(maintenant = performance.now()) {
@@ -336,7 +339,7 @@ export async function afficherSceneSalle(conteneur, options) {
     if (animerLampe?.(t)) aRendre = true;
 
     // Lampes qui clignotent : on redessine à chaque image
-    if (clignotements.length && !(reduit && !premiereImage)) {
+    if (clignotements.length && (!reduit || lampesAFixer)) {
       for (const groupe of clignotements) {
         // Mouvements réduits : pas de flash, lampes fixes entre éteint et allumé
         const lumiere = reduit ? (1 + groupe.minimum) / 2 : niveauClignotement(groupe, t);
@@ -346,11 +349,24 @@ export async function afficherSceneSalle(conteneur, options) {
       aRendre = true;
     }
 
-    premiereImage = false;
+    lampesAFixer = false;
     if (!aRendre) return;
     aRendre = false;
     composer.render();
   }
+
+  // Paramètres changés pendant la partie (panneau ⚙) : appliqués tout de suite.
+  // Seul le lissage des bords (antialias) attend le prochain chargement de la salle.
+  document.addEventListener("parametres-change", () => {
+    niveau = qualite();
+    reduit = parametres().mouvementsReduits;
+    if (reduit) { cible.x = 0; cible.y = 0; } // la caméra revient au cadrage de Blender
+    lampesAFixer = true;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, niveau.ratioPixels));
+    composer.setPixelRatio(renderer.getPixelRatio()); // le composer garde sa propre copie
+    appliquerContours();
+    redimensionner();
+  });
 
   redimensionner();
   boucle();
