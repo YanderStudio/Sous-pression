@@ -14,9 +14,9 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPixelatedPass } from "three/addons/postprocessing/RenderPixelatedPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { gsap } from "gsap";
+import { SALLES } from "./salles.js";
 import { lireEtat, sauvegarderEtat } from "./etat.js";
 import { chargerSousMarin } from "./sous-marin.js";
-import { SALLES } from "./salles.js";
 
 // ---------- Salle actuelle ----------
 
