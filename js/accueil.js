@@ -55,8 +55,12 @@ const DUREE = {
 // Sons (fichiers à déposer dans sons/ ; sans fichier, rien n'est joué)
 const SONS = {
   ambiance: "sons/ambiances/sous-la-surface.mp3",
-  plongee: "sons/effets/plongee.mp3",
+  plongee: "sons/effets/plongee.mp3",   // joué au clic sur "Plonger"
+  submerge: "sons/effets/submerge.mp3", // joué juste après (voir DECALAGE_SUBMERGE)
 };
+
+// Décalage entre le son "plongee" et le son "submerge", en secondes
+const DECALAGE_SUBMERGE = 1;
 
 // Page affichée après la plongée
 const PAGE_SUIVANTE = "intro.html";
@@ -288,6 +292,7 @@ btnPlonger.addEventListener("click", () => {
   // Nouvelle partie : on repart d'un état de jeu vierge
   reinitialiserEtat();
   effet(SONS.plongee);
+  gsap.delayedCall(DECALAGE_SUBMERGE, () => effet(SONS.submerge));
 
   const brouillard = { densite: BROUILLARD.surface };
   const couleurFond = new THREE.Color(EAU.fond);
