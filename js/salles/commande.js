@@ -10,7 +10,7 @@ const SCENE = {
   camera: "CAM_2_Commandes",                  // caméra placée dans Blender
 
   // Pixelisation : taille d'un "pixel" (pixels CSS), contours sur les arêtes (0 = aucun)
-  pixelisation: { active: true, taille: 3, contours: 0.3 },
+  pixelisation: { active: true, taille: 3.5, contours: 0.3 },
 
   // La souris fait légèrement tourner la caméra
   // angle : rotation max en degrés ; douceur : 0 à 1 (petit = suit plus lentement)
