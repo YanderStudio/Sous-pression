@@ -17,6 +17,7 @@ import { gsap } from "gsap";
 import { SALLES, nomZone } from "./salles.js";
 import { lireEtat, sauvegarderEtat } from "./etat.js";
 import { chargerSousMarin } from "./sous-marin.js";
+import { parametres, qualite } from "./parametres.js";
 
 // ---------- Salle actuelle ----------
 
@@ -142,6 +143,8 @@ const DUREE = {
   taille: 1.8,           // agrandissement / réduction de la carte (et du fond flouté)
   rotation: 2.5,           // quart de tour vers la vue en coupe et retour
 };
+// Mouvements réduits (js/commun/parametres.js) : animations de la carte presque instantanées
+if (parametres().mouvementsReduits) for (const cle in DUREE) DUREE[cle] = Math.min(DUREE[cle], 0.2);
 
 // Effet de pixelisation (post-processing Three.js)
 // active : false pour revenir au rendu normal
@@ -158,8 +161,8 @@ const pixel = { taille: PIXELISATION.mini };
 
 // ---------- Scène Three.js ----------
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const renderer = new THREE.WebGLRenderer({ antialias: qualite().antialias, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, qualite().ratioPixels));
 conteneur3d.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();

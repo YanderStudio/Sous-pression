@@ -30,6 +30,7 @@
 import * as THREE from "three";
 import { allerVers } from "./chargement.js";
 import { SALLES } from "./salles.js";
+import { parametres } from "./parametres.js";
 
 // ===== RÉGLAGES =====
 const STYLE = {
@@ -326,7 +327,8 @@ export function ajouterFleches({ scene, racine, camera, toile, portes }) {
       const but = f === survolee || toutAllumer ? 1 : 0;
       if (but === 0 && f.niveau < 0.001) continue;
       f.niveau += (but - f.niveau) * Math.min(1, dt * STYLE.vitesse);
-      const pulsation = 0.85 + 0.15 * Math.sin(t * 5); // le halo « respire » doucement
+      // Le halo « respire » doucement (sauf en mouvements réduits)
+      const pulsation = parametres().mouvementsReduits ? 1 : 0.85 + 0.15 * Math.sin(t * 5);
       f.lueur.material.opacity = f.niveau * STYLE.forceHalo * pulsation;
       f.peinture.color.copy(couleurBase).lerp(couleurSurvol, f.niveau);
       change = true;

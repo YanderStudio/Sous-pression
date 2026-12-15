@@ -13,6 +13,7 @@ import { chargerSousMarin } from "./commun/sous-marin.js";
 import { reinitialiserEtat } from "./commun/etat.js";
 import { ambiance, arreterAmbiance, effet, brancherBoutonSon, precharger, arreterAmbiancesContinues } from "./commun/son.js";
 import { finChargement } from "./commun/chargement.js";
+import { parametres, qualite, changerParametre, limiterImages } from "./commun/parametres.js";
 
 // ========== RÉGLAGES ==========
 
@@ -75,8 +76,32 @@ const PAGE_SUIVANTE = "intro.html";
 brancherBoutonSon(document.getElementById("btn-son"));
 const musique = ambiance(SONS.ambiance, { volume: 0.5 });
 
-// Paramètres : à faire plus tard
-document.getElementById("btn-parametres").addEventListener("click", () => {});
+// ---------- Paramètres ----------
+// Panneau ouvert par l'icône ; chaque choix est enregistré tout de suite (js/commun/parametres.js)
+
+const panneau = document.getElementById("panneau-parametres");
+const formulaire = panneau.querySelector("form");
+
+function remplirPanneau() {
+  const { mouvementsReduits, qualite: niveau } = parametres();
+  formulaire.elements.mouvementsReduits.checked = mouvementsReduits;
+  formulaire.elements.qualite.value = niveau;
+}
+
+document.getElementById("btn-parametres").addEventListener("click", () => {
+  remplirPanneau();
+  panneau.showModal();
+});
+formulaire.elements.mouvementsReduits.addEventListener("change", (e) => {
+  changerParametre("mouvementsReduits", e.target.checked);
+});
+for (const bouton of formulaire.elements.qualite) {
+  bouton.addEventListener("change", (e) => changerParametre("qualite", e.target.value));
+}
+// Clic sur le fond sombre autour du panneau : on le ferme
+panneau.addEventListener("click", (e) => {
+  if (e.target === panneau) panneau.close();
+});
 
 // ---------- Décor vectoriel (ciel, soleil, mer) ----------
 
@@ -180,8 +205,8 @@ function dessinerDecor(temps) {
 // ---------- Scène 3D ----------
 
 const conteneur = document.getElementById("scene-accueil");
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const renderer = new THREE.WebGLRenderer({ antialias: qualite().antialias });
+renderer.setPixelRatio(Math.min(devicePixelRatio, qualite().ratioPixels));
 conteneur.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
@@ -265,12 +290,22 @@ function redimensionner() {
 addEventListener("resize", redimensionner);
 redimensionner();
 
+// Qualité changée dans le panneau : nouvelle densité de pixels tout de suite
+document.addEventListener("parametres-change", () => {
+  renderer.setPixelRatio(Math.min(devicePixelRatio, qualite().ratioPixels));
+  redimensionner();
+});
+
 // ---------- Animation continue ----------
 
 let enPlongee = false;
+const limiteur = limiterImages(); // 30 images par seconde en qualité basse
 
-renderer.setAnimationLoop(() => {
-  const temps = performance.now() / 1000;
+renderer.setAnimationLoop((maintenant) => {
+  if (!limiteur(maintenant)) return;
+  // Mouvements réduits : vagues et rayons figés, le sous-marin ne tangue pas
+  const reduit = parametres().mouvementsReduits;
+  const temps = reduit ? 0 : performance.now() / 1000;
   dessinerDecor(temps);
 
   // Le sous-marin tangue doucement tant qu'il n'a pas plongé

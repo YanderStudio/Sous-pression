@@ -127,9 +127,9 @@ body {
 }
 #fondu-noir.visible { opacity: 1; pointer-events: auto; }
 
-@media (prefers-reduced-motion: reduce) {
-  #dialogue-texte .alerte,
-  #dialogue.fini #dialogue-suite { animation: none; }
-  /* Pas de clignotement : halo rouge fixe et léger */
-  #lumiere-alarme.active { animation: none; opacity: .2; }
-}
+/* Mouvements réduits : choisi dans les Paramètres (classe posée par js/commun/parametres.js,
+   qui suit aussi le réglage du système par défaut) */
+.mouvements-reduits #dialogue-texte .alerte,
+.mouvements-reduits #dialogue.fini #dialogue-suite { animation: none; }
+/* Pas de clignotement : halo rouge fixe et léger */
+.mouvements-reduits #lumiere-alarme.active { animation: none; opacity: .2; }

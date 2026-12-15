@@ -1,6 +1,11 @@
 // Scène 3D en fond d'une salle : modèle exporté de Blender (.glb), vu depuis la
 // caméra placée dans Blender, avec pixelisation et léger mouvement à la souris.
 //
+// Les paramètres du joueur (js/commun/parametres.js) s'appliquent par-dessus les réglages :
+//   qualité basse     : moins de pixels calculés, pas de contours, 30 images par seconde ;
+//   mouvements réduits : la caméra ne suit pas la souris, les lampes ne clignotent pas
+//                        (elles restent à mi-puissance).
+//
 // Utilisation (dans js/salles/<salle>.js) :
 //   afficherSceneSalle(document.querySelector(".salle-vue"), {
 //     modele: "../../models/salles/commande.glb",   // chemin depuis js/commun/
@@ -22,6 +27,7 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { finChargement } from "./chargement.js";
 import { ajouterFleches } from "./fleches-portes.js";
 import { ajouterLampeTorche } from "./lampe-torche.js";
+import { parametres, qualite, limiterImages } from "./parametres.js";
 
 // Réglages par défaut (chaque salle peut les remplacer)
 const PAR_DEFAUT = {
@@ -191,8 +197,12 @@ export async function afficherSceneSalle(conteneur, options) {
 
   // ---------- Rendu ----------
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const niveau = qualite();
+  const reduit = parametres().mouvementsReduits;
+  if (reduit) reglages.souris = { ...reglages.souris, active: false };
+
+  const renderer = new THREE.WebGLRenderer({ antialias: niveau.antialias });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, niveau.ratioPixels));
   renderer.toneMapping = THREE.AgXToneMapping; // proche du rendu par défaut de Blender
   renderer.toneMappingExposure = reglages.exposition;
   conteneur.appendChild(renderer.domElement);
@@ -253,9 +263,10 @@ export async function afficherSceneSalle(conteneur, options) {
   // ---------- Pixelisation et vignetage ----------
 
   const composer = new EffectComposer(renderer);
+  const contours = niveau.contours ? reglages.pixelisation.contours : 0;
   const passePixel = new RenderPixelatedPass(1, scene, camera, {
-    normalEdgeStrength: reglages.pixelisation.contours,
-    depthEdgeStrength: reglages.pixelisation.contours,
+    normalEdgeStrength: contours,
+    depthEdgeStrength: contours,
   });
   composer.addPass(reglages.pixelisation.active ? passePixel : new RenderPass(scene, camera));
   composer.addPass(new OutputPass());
@@ -272,7 +283,8 @@ export async function afficherSceneSalle(conteneur, options) {
     if (!l || !h) return;
     renderer.setSize(l, h, false);
     composer.setSize(l, h);
-    passePixel.setPixelSize(Math.max(1, Math.round(reglages.pixelisation.taille * renderer.getPixelRatio())));
+    const taille = reglages.pixelisation.taille * niveau.pixelisation;
+    passePixel.setPixelSize(Math.max(1, Math.round(taille * renderer.getPixelRatio())));
     camera.aspect = l / h;
     const tan = camera.aspect < formatBlender ? tanDemiChamp * formatBlender / camera.aspect : tanDemiChamp;
     camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(tan));
@@ -299,8 +311,12 @@ export async function afficherSceneSalle(conteneur, options) {
 
   // ---------- Boucle ----------
 
-  function boucle() {
+  let premiereImage = true;
+  const limiteur = limiterImages(); // 30 images par seconde en qualité basse
+
+  function boucle(maintenant = performance.now()) {
     requestAnimationFrame(boucle);
+    if (!limiteur(maintenant)) return;
 
     const dx = cible.x - actuel.x;
     const dy = cible.y - actuel.y;
@@ -320,15 +336,17 @@ export async function afficherSceneSalle(conteneur, options) {
     if (animerLampe?.(t)) aRendre = true;
 
     // Lampes qui clignotent : on redessine à chaque image
-    if (clignotements.length) {
+    if (clignotements.length && !(reduit && !premiereImage)) {
       for (const groupe of clignotements) {
-        const niveau = niveauClignotement(groupe, t);
-        for (const { lampe, base } of groupe.lampes) lampe.intensity = base * niveau;
-        for (const { materiau, base } of groupe.materiaux) materiau.emissiveIntensity = base * niveau;
+        // Mouvements réduits : pas de flash, lampes fixes entre éteint et allumé
+        const lumiere = reduit ? (1 + groupe.minimum) / 2 : niveauClignotement(groupe, t);
+        for (const { lampe, base } of groupe.lampes) lampe.intensity = base * lumiere;
+        for (const { materiau, base } of groupe.materiaux) materiau.emissiveIntensity = base * lumiere;
       }
       aRendre = true;
     }
 
+    premiereImage = false;
     if (!aRendre) return;
     aRendre = false;
     composer.render();

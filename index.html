@@ -33,6 +33,35 @@
     </button>
   </nav>
 
+  <!-- Panneau Paramètres (ouvert par l'icône) : choix mémorisés pour toutes les pages,
+       voir js/commun/parametres.js -->
+  <dialog id="panneau-parametres" aria-labelledby="titre-parametres">
+    <form method="dialog">
+      <h2 id="titre-parametres">Paramètres</h2>
+
+      <label class="reglage">
+        <span class="reglage-texte">
+          <strong>Mouvements réduits</strong>
+          <small>Pas de lumières qui clignotent ni de caméra qui bouge toute seule.</small>
+        </span>
+        <input type="checkbox" class="interrupteur" name="mouvementsReduits">
+      </label>
+
+      <fieldset class="reglage">
+        <legend class="reglage-texte">
+          <strong>Qualité graphique</strong>
+          <small>Basse : pour les ordinateurs et téléphones peu puissants.</small>
+        </legend>
+        <div class="choix">
+          <label><input type="radio" name="qualite" value="basse"><span>Basse</span></label>
+          <label><input type="radio" name="qualite" value="elevee"><span>Élevée</span></label>
+        </div>
+      </fieldset>
+
+      <button class="parametres-fermer" value="fermer">Fermer</button>
+    </form>
+  </dialog>
+
   <main id="ecran-accueil">
     <!-- Logo du jeu (pixel art en SVG). Le titre reste un h1 pour les lecteurs d'écran. -->
     <div id="logo">
