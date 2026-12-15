@@ -14,7 +14,7 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPixelatedPass } from "three/addons/postprocessing/RenderPixelatedPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { gsap } from "gsap";
-import { SALLES } from "./salles.js";
+import { SALLES, nomZone } from "./salles.js";
 import { lireEtat, sauvegarderEtat } from "./etat.js";
 import { chargerSousMarin } from "./sous-marin.js";
 
@@ -82,6 +82,48 @@ async function chargerPlans() {
     });
   }
   activerBoutonsPlan(carte.dataset.etat === "grand");
+  brancherInfobulles();
+}
+
+// ---------- Infobulle : nom de la salle au survol (carte en grand) ----------
+
+const bulle = document.createElement("div");
+bulle.className = "carte-bulle";
+bulle.setAttribute("role", "tooltip");
+carte.append(bulle);
+
+// x, y : position à l'écran (la bulle s'affiche juste au-dessus)
+function placerBulle(x, y) {
+  const cadre = carte.getBoundingClientRect();
+  bulle.style.left = `${x - cadre.left}px`;
+  bulle.style.top = `${y - cadre.top}px`;
+}
+
+function afficherBulle(zone, x, y) {
+  if (carte.dataset.etat !== "grand" || enAnimation) return;
+  bulle.textContent = nomZone(zone.dataset.zone);
+  placerBulle(x, y);
+  bulle.classList.add("visible");
+}
+
+function cacherBulle() {
+  bulle.classList.remove("visible");
+}
+
+function brancherInfobulles() {
+  for (const zone of document.querySelectorAll(".zone")) {
+    zone.addEventListener("pointerenter", (e) => afficherBulle(zone, e.clientX, e.clientY));
+    zone.addEventListener("pointermove", (e) => {
+      if (bulle.classList.contains("visible")) placerBulle(e.clientX, e.clientY);
+    });
+    zone.addEventListener("pointerleave", cacherBulle);
+    // Au clavier (boutons du plan) : bulle au-dessus de la zone
+    zone.addEventListener("focus", () => {
+      const r = zone.getBoundingClientRect();
+      afficherBulle(zone, r.left + r.width / 2, r.top);
+    });
+    zone.addEventListener("blur", cacherBulle);
+  }
 }
 
 // Les boutons du plan ne sont atteignables au clavier que carte ouverte
@@ -266,6 +308,7 @@ function ouvrir() {
 function basculerVue() {
   if (enAnimation || carte.dataset.etat !== "grand") return;
   enAnimation = true;
+  cacherBulle();
 
   const versCoupe = vue === "dessus";
   const [sortant, entrant] = versCoupe ? [planDessus, planCoupe] : [planCoupe, planDessus];
@@ -284,6 +327,7 @@ function basculerVue() {
 function fermer() {
   if (enAnimation || carte.dataset.etat !== "grand") return;
   enAnimation = true;
+  cacherBulle();
 
   const planVisible = vue === "dessus" ? planDessus : planCoupe;
 

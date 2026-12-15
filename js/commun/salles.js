@@ -11,5 +11,27 @@ export const SALLES = [
   { id: "machines", nom: "La salle des machines", zone: "S5" },
 ];
 
+// Noms affichés au survol des zones de la carte.
+// Une zone liée à une salle de SALLES affiche le nom de cette salle ;
+// les autres affichent le nom ci-dessous (à remplacer quand les salles seront définies).
+export const NOMS_ZONES = {
+  S1: "Salle 1",
+  S2: "Salle 2",
+  S3: "Salle 3",
+  S4: "Salle 4",
+  S5: "Salle 5",
+  S6: "Salle 6",
+  S7: "Salle 7",
+  Couloir: "Couloir",
+  Escalier: "Escalier vers la soute",
+  E1: "Étage 1",
+  Soute: "La soute",
+};
+
+// Nom à afficher pour une zone de la carte
+export function nomZone(zone) {
+  return SALLES.find((s) => s.zone === zone)?.nom ?? NOMS_ZONES[zone] ?? zone;
+}
+
 // Salle où arrive le joueur en quittant l'accueil
 export const PREMIERE_SALLE = "commande";

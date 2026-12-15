@@ -58,6 +58,24 @@
   fill-opacity: .4;
 }
 
+/* Infobulle : nom de la salle survolée (positionnée en JS, au-dessus du curseur) */
+.carte-bulle {
+  position: absolute;
+  z-index: 5;
+  translate: -50% calc(-100% - 12px);
+  padding: .3em .7em;
+  border: 1px solid rgba(230, 241, 245, .35);
+  border-radius: 6px;
+  background: rgba(11, 26, 36, .9);
+  color: #fff;
+  font-size: .85rem;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .15s;
+}
+.carte-bulle.visible { opacity: 1; }
+
 /* Boutons du plan (escalier, étage 1) : font pivoter le sous-marin, seulement en grand */
 #carte[data-etat="grand"] .zone-bouton { cursor: pointer; }
 .zone-bouton:focus { outline: none; }
