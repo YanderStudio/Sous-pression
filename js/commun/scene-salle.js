@@ -21,6 +21,7 @@ import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { finChargement } from "./chargement.js";
 import { ajouterFleches } from "./fleches-portes.js";
+import { ajouterLampeTorche } from "./lampe-torche.js";
 
 // Réglages par défaut (chaque salle peut les remplacer)
 const PAR_DEFAUT = {
@@ -61,6 +62,19 @@ const PAR_DEFAUT = {
   clignotements: [],
   // Flèches vers les portes (voir js/commun/fleches-portes.js et js/salles/couloir-2.js)
   portes: [],
+  // Lampe torche : clic dans le vide = allumer / éteindre, elle éclaire vers la souris
+  // (voir js/commun/lampe-torche.js)
+  //   intensite : puissance (dépend de l'exposition : à régler à l'œil)
+  //   couleur   : couleur de la lumière
+  //   angle     : demi-ouverture du faisceau en degrés
+  //   penombre  : 0 = bord du faisceau net, 1 = très flou
+  //   portee    : distance maximale éclairée, en mètres
+  //   decalage  : position par rapport à la caméra [droite, haut, arrière] en mètres
+  //   vitesse   : rapidité avec laquelle le faisceau suit la souris (plus grand = plus vif)
+  lampeTorche: {
+    active: true, intensite: 200, couleur: "#ffe6bf", angle: 14, penombre: 0.3,
+    portee: 15, decalage: [0.18, -0.2, 0], vitesse: 10,
+  },
 };
 
 // Vrai si `nom` contient un des morceaux de texte de `motifs`
@@ -172,6 +186,7 @@ export async function afficherSceneSalle(conteneur, options) {
     souris: { ...PAR_DEFAUT.souris, ...options.souris },
     vignettage: { ...PAR_DEFAUT.vignettage, ...options.vignettage },
     reflets: { ...PAR_DEFAUT.reflets, ...options.reflets },
+    lampeTorche: { ...PAR_DEFAUT.lampeTorche, ...options.lampeTorche },
   };
 
   // ---------- Rendu ----------
@@ -220,6 +235,11 @@ export async function afficherSceneSalle(conteneur, options) {
   // Flèches au sol / au mur vers les portes (cliquables)
   const animerFleches = ajouterFleches({
     scene, racine: gltf.scene, camera, toile: renderer.domElement, portes: reglages.portes,
+  });
+
+  // Lampe torche du joueur (clic dans le vide)
+  const animerLampe = ajouterLampeTorche({
+    camera, toile: renderer.domElement, reglages: reglages.lampeTorche,
   });
 
   // Orientation d'origine de la caméra : le mouvement de la souris s'y ajoute
@@ -297,6 +317,7 @@ export async function afficherSceneSalle(conteneur, options) {
 
     const t = performance.now() / 1000;
     if (animerFleches?.(t)) aRendre = true;
+    if (animerLampe?.(t)) aRendre = true;
 
     // Lampes qui clignotent : on redessine à chaque image
     if (clignotements.length) {

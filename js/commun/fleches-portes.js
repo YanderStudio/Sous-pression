@@ -1,5 +1,6 @@
 // Flèches peintes au sol ou au mur qui pointent vers les portes de la salle.
-// Au survol : halo lumineux et nom de la salle de destination ; au clic : fondu au noir puis la salle derrière la porte.
+// Au survol : halo lumineux et nom de la salle de destination ; au clic : bruit de porte, fondu au
+// noir et bruits de pas, puis la salle derrière la porte.
 //
 // Les flèches sont décrites dans js/salles/<salle>.js, réglage `portes` de la scène :
 //   portes: [
@@ -305,7 +306,9 @@ export function ajouterFleches({ scene, racine, camera, toile, portes }) {
   });
   toile.addEventListener("click", (e) => {
     const f = chercher(e);
-    if (f) allerVers(f.url);
+    if (!f) return;
+    e.preventDefault(); // clic pris : n'allume pas la lampe torche (js/commun/lampe-torche.js)
+    allerVers(f.url, { passage: true }); // bruit de porte + pas (js/commun/chargement.js)
   });
 
   // ---------- Animation du halo ----------
