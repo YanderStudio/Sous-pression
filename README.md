@@ -77,6 +77,7 @@ Certaines ressources n'ont pas été créées par l'équipe et proviennent de so
 
 | Ressource | Fichier | Auteur | Source | Licence |
 | --- | --- | --- | --- | --- |
-| Modèle 3D du sous-marin (Yasen-M) | `models/sous-marin.glb` | Muhamad Mirza Arrafi | [Sketchfab](https://sketchfab.com/3d-models/project-855-yasen-m-submarine-54361f4311e14fadb80d84d756cfd5ba) | [CC Attribution](https://creativecommons.org/licenses/by/4.0/legalcode) |
+| Icônes de l'interface (pack gratuit) | SVG intégrés dans les pages HTML | Gerrit Halfmann | [Pixelarticons](https://pixelarticons.com/) | MIT |
+| Modèle 3D du sous-marin (Yasen-M) | `models/sous-marin.glb` | Muhamad Mirza Arrafi | [Sketchfab](https://sketchfab.com/3d-models/project-855-yasen-m-submarine-54361f4311e14fadb80d84d756cfd5ba) | [CC-Attribution](https://creativecommons.org/licenses/by/4.0/legalcode) |
 
 Les effets sonores, musiques, images et autres ressources externes ajoutés par la suite seront crédités dans ce tableau de la même manière.

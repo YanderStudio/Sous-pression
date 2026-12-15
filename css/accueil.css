@@ -22,11 +22,11 @@ body { overflow: hidden; }
 .icone {
   width: 44px;
   height: 44px;
-  padding: 9px;
+  padding: 10px;             /* icône de 24px : la grille exacte des Pixelarticons */
   border-radius: 50%;
   background: rgba(11, 26, 36, .5);
 }
-.icone svg { width: 100%; height: 100%; fill: currentColor; }
+.icone svg { width: 100%; height: 100%; fill: currentColor; shape-rendering: crispEdges; }
 
 /* Une seule des deux icônes du son est visible selon l'état */
 #btn-son .icone-son-coupe { display: none; }
@@ -56,7 +56,7 @@ body { overflow: hidden; }
 
 #btn-plonger {
   position: absolute;
-  top: 50%;
+  top: 60%;                  /* à hauteur du sous-marin */
   left: 50%;
   translate: -50% -50%;
   pointer-events: auto;
