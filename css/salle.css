@@ -16,7 +16,7 @@
   image-rendering: pixelated;
 }
 
-.salle-vue:not([style*="background-image"])::before {
+.salle-vue:not([style*="background-image"]):not(.scene-3d)::before {
   content: "Vue " attr(data-cam) " à venir";
   position: absolute;
   inset: 0;
@@ -71,4 +71,12 @@
   border-color: var(--sonar);
   background: rgba(11, 26, 36, .95);
   outline: none;
+}
+
+/* Scène 3D en fond (voir js/commun/scene-salle.js) */
+.salle-vue canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
 }
