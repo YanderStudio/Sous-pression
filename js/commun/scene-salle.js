@@ -3,10 +3,11 @@
 //
 // Utilisation (dans js/salles/<salle>.js) :
 //   afficherSceneSalle(document.querySelector(".salle-vue"), {
-//     modele: "../../models/salle-commandes.glb",   // chemin depuis js/commun/
+//     modele: "../../models/salles/commande.glb",   // chemin depuis js/commun/
 //     camera: "CAM_2_Commandes",                     // nom de la caméra dans Blender
 //     pixelisation: { active: true, taille: 3, contours: 0.3 },
 //     souris: { active: true, angle: 2, douceur: 0.06 },
+//     vignettage: { active: true, force: 0.75, debut: 0.35 },
 //     exposition: 1,
 //     lumiereAmbiante: 0.2,
 //     intensiteLampes: 0.004,
@@ -14,7 +15,9 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { RenderPixelatedPass } from "three/addons/postprocessing/RenderPixelatedPass.js";
+import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { finChargement } from "./chargement.js";
 
@@ -28,14 +31,27 @@ const PAR_DEFAUT = {
   // angle : rotation maximale en degrés (souris au bord de l'écran)
   // douceur : 0 à 1, plus c'est petit plus la caméra suit lentement
   souris: { active: true, angle: 2, douceur: 0.06 },
+  // Vignetage : bords et coins de l'écran assombris
+  // force : 0 = aucun, 1 = coins complètement noirs
+  // debut : distance du centre où l'assombrissement commence (0 = dès le centre, 1 = près des bords)
+  vignettage: { active: true, force: 0.75, debut: 0.35 },
   // Luminosité globale du rendu (1 = normal)
   exposition: 1,
   // Lumière d'appoint partout dans la scène (0 = seulement les lampes de Blender)
   lumiereAmbiante: 0.4,
   // Multiplie la puissance des lampes venues de Blender (1 = valeurs du fichier)
   intensiteLampes: 1,
-  // Lampes qui clignotent (voir js/salles/commande.js pour un exemple). Pour chaque groupe :
+  // Reflets des lampes sur les matériaux (les matériaux de Blender arrivent tous avec
+  // une rugosité de 0.5, ce qui donne des taches de lumière très brillantes) :
+  //   rugositeMinimum : 0 = miroir, 1 = mat ; tout matériau plus lisse que ça est rendu plus mat
+  //   metalMaximum    : 0 à 1 ; le métal reflète fort, on peut le plafonner
+  //   parMateriau     : réglages pour un matériau précis, par son nom dans Blender,
+  //                     ex. { "Laiton": { rugosite: 0.6, metal: 0.8 } }
+  // Le verre et l'eau (transparents) ne sont touchés que via parMateriau.
+  reflets: { rugositeMinimum: 0.5, metalMaximum: 1, parMateriau: {} },
+  // Lampes qui clignotent (exemple : js/commun/eclairage-secours.js). Pour chaque groupe :
   //   lampes    : morceaux de nom des lampes de Blender concernées (majuscules ignorées)
+  //   sauf      : morceaux de nom des lampes à laisser fixes, même si elles correspondent
   //   materiaux : noms des matériaux lumineux (ampoules…) qui clignotent avec elles
   //   mode      : "alarme" (flash régulier toutes les `periode` secondes)
   //               ou "gresille" (néon fatigué qui saute de temps en temps)
@@ -65,7 +81,7 @@ function preparerClignotements(racine, groupes) {
     const lampes = [];
     const materiaux = new Map();
     racine.traverse((objet) => {
-      if (objet.isLight && correspond(objet.name, groupe.lampes)) {
+      if (objet.isLight && correspond(objet.name, groupe.lampes) && !correspond(objet.name, groupe.sauf)) {
         lampes.push({ lampe: objet, base: objet.intensity });
       }
       if (objet.isMesh) {
@@ -101,12 +117,58 @@ function niveauClignotement(groupe, t) {
   return groupe.minimum + (1 - groupe.minimum) * flashAlarme(p);
 }
 
+// Effet de vignetage : assombrit l'image en s'éloignant du centre
+function shaderVignettage({ force, debut }) {
+  return {
+    uniforms: { tDiffuse: { value: null }, force: { value: force }, debut: { value: debut } },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: `
+      uniform sampler2D tDiffuse;
+      uniform float force;
+      uniform float debut;
+      varying vec2 vUv;
+      void main() {
+        vec4 couleur = texture2D(tDiffuse, vUv);
+        float distance = length((vUv - 0.5) * 2.0);           // 0 au centre, 1 au bord, 1.41 dans les coins
+        float ombre = smoothstep(debut, 1.41, distance);
+        gl_FragColor = vec4(couleur.rgb * (1.0 - force * ombre), couleur.a);
+      }`,
+  };
+}
+
+// Rend les matériaux plus mats / moins métalliques pour calmer les reflets des lampes
+function adoucirReflets(racine, reflets) {
+  const traites = new Set();
+  racine.traverse((objet) => {
+    if (!objet.isMesh) return;
+    for (const materiau of [].concat(objet.material)) {
+      if (!materiau?.isMeshStandardMaterial || traites.has(materiau)) continue;
+      traites.add(materiau);
+      const precis = reflets.parMateriau?.[materiau.name];
+      if (precis) {
+        if (precis.rugosite !== undefined) materiau.roughness = precis.rugosite;
+        if (precis.metal !== undefined) materiau.metalness = precis.metal;
+      } else if (!materiau.transmission) {
+        materiau.roughness = Math.max(materiau.roughness, reflets.rugositeMinimum);
+        materiau.metalness = Math.min(materiau.metalness, reflets.metalMaximum);
+      }
+    }
+  });
+}
+
 export async function afficherSceneSalle(conteneur, options) {
   const reglages = {
     ...PAR_DEFAUT,
     ...options,
     pixelisation: { ...PAR_DEFAUT.pixelisation, ...options.pixelisation },
     souris: { ...PAR_DEFAUT.souris, ...options.souris },
+    vignettage: { ...PAR_DEFAUT.vignettage, ...options.vignettage },
+    reflets: { ...PAR_DEFAUT.reflets, ...options.reflets },
   };
 
   // ---------- Rendu ----------
@@ -138,6 +200,8 @@ export async function afficherSceneSalle(conteneur, options) {
     if (objet.isLight) objet.intensity *= reglages.intensiteLampes;
   });
 
+  adoucirReflets(gltf.scene, reglages.reflets);
+
   const clignotements = preparerClignotements(gltf.scene, reglages.clignotements);
 
   // Caméra cherchée par son nom (celui de l'objet dans Blender), sinon la première du fichier
@@ -158,15 +222,17 @@ export async function afficherSceneSalle(conteneur, options) {
   const formatBlender = camera.aspect;
   const tanDemiChamp = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
 
-  // ---------- Pixelisation ----------
+  // ---------- Pixelisation et vignetage ----------
 
   const composer = new EffectComposer(renderer);
   const passePixel = new RenderPixelatedPass(1, scene, camera, {
     normalEdgeStrength: reglages.pixelisation.contours,
     depthEdgeStrength: reglages.pixelisation.contours,
   });
-  composer.addPass(passePixel);
+  composer.addPass(reglages.pixelisation.active ? passePixel : new RenderPass(scene, camera));
   composer.addPass(new OutputPass());
+  // Après OutputPass (couleurs finales) : sinon le tone mapping « écrase » l'assombrissement
+  if (reglages.vignettage.active) composer.addPass(new ShaderPass(shaderVignettage(reglages.vignettage)));
 
   // On ne redessine que si quelque chose a bougé (économise la batterie)
   let aRendre = true;
@@ -234,8 +300,7 @@ export async function afficherSceneSalle(conteneur, options) {
 
     if (!aRendre) return;
     aRendre = false;
-    if (reglages.pixelisation.active) composer.render();
-    else renderer.render(scene, camera);
+    composer.render();
   }
 
   redimensionner();

@@ -20,6 +20,9 @@
   </script>
 </head>
 <body>
+  <!-- Écran noir pendant le chargement de la scène 3D (voir js/commun/chargement.js) -->
+  <div class="ecran-chargement" aria-hidden="true"></div>
+
   <!-- Carte : sous-marin 3D + plan vectoriel par-dessus.
        Petite en haut à gauche, s'agrandit au clic. -->
   <div id="carte-fond"></div>
@@ -38,9 +41,8 @@
   <main class="salle" id="salle-machines" data-salle="machines">
     <h1 class="salle-titre">La salle des machines</h1>
 
-    <!-- Vue de la salle : capture de la scène 3D, point de vue CAM_5.
-         Quand la capture est prête : la mettre dans img/salles/machines.jpg
-         et ajouter style="background-image: url(../img/salles/machines.jpg)" ci-dessous. -->
+    <!-- Vue de la salle : scène 3D models/salles/machines.glb, vue depuis la caméra CAM_5_Machines
+         de Blender (réglages dans js/salles/machines.js) -->
     <div class="salle-vue" data-cam="CAM_5"></div>
 
     <!-- Portes vers les salles voisines (à placer sur la capture plus tard) -->
