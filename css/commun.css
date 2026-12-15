@@ -50,12 +50,21 @@ button {
 }
 .icone svg { width: 100%; height: 100%; fill: currentColor; shape-rendering: crispEdges; }
 
-/* Bouton ⚙ ajouté en haut à droite des pages de jeu (intro, salles) */
+/* Une seule des deux icônes du son est visible selon l'état (js/commun/son.js) */
+#btn-son .icone-son-coupe { display: none; }
+#btn-son.son-coupe .icone-son-actif { display: none; }
+#btn-son.son-coupe .icone-son-coupe { display: block; }
+
+/* Icônes son et ⚙ ajoutées en haut à droite des pages de jeu (intro, salles).
+   Même place que sur l'accueil (.hud-accueil). Les autres boutons du haut se calent
+   à leur gauche avec var(--largeur-hud) (largeur mesurée en JS). */
 .hud-jeu {
   position: fixed;
   top: 16px;
   right: 16px;
   z-index: 300;              /* au-dessus de la carte agrandie */
+  display: flex;
+  gap: 10px;
 }
 
 #panneau-parametres {

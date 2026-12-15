@@ -21,9 +21,6 @@ body { overflow: hidden; }
 
 
 /* Une seule des deux icônes du son est visible selon l'état */
-#btn-son .icone-son-coupe { display: none; }
-#btn-son.son-coupe .icone-son-actif { display: none; }
-#btn-son.son-coupe .icone-son-coupe { display: block; }
 
 /* Logo en haut, bouton "Plonger" au centre (par-dessus le sous-marin) */
 #ecran-accueil {

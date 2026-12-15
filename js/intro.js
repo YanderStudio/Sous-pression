@@ -129,6 +129,8 @@ ecran.addEventListener("click", avancer);
 addEventListener("keydown", (e) => {
   if (e.key === " " || e.key === "Enter") {
     if (e.target === btnPasser) return; // le bouton gère lui-même Entrée
+    // Icônes son / ⚙ et panneau Paramètres : la touche leur sert, pas au texte
+    if (e.target.closest?.(".hud-jeu, #panneau-parametres")) return;
     e.preventDefault();
     avancer();
   }
