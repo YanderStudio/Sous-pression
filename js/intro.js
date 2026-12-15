@@ -1,7 +1,145 @@
-// Écran d'intro (noir) : raconte le lore avant d'arriver dans la première salle.
+// Écran d'intro (noir) : texte façon visual novel avant la première salle.
+// - Le texte s'écrit lettre par lettre dans une boîte de dialogue en bas de l'écran.
+// - Clic, Espace ou Entrée : affiche tout le texte de l'écran, puis passe au suivant.
+// - Bouton « Passer » : va directement à la première salle.
 import { PREMIERE_SALLE } from "./commun/salles.js";
+import { ambiance } from "./commun/son.js";
 
-// À faire : afficher le lore façon visual novel, puis passer à la première salle.
-document.getElementById("btn-continuer").addEventListener("click", () => {
-  location.href = `salles/${PREMIERE_SALLE}.html`;
+// ===== RÉGLAGES =====
+
+// Écrans de texte, dans l'ordre. nom : étiquette au-dessus de la boîte (vide = aucune).
+// Chaque ligne commençant par ⚠ s'affiche en rouge clignotant.
+const ECRANS = [
+  { nom: "SYSTÈME", lignes: ["⚠ ALERTE — ALERTE ⚠"] },
+  { nom: "SYSTÈME", lignes: ["Collision détectée.", "Dommages importants sur la coque."] },
+  { nom: "SYSTÈME", lignes: ["Infiltration d'eau en cours.", "Procédure d'évacuation d'urgence activée."] },
+  { nom: "SYSTÈME", lignes: ["Capsules de sauvetage larguées.", "Équipage évacué : 11 sur 12."] },
+  { nom: "SYSTÈME", lignes: ["Recherches interrompues."] },
+  { nom: "SYSTÈME", lignes: ["Systèmes principaux hors service.", "Passage en alimentation de secours."] },
+  { nom: "SYSTÈME", lignes: ["⚠ ALERTE — ALERTE ⚠"] },
+];
+
+// Vitesse d'écriture : millisecondes par lettre, et pause en fin de phrase
+const VITESSE = { lettre: 35, ponctuation: 250 };
+
+// Sons joués en boucle dès le premier écran (volume de 0 à 1)
+const SONS = [
+  { fichier: "sons/ambiances/alarme.mp3", volume: 0.5 },
+  { fichier: "sons/ambiances/bruit-de-fond.mp3", volume: 0.6 },
+];
+
+// Lumière rouge qui clignote avec l'alarme : un clignotement toutes les `periode`
+// secondes, `intensite` de 0 à 1. Elle démarre quand le son de l'alarme démarre.
+const LUMIERE_ALARME = { periode: 2, intensite: 0.5 };
+
+// Durée du fondu au noir avant la première salle, en millisecondes (voir aussi intro.css)
+const DUREE_FONDU = 800;
+
+// ====================
+
+const ecran = document.getElementById("ecran-intro");
+const dialogue = document.getElementById("dialogue");
+const nom = document.getElementById("dialogue-nom");
+const texte = document.getElementById("dialogue-texte");
+const btnPasser = document.getElementById("btn-passer");
+const fondu = document.getElementById("fondu-noir");
+
+const pistes = SONS.map(({ fichier, volume }) => ambiance(fichier, { volume }));
+
+// Lumière d'alarme : lancée en même temps que le son de l'alarme (1er son de SONS).
+// Si le navigateur bloque le son jusqu'au premier clic, la lumière attend aussi.
+const lumiere = document.getElementById("lumiere-alarme");
+lumiere.style.setProperty("--periode", `${LUMIERE_ALARME.periode}s`);
+lumiere.style.setProperty("--intensite", LUMIERE_ALARME.intensite);
+const alarme = pistes[0];
+const allumer = () => lumiere.classList.add("active");
+if (!alarme.paused) allumer();
+else alarme.addEventListener("playing", allumer, { once: true });
+// Son coupé par le joueur : la lumière clignote quand même, dès le premier clic
+addEventListener("pointerdown", allumer, { once: true });
+addEventListener("keydown", allumer, { once: true });
+
+let indexEcran = -1;
+let ecriture = null; // { fin() } pendant que le texte s'écrit
+let fini = false;
+
+// Écrit les lignes d'un écran lettre par lettre
+function ecrire(lignes) {
+  texte.replaceChildren();
+  dialogue.classList.remove("fini");
+
+  // Une balise par ligne, vide au départ
+  const blocs = lignes.map((ligne) => {
+    const bloc = document.createElement("div");
+    if (ligne.startsWith("⚠")) bloc.className = "alerte";
+    texte.appendChild(bloc);
+    return { bloc, ligne };
+  });
+
+  let l = 0;
+  let c = 0;
+  let minuteur = null;
+
+  function terminer() {
+    clearTimeout(minuteur);
+    for (const { bloc, ligne } of blocs) bloc.textContent = ligne;
+    ecriture = null;
+    dialogue.classList.add("fini");
+  }
+
+  function suivante() {
+    if (l >= blocs.length) return terminer();
+    const { bloc, ligne } = blocs[l];
+    c++;
+    bloc.textContent = ligne.slice(0, c);
+    const lettre = ligne[c - 1];
+    if (c >= ligne.length) { l++; c = 0; }
+    const pause = ".:!?".includes(lettre) ? VITESSE.ponctuation : VITESSE.lettre;
+    minuteur = setTimeout(suivante, pause);
+  }
+
+  ecriture = { fin: terminer };
+  suivante();
+}
+
+function avancer() {
+  if (fini) return;
+  // Texte en cours d'écriture : on l'affiche en entier d'un coup
+  if (ecriture) return ecriture.fin();
+
+  indexEcran++;
+  if (indexEcran >= ECRANS.length) return allerPremiereSalle();
+  nom.textContent = ECRANS[indexEcran].nom ?? "";
+  ecrire(ECRANS[indexEcran].lignes);
+}
+
+function allerPremiereSalle() {
+  if (fini) return;
+  fini = true;
+  ecriture?.fin();
+  fondu.classList.add("visible");
+  // Les sons baissent pendant le fondu
+  const debut = performance.now();
+  const volumes = pistes.map((p) => p.volume);
+  (function baisser() {
+    const t = Math.min(1, (performance.now() - debut) / DUREE_FONDU);
+    pistes.forEach((p, i) => { p.volume = volumes[i] * (1 - t); });
+    if (t < 1) requestAnimationFrame(baisser);
+  })();
+  setTimeout(() => { location.href = `salles/${PREMIERE_SALLE}.html`; }, DUREE_FONDU);
+}
+
+ecran.addEventListener("click", avancer);
+addEventListener("keydown", (e) => {
+  if (e.key === " " || e.key === "Enter") {
+    if (e.target === btnPasser) return; // le bouton gère lui-même Entrée
+    e.preventDefault();
+    avancer();
+  }
 });
+btnPasser.addEventListener("click", (e) => {
+  e.stopPropagation();
+  allerPremiereSalle();
+});
+
+avancer();

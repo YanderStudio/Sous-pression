@@ -8,15 +8,23 @@
   <link rel="stylesheet" href="css/intro.css">
 </head>
 <body>
-  <!-- Écran noir après la plongée : le lore s'affichera ici, façon visual novel -->
-  <main id="ecran-intro">
-    <div id="dialogue">
-      <!-- À faire : texte du lore qui s'écrit lettre par lettre, clic pour avancer -->
-      <p class="placeholder">[ Texte du lore ]</p>
-    </div>
+  <!-- Écran noir après la plongée : texte façon visual novel.
+       Le texte est dans js/intro.js (ECRANS). Clic, Espace ou Entrée pour avancer. -->
+  <!-- Lumière d'alarme rouge, clignote avec le son de l'alarme -->
+  <div id="lumiere-alarme" aria-hidden="true"></div>
 
-    <button id="btn-continuer">Continuer</button>
+  <main id="ecran-intro">
+    <button id="btn-passer" aria-label="Passer l'introduction">Passer ▸▸</button>
+
+    <section id="dialogue" aria-live="polite">
+      <p id="dialogue-nom"></p>
+      <div id="dialogue-texte"></div>
+      <span id="dialogue-suite" aria-hidden="true">▼</span>
+    </section>
   </main>
+
+  <!-- Fondu au noir avant la première salle -->
+  <div id="fondu-noir"></div>
 
   <script type="module" src="js/intro.js"></script>
 </body>
