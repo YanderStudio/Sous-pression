@@ -1,0 +1,24 @@
+<svg width="822" height="78" viewBox="0 0 822 78" fill="none" xmlns="http://www.w3.org/2000/svg">
+<!-- Plan en coupe : étage 1 (E1) en haut, soute en bas. Dessin : map/Map_Soute.svg.
+     Zones (class="zone", data-zone="...") : invisibles par défaut, éclairées en CSS.
+     Elles doivent être conservées si le dessin est réexporté.
+     L'étage 1 est un bouton : il fait revenir à la vue de dessus. -->
+
+<!-- Coque -->
+<path d="M50 25C50 25 129.5 1.50003 159.5 1.50002C189.5 1.50001 722 1.49995 736 1.50002C750 1.50009 820 8 820 39C820 70 751.5 76.5 736 76.5C720.5 76.5001 190 76.5 159.5 76.5C129 76.5 50 53 50 53V25Z" fill="#979797" fill-opacity="0.4" stroke-width="3" stroke="white"/>
+
+<!-- Zones -->
+<g class="zones">
+  <path class="zone zone-bouton" data-zone="E1" data-action="dessus" role="button" aria-label="Étage 1 : revenir à la vue de dessus" d="M74.5 39V18.5L135 3.5L154 1.5H744L787.5 10L808 19V39H74.5Z"/>
+  <path class="zone" data-zone="Soute" d="M74.5 39.5V60L135 75L154 77H744L787.5 68.5L808 59.5V39.5H74.5Z"/>
+</g>
+
+<!-- Cloisons (non cliquables) -->
+<g pointer-events="none">
+<path d="M75 60.5V18.5" stroke-width="3" stroke="white"/>
+<path d="M806 60.5V18.5" stroke-width="3" stroke="white"/>
+<path d="M50 25.1987L75 18.5V60.1987L50 53.5V25.1987Z" fill="white"/>
+<path d="M814 23.1187L806 18.5V59.5L814 54.8812L819.705 44.9999V33L814 23.1187Z" fill="white"/>
+<path d="M76 39.5H805" stroke-width="3" stroke="white"/>
+</g>
+</svg>

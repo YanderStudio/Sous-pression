@@ -26,15 +26,11 @@
   <section id="carte" data-etat="mini" role="button" tabindex="0" aria-label="Ouvrir la carte du sous-marin">
     <div id="carte-3d"></div>
 
-    <!-- Plan vu de dessus (placeholder : à remplacer par le SVG) -->
-    <div class="carte-plan" id="plan-dessus">
-      <button class="carte-escalier" aria-label="Escalier : voir la vue en coupe">↓</button>
-    </div>
+    <!-- Plan vu de dessus (étage 1) : SVG img/carte/plan-dessus.svg, inséré par carte.js -->
+    <div class="carte-plan" id="plan-dessus"></div>
 
-    <!-- Plan en coupe : étage supérieur + soute (placeholder : à remplacer par le SVG) -->
-    <div class="carte-plan" id="plan-coupe">
-      <button class="carte-escalier" aria-label="Escalier : revenir à la vue de dessus">↑</button>
-    </div>
+    <!-- Plan en coupe (étage 1 + soute) : SVG img/carte/plan-coupe.svg, inséré par carte.js -->
+    <div class="carte-plan" id="plan-coupe"></div>
 
     <button id="carte-fermer" aria-label="Fermer la carte">&times;</button>
   </section>
