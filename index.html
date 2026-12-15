@@ -6,12 +6,44 @@
   <title>Sous-Pression</title>
   <link rel="stylesheet" href="css/commun.css">
   <link rel="stylesheet" href="css/accueil.css">
+
+  <!-- Librairies (CDN, versions figées). Three.js : garder le même numéro sur les deux lignes. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+      "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.15.1/+esm"
+    }
+  }
+  </script>
 </head>
 <body>
+  <!-- Scène 3D : le sous-marin juste sous la surface -->
+  <div id="scene-accueil"></div>
+
+  <!-- Icônes en haut à droite (Pixelarticons, licence MIT : settings-cog, volume-3, volume-x) -->
+  <nav class="hud-accueil" aria-label="Options">
+    <button id="btn-parametres" class="icone" aria-label="Paramètres">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h3v-2h4v4h2v-4h4v2h-2v4H9v-4H7v2H2v-5h2v3Zm18 2h-5v-2h3v-3h2v5ZM6 11H2v2h4v4H4v-2H0V9h4V7h2v4Zm14-2h4v6h-4v2h-2v-4h4v-2h-4V7h2v2Zm-6 7h-4v-2h4v2Zm-4-2H8v-4h2v4Zm6 0h-2v-4h2v4Zm-2-4h-4V8h4v2ZM7 4H4v3H2V2h5v2Zm8 0h2V2h5v5h-2V4h-3v2h-4V2h-2v4H7V4h2V0h6v4Z"/></svg>
+    </button>
+    <button id="btn-son" class="icone" aria-label="Couper le son" aria-pressed="false">
+      <svg class="icone-son-actif" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 22H9v-2H7v-2h2V6H7V4h2V2h2v20Zm8 0h-6v-2h6v2Zm2-2h-2v-2h2v2ZM7 18H5v-2h2v2Zm10 0h-4v-2h4v2Zm6 0h-2V6h2v12ZM5 10H3v4h2v2H1V8h4v2Zm14 6h-2V8h2v8Zm-4-2h-2v-4h2v4ZM7 8H5V6h2v2Zm10 0h-4V6h4v2Zm4-2h-2V4h2v2Zm-2-2h-6V2h6v2Z"/></svg>
+      <svg class="icone-son-coupe" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 22h-2v-2H9v-2h2V6H9V4h2V2h2v20Zm-4-4H7v-2h2v2Zm-2-8H5v4h2v2H3V8h4v2Zm10.001 5.224h-2v-2H17v-2h-1.999v-2h2v2H19v2h-1.999v2Zm3.999 0h-2v-2h2v2Zm0-4h-2v-2h2v2ZM9 8H7V6h2v2Z"/></svg>
+    </button>
+  </nav>
+
   <main id="ecran-accueil">
-    <h1>Sous-Pression</h1>
-    <button id="btn-entrer">Entrer</button>
+    <!-- Emplacement du logo : remplacer le h1 par <img src="img/accueil/logo.png" alt="Sous-Pression"> -->
+    <div id="logo">
+      <h1>Sous-Pression</h1>
+    </div>
+
+    <button id="btn-plonger">Plonger</button>
   </main>
+
+  <!-- Écran noir de fin de plongée -->
+  <div id="fondu-noir"></div>
 
   <script type="module" src="js/accueil.js"></script>
 </body>
