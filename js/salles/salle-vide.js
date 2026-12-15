@@ -13,6 +13,11 @@ const SCENE = {
   ...ECLAIRAGE_SECOURS,
   modele: "../../models/salles/salle-vide.glb", // chemin depuis js/commun/
   camera: "CAM_6_Compartiment5", // caméra placée dans Blender
+  // Flèches vers les portes : objet = nom de la porte dans Blender, vers = page de destination
+  // (réglages possibles : voir js/commun/fleches-portes.js)
+  portes: [
+    { objet: "Porte_comp5", vers: "couloir-2.html", sur: "porte" },
+  ],
 };
 
 // ====================

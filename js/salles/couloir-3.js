@@ -14,6 +14,12 @@ const SCENE = {
   // Les 3 pages du couloir partagent le même modèle, vu depuis 3 caméras
   modele: "../../models/salles/couloir.glb", // chemin depuis js/commun/
   camera: "CAM_10_Couloir_fin", // caméra placée dans Blender
+  // Flèches vers les portes : objet = nom de la porte dans Blender, vers = page de destination
+  // (réglages possibles : voir js/commun/fleches-portes.js)
+  portes: [
+    { objet: "Porte_capsules", vers: "capsules.html" },
+    { derriere: true, vers: "couloir-2.html" }, // retour vers le milieu du couloir
+  ],
 };
 
 // ====================

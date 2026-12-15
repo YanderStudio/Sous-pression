@@ -20,6 +20,7 @@ import { RenderPixelatedPass } from "three/addons/postprocessing/RenderPixelated
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { finChargement } from "./chargement.js";
+import { ajouterFleches } from "./fleches-portes.js";
 
 // Réglages par défaut (chaque salle peut les remplacer)
 const PAR_DEFAUT = {
@@ -58,6 +59,8 @@ const PAR_DEFAUT = {
   //   minimum   : luminosité quand la lampe est « éteinte » (0 à 1)
   // Si le modèle change et qu'aucun nom ne correspond, rien ne clignote (pas d'erreur).
   clignotements: [],
+  // Flèches vers les portes (voir js/commun/fleches-portes.js et js/salles/couloir-2.js)
+  portes: [],
 };
 
 // Vrai si `nom` contient un des morceaux de texte de `motifs`
@@ -214,6 +217,11 @@ export async function afficherSceneSalle(conteneur, options) {
   }
   scene.updateMatrixWorld(true);
 
+  // Flèches au sol / au mur vers les portes (cliquables)
+  const animerFleches = ajouterFleches({
+    scene, racine: gltf.scene, camera, toile: renderer.domElement, portes: reglages.portes,
+  });
+
   // Orientation d'origine de la caméra : le mouvement de la souris s'y ajoute
   const orientationBase = camera.quaternion.clone();
 
@@ -287,9 +295,11 @@ export async function afficherSceneSalle(conteneur, options) {
       aRendre = true;
     }
 
+    const t = performance.now() / 1000;
+    if (animerFleches?.(t)) aRendre = true;
+
     // Lampes qui clignotent : on redessine à chaque image
     if (clignotements.length) {
-      const t = performance.now() / 1000;
       for (const groupe of clignotements) {
         const niveau = niveauClignotement(groupe, t);
         for (const { lampe, base } of groupe.lampes) lampe.intensity = base * niveau;
