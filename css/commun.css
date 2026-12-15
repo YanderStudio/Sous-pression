@@ -16,6 +16,19 @@ body {
   font-family: system-ui, sans-serif;
 }
 
+/* Écran noir pendant le chargement de la 3D (voir js/commun/chargement.js).
+   Noir dès l'affichage de la page, il s'efface quand la scène est prête,
+   et revient avant de changer de salle. La durée est réglée dans chargement.js. */
+.ecran-chargement {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: #000;
+  pointer-events: none;
+  transition: opacity var(--duree-chargement, .35s) ease;
+}
+.ecran-chargement.fini { opacity: 0; }
+
 button {
   padding: .8em 2em;
   font: inherit;

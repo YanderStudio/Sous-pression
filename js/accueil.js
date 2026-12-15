@@ -11,7 +11,8 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { gsap } from "gsap";
 import { chargerSousMarin } from "./commun/sous-marin.js";
 import { reinitialiserEtat } from "./commun/etat.js";
-import { ambiance, effet, brancherBoutonSon, precharger, arreterAmbiancesContinues } from "./commun/son.js";
+import { ambiance, arreterAmbiance, effet, brancherBoutonSon, precharger, arreterAmbiancesContinues } from "./commun/son.js";
+import { finChargement } from "./commun/chargement.js";
 
 // ========== RÉGLAGES ==========
 
@@ -62,7 +63,6 @@ const SONS = {
 };
 
 // Moment où chaque son de plongée démarre, en secondes après le clic sur "Plonger".
-// On ne change de page qu'une fois "submerge" terminé.
 const DEPART_SONS = { plongee: 0.5, submerge: 1.5 };
 
 // Page affichée après la plongée
@@ -207,7 +207,10 @@ scene.add(soleil);
 // Sous-marin, dans un groupe qui flotte puis coule
 const sousMarin = new THREE.Group();
 scene.add(sousMarin);
-chargerSousMarin().then(({ modele }) => sousMarin.add(modele));
+// Écran noir de chargement retiré dès que le sous-marin est là (voir js/commun/chargement.js)
+chargerSousMarin()
+  .then(({ modele }) => sousMarin.add(modele))
+  .finally(finChargement);
 
 // ---------- Filtre de pixelisation ----------
 
@@ -296,23 +299,15 @@ btnPlonger.addEventListener("click", () => {
   reinitialiserEtat();
   arreterAmbiancesContinues();
   precharger(SONS.intro);
-  let sonSubmerge = null;
   gsap.delayedCall(DEPART_SONS.plongee, () => effet(SONS.plongee));
-  gsap.delayedCall(DEPART_SONS.submerge, () => { sonSubmerge = effet(SONS.submerge); });
-
-  // Page suivante à la fin de l'animation, mais pas avant la fin du son "submerge"
-  const pageSuivante = () => {
-    if (sonSubmerge && !sonSubmerge.paused && !sonSubmerge.ended) {
-      sonSubmerge.addEventListener("ended", pageSuivante, { once: true });
-      return;
-    }
-    location.href = PAGE_SUIVANTE;
-  };
+  gsap.delayedCall(DEPART_SONS.submerge, () => effet(SONS.submerge));
 
   const brouillard = { densite: BROUILLARD.surface };
   const couleurFond = new THREE.Color(EAU.fond);
 
-  gsap.timeline({ onComplete: pageSuivante })
+  // À la fin de l'animation, l'intro s'ouvre dans le cadre de la page (voir ouvrirJeu) :
+  // la page ne change pas, donc le son "submerge" continue jusqu'au bout.
+  gsap.timeline({ onComplete: () => ouvrirJeu(PAGE_SUIVANTE) })
     // L'interface disparaît
     .to(["#logo", "#btn-plonger", ".hud-accueil"], { autoAlpha: 0, duration: DUREE.disparitionInterface })
     // Le sous-marin pique du nez et coule
@@ -334,4 +329,26 @@ btnPlonger.addEventListener("click", () => {
     .to(musique, { volume: 0, duration: DUREE.plongee }, "plongee")
     // Fondu au noir
     .to("#fondu-noir", { autoAlpha: 1, duration: DUREE.fonduNoir }, `plongee+=${DUREE.plongee - DUREE.fonduNoir / 2}`);
+});
+
+// ---------- Page coque : le jeu s'affiche dans un cadre ----------
+
+// Cette page ne se recharge jamais pendant la partie : l'intro puis les salles
+// s'ouvrent dans le cadre #cadre-jeu, par-dessus l'accueil. Les sons sont joués
+// par cette page (voir js/commun/son.js) : ils ne sont donc jamais coupés ni bloqués.
+const cadre = document.getElementById("cadre-jeu");
+
+function ouvrirJeu(page) {
+  // L'accueil n'est plus visible : on arrête son animation et sa musique
+  renderer.setAnimationLoop(null);
+  arreterAmbiance(musique);
+
+  cadre.src = page;
+  cadre.hidden = false;
+}
+
+cadre.addEventListener("load", () => {
+  // Titre de l'onglet = titre de la salle affichée ; clavier dirigé vers le cadre
+  try { document.title = cadre.contentDocument.title; } catch { /* page d'un autre site */ }
+  cadre.contentWindow.focus();
 });

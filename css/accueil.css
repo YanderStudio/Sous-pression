@@ -75,3 +75,15 @@ body { overflow: hidden; }
   opacity: 0;
   visibility: hidden;
 }
+
+/* Cadre du jeu (page coque) : plein écran, par-dessus l'accueil */
+#cadre-jeu {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #000;
+}
+#cadre-jeu[hidden] { display: none; }

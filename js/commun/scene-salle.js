@@ -16,6 +16,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPixelatedPass } from "three/addons/postprocessing/RenderPixelatedPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { finChargement } from "./chargement.js";
 
 // Réglages par défaut (chaque salle peut les remplacer)
 const PAR_DEFAUT = {
@@ -123,7 +124,13 @@ export async function afficherSceneSalle(conteneur, options) {
   // ---------- Modèle et caméra de Blender ----------
 
   const url = new URL(reglages.modele, import.meta.url).href;
-  const gltf = await new GLTFLoader().loadAsync(url);
+  let gltf;
+  try {
+    gltf = await new GLTFLoader().loadAsync(url);
+  } catch (erreur) {
+    finChargement(); // pas de modèle : on n'affiche pas un écran noir pour toujours
+    throw erreur;
+  }
   scene.add(gltf.scene);
 
   // Lampes de Blender : puissance ajustable
@@ -233,6 +240,7 @@ export async function afficherSceneSalle(conteneur, options) {
 
   redimensionner();
   boucle();
+  finChargement(); // première image dessinée : on enlève l'écran noir
 
   return { scene, camera, renderer };
 }

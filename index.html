@@ -45,6 +45,13 @@
   <!-- Écran noir de fin de plongée -->
   <div id="fondu-noir"></div>
 
+  <!-- Page coque : après la plongée, l'intro puis les salles s'affichent dans ce cadre.
+       Cette page reste chargée pendant toute la partie et joue les sons (voir js/commun/son.js). -->
+  <iframe id="cadre-jeu" title="Sous-Pression" hidden></iframe>
+
+  <!-- Écran noir pendant le chargement de la 3D (voir js/commun/chargement.js) -->
+  <div class="ecran-chargement" aria-hidden="true"></div>
+
   <script type="module" src="js/accueil.js"></script>
 </body>
 </html>
