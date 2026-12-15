@@ -5,3 +5,70 @@
   min-height: 100vh;
   overflow: hidden;
 }
+
+/* Vue de la salle : capture de la scène 3D en plein écran.
+   L'image est donnée dans le HTML (style="background-image: url(...)").
+   Tant qu'il n'y a pas d'image, on affiche le nom de la caméra (data-cam). */
+.salle-vue {
+  position: absolute;
+  inset: 0;
+  background: #10242f center / cover no-repeat;
+  image-rendering: pixelated;
+}
+
+.salle-vue:not([style*="background-image"])::before {
+  content: "Vue " attr(data-cam) " à venir";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.2rem;
+  opacity: .35;
+}
+
+/* Nom de la salle, en haut au centre (la carte occupe le coin haut gauche) */
+.salle-titre {
+  position: absolute;
+  top: 1.2rem;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 1;
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: .05em;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, .8);
+  white-space: nowrap;
+}
+
+/* Portes : liste provisoire en bas de l'écran.
+   Plus tard, chaque porte pourra être placée sur la capture
+   (position absolute + left/top en %). */
+.portes {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .6rem;
+  width: min(90vw, 900px);
+}
+
+.porte {
+  padding: .5em 1em;
+  color: var(--texte);
+  text-decoration: none;
+  background: rgba(11, 26, 36, .8);
+  border: 1px solid rgba(230, 241, 245, .35);
+  border-radius: 6px;
+  transition: border-color .2s, background-color .2s;
+}
+
+.porte:hover,
+.porte:focus-visible {
+  border-color: var(--sonar);
+  background: rgba(11, 26, 36, .95);
+  outline: none;
+}

@@ -26,24 +26,27 @@
   <section id="carte" data-etat="mini" role="button" tabindex="0" aria-label="Ouvrir la carte du sous-marin">
     <div id="carte-3d"></div>
 
-    <!-- Plan vu de dessus (placeholder : à remplacer par le SVG) -->
-    <div class="carte-plan" id="plan-dessus">
-      <button class="carte-escalier" aria-label="Escalier : voir la vue en coupe">Escalier</button>
-    </div>
+    <!-- Plan vu de dessus (étage 1) : SVG img/carte/plan-dessus.svg, inséré par carte.js -->
+    <div class="carte-plan" id="plan-dessus"></div>
 
-    <!-- Plan en coupe : étage supérieur + soute (placeholder : à remplacer par le SVG) -->
-    <div class="carte-plan" id="plan-coupe">
-      <button class="carte-escalier" aria-label="Escalier : revenir à la vue de dessus">Escalier</button>
-    </div>
+    <!-- Plan en coupe (étage 1 + soute) : SVG img/carte/plan-coupe.svg, inséré par carte.js -->
+    <div class="carte-plan" id="plan-coupe"></div>
 
     <button id="carte-fermer" aria-label="Fermer la carte">&times;</button>
   </section>
 
   <main class="salle" id="salle-soute" data-salle="soute">
-    <h1>La soute</h1>
+    <h1 class="salle-titre">La soute</h1>
 
-    <!-- Portes vers les autres salles, par exemple :
-         <a class="porte" href="commande.html">Porte vers la salle de commande</a> -->
+    <!-- Vue de la salle : capture de la scène 3D, point de vue à définir.
+         Quand la capture est prête : la mettre dans img/salles/soute.jpg
+         et ajouter style="background-image: url(../img/salles/soute.jpg)" ci-dessous. -->
+    <div class="salle-vue" data-cam="à définir"></div>
+
+    <!-- Portes vers les salles voisines (à placer sur la capture plus tard) -->
+    <nav class="portes" aria-label="Portes">
+      <a class="porte" href="couloir-2.html">Remonter l'échelle vers le couloir</a>
+    </nav>
   </main>
 
   <script type="module" src="../js/commun/carte.js"></script>
