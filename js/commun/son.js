@@ -58,6 +58,15 @@ const facteur = (categorie) => niveaux[categorie] ?? 1;
 
 if (!coque) Howler.volume(niveaux.global);
 
+// Pause du jeu (js/commun/pause.js) : tout le contexte audio est suspendu, puis repris
+// là où il en était. Howler ne le relance pas tout seul au clic suivant.
+function _suspendreSon(enPause) {
+  const ctx = Howler.ctx;
+  if (!ctx) return;
+  if (enPause) ctx.suspend();
+  else ctx.resume();
+}
+
 function _definirVolume(nom, valeur) {
   niveaux = { ...niveaux, [nom]: valeur };
   localStorage.setItem(CLE_VOLUMES, JSON.stringify(niveaux));
@@ -328,6 +337,7 @@ if (!coque) {
     sonActif: () => actif,
     volumes: () => niveaux,
     definirVolume: _definirVolume,
+    suspendreSon: _suspendreSon,
     relancer: _relancer,
     oublier: (piste) => ambiances.delete(piste),
     document,
@@ -363,6 +373,11 @@ export function volumes() {
 // definirVolume("global", 0.8) · definirVolume("alarmes", 0.5) …
 export function definirVolume(nom, valeur) {
   lecteur.definirVolume(nom, valeur);
+}
+
+// Pause du jeu : suspendreSon(true) arrête tous les sons, suspendreSon(false) les reprend
+export function suspendreSon(enPause) {
+  lecteur.suspendreSon(enPause);
 }
 
 // Appelle `fonction(volumes)` à chaque changement de volume (sur n'importe quelle page)

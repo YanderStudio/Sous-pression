@@ -6,7 +6,7 @@
 // ajouterTemps(secondes).
 //
 // Le temps n'avance que quand une salle est affichée : pas pendant l'accueil ni l'intro,
-// ni quand l'onglet est caché. Il est sauvegardé dans l'état du jeu (pression.ecoule,
+// ni quand l'onglet est caché, ni en pause (bouton pause : js/commun/pause.js). Il est sauvegardé dans l'état du jeu (pression.ecoule,
 // voir js/commun/etat.js) : il continue d'une salle à l'autre.
 //
 // Animations : GSAP (remplissage de la jauge, secousses de l'implosion).
@@ -18,6 +18,7 @@ import { afficherMessage } from "./message.js";
 import { fermerEnigme, enigmeOuverte } from "./enigmes.js";
 import { direVoix } from "./voix.js";
 import { effet, arreterAmbiancesContinues } from "./son.js";
+import { estEnPause } from "./pause.js";
 
 // ===== RÉGLAGES =====
 export const PRESSION = {
@@ -232,7 +233,7 @@ setInterval(() => {
   const maintenant = performance.now();
   const dt = Math.min(1, (maintenant - precedent) / 1000);
   precedent = maintenant;
-  if (finie || document.hidden) return;
+  if (finie || document.hidden || estEnPause()) return;
   if (lireEtat().fin) { finie = true; return; } // capsule larguée (js/salles/capsules.js)
 
   ecoule += dt;

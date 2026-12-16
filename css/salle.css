@@ -69,7 +69,7 @@
 
 .porte:hover,
 .porte:focus-visible {
-  border-color: var(--sonar);
+  border-color: var(--focus);
   background: var(--fond-panneau);
   outline: none;
 }
@@ -219,6 +219,33 @@
 }
 .mouvements-reduits .fin-jeu { transition: none; }
 
+/* ---------- Pause (js/commun/pause.js) ----------
+   Voile sombre sur toute la salle, sous les icônes du haut (bouton pause toujours cliquable) */
+.ecran-pause {
+  position: fixed;
+  inset: 0;
+  z-index: 285;
+  display: grid;
+  place-content: center;
+  gap: 1.2rem;
+  padding: 2rem;
+  background: rgba(6, 14, 20, .88);
+  color: var(--texte);
+  text-align: center;
+}
+.ecran-pause[hidden] { display: none; }
+.ecran-pause h2 {
+  font-size: clamp(1.6rem, 4vw, 2.6rem);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.ecran-pause p { opacity: .8; }
+.ecran-pause .porte {
+  justify-self: center;
+  cursor: pointer;
+  font: inherit;
+}
+
 /* ---------- Jauge de pression de la coque (js/commun/pression.js) ----------
    En bas à droite de l'écran, sous la carte agrandie et les énigmes.
    --jauge-hauteur : hauteur du tube ; --jauge-place : place prise par toute la jauge
@@ -348,7 +375,7 @@
 }
 .quetes-titre::after { content: "▾"; transition: rotate .2s; }
 .quetes.replie .quetes-titre::after { rotate: 90deg; }
-.quetes-titre:focus-visible { outline: 2px solid var(--sonar); outline-offset: -2px; }
+.quetes-titre:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .quetes-nombre { opacity: .6; font-weight: 400; }
 .quetes-liste {
   display: grid;

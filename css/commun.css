@@ -9,7 +9,9 @@
   --abysse: #0b1a24;                       /* fond des pages */
   --texte: #e6f1f5;                        /* texte clair */
   --alerte: #ff3b30;                       /* rouge d'alerte */
-  --sonar: #3ddc97;                        /* vert : focus clavier, option choisie */
+  --sonar: #3ddc97;                        /* vert : option choisie, objectif nouveau ou fait */
+  --focus: #e6f1f5;                        /* blanc : contour du focus clavier (Tab) */
+  --volume: #e6c34a;                       /* ambre : curseurs de volume (comme la jauge de pression) */
 
   /* Fonds semi-transparents (bleu abysse) */
   --fond-icone: rgba(11, 26, 36, .5);   /* boutons ronds (son, ⚙) */
@@ -105,14 +107,23 @@ button {
 #btn-son .icone-son-coupe { display: none; }
 #btn-son.son-coupe .icone-son-actif { display: none; }
 #btn-son.son-coupe .icone-son-coupe { display: block; }
+/* Pareil pour le bouton pause (js/commun/pause.js) : ▶ quand le jeu est en pause */
+#btn-pause .icone-reprendre { display: none; }
+#btn-pause.en-pause .icone-pause { display: none; }
+#btn-pause.en-pause .icone-reprendre { display: block; }
+/* Focus clavier (Tab) des boutons ronds : contour blanc */
+.icone:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
 
-/* Curseurs de volume (js/commun/panneau-parametres.js) : barre fine, remplie en vert
+/* Curseurs de volume (js/commun/panneau-parametres.js) : barre fine, remplie en ambre
    jusqu'au bouton carré (--rempli, mis à jour en JS) */
 .curseur-volume {
   appearance: none;
   height: 6px;
   border-radius: 3px;
-  background: linear-gradient(to right, var(--sonar) var(--rempli, 100%), rgba(230, 241, 245, .2) var(--rempli, 100%));
+  background: linear-gradient(to right, var(--volume) var(--rempli, 100%), rgba(230, 241, 245, .2) var(--rempli, 100%));
   cursor: pointer;
 }
 .curseur-volume::-webkit-slider-thumb {
@@ -130,7 +141,7 @@ button {
   background: var(--texte);
 }
 .curseur-volume:focus-visible {
-  outline: 2px solid var(--sonar);
+  outline: 2px solid var(--volume);
   outline-offset: 4px;
 }
 /* Volume général : dans une pastille de la hauteur des icônes rondes */
@@ -141,7 +152,7 @@ button {
   padding: 0 14px;
   border-radius: 22px;
   background:
-    linear-gradient(to right, var(--sonar) var(--rempli, 100%), rgba(230, 241, 245, .2) var(--rempli, 100%)) center / calc(100% - 28px) 6px no-repeat,
+    linear-gradient(to right, var(--volume) var(--rempli, 100%), rgba(230, 241, 245, .2) var(--rempli, 100%)) center / calc(100% - 28px) 6px no-repeat,
     var(--fond-icone);
 }
 /* Son coupé : le curseur s'éteint */
@@ -252,7 +263,7 @@ fieldset.reglage .reglage-texte {
 }
 .interrupteur:focus-visible,
 .choix input:focus-visible + span {
-  outline: 2px solid var(--sonar);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 /* Une ligne par volume du panneau : nom, curseur, valeur */
