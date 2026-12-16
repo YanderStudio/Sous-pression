@@ -16,7 +16,7 @@
   <path class="zone" data-zone="S5" d="M666 33.5V1.5H739L771 5.5L793 11.5L806 17.5V60.5L793 66.5L771 72.5L739 76.5H718.5V33.5H666Z"/>
   <path class="zone" data-zone="S6" d="M440.5 44.5H718.5V76.5H440.5Z"/>
   <path class="zone" data-zone="S7" d="M169.5 44.5H440.5V76.5H169.5Z"/>
-  <path class="zone" data-zone="Couloir" d="M666 44.5V33.5H169.5V44.5H666Z"/>
+  <path class="zone" data-zone="Couloir" d="M718.5 44.5V33.5H169.5V44.5H718.5Z"/>
   <path class="zone zone-bouton" data-zone="Escalier" data-action="coupe" role="button" aria-label="Escalier vers la soute : voir la vue en coupe" d="M486 21.5H517V33.5H486Z"/>
 </g>
 

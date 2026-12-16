@@ -7,6 +7,7 @@
 //   pivote d'un quart de tour pour montrer sa tranche, puis le plan en coupe (étage 1 +
 //   soute) apparaît. Clic sur l'étage 1 dans la vue en coupe : retour à la vue de dessus.
 // - La zone de la salle actuelle est éclairée ; les autres s'éclairent au survol.
+// - Dans la soute, la carte est de profil dès le départ (vue en coupe), et y revient en se refermant.
 // - Croix (ou touche Échap) : retour à la petite carte en haut à gauche.
 // La carte ne sert pas à se déplacer : on change de salle par les portes.
 import * as THREE from "three";
@@ -271,7 +272,12 @@ new ResizeObserver(() => {
 
 // ---------- États de la carte ----------
 
-let vue = "dessus"; // "dessus" ou "coupe"
+// Vue au départ (et au retour quand on referme la carte) : de profil dans la soute, qu'on ne voit
+// pas sur le plan de dessus ; de dessus partout ailleurs
+const VUE_DEPART = zoneActuelle === "Soute" ? "coupe" : "dessus";
+const ROTATION = { dessus: 0, coupe: -Math.PI / 2 }; // quart de tour autour de la longueur du navire
+let vue = VUE_DEPART; // "dessus" ou "coupe"
+pivot.rotation.x = ROTATION[VUE_DEPART];
 let enAnimation = false;
 
 // Position et taille de la petite carte, lues depuis le CSS
@@ -313,7 +319,7 @@ function ouvrir() {
     .to(fond, { autoAlpha: 1, duration: DUREE.taille }, "agrandir")
     .to(carte, { ...rectGrand(), duration: DUREE.taille, ease: "power3.inOut" }, "agrandir")
     .add(animerPixelisation(PIXELISATION.grand), "agrandir")
-    .to([planDessus, btnFermer], { autoAlpha: 1, duration: DUREE.apparitionPlan });
+    .to([vue === "dessus" ? planDessus : planCoupe, btnFermer], { autoAlpha: 1, duration: DUREE.apparitionPlan });
 }
 
 function basculerVue() {
@@ -327,7 +333,7 @@ function basculerVue() {
   gsap.timeline({ onComplete: () => { vue = versCoupe ? "coupe" : "dessus"; enAnimation = false; } })
     .to(sortant, { autoAlpha: 0, duration: DUREE.disparitionPlan })
     .to(pivot.rotation, {
-      x: versCoupe ? -Math.PI / 2 : 0, // quart de tour autour de la longueur du navire
+      x: ROTATION[versCoupe ? "coupe" : "dessus"],
       duration: DUREE.rotation,
       ease: "power2.inOut",
       onUpdate: rendre,
@@ -344,7 +350,7 @@ function fermer() {
 
   gsap.timeline({
     onComplete: () => {
-      vue = "dessus";
+      vue = VUE_DEPART;
       gsap.set(carte, { clearProps: "top,left,width,height" }); // le CSS reprend la main
       enAnimation = false;
       carte.focus();
@@ -353,7 +359,7 @@ function fermer() {
     .to([planVisible, btnFermer], { autoAlpha: 0, duration: DUREE.disparitionPlan })
     .to(fond, { autoAlpha: 0, duration: DUREE.taille }, "reduire")
     .to(carte, { ...RECT_MINI, duration: DUREE.taille, ease: "power3.inOut" }, "reduire")
-    .to(pivot.rotation, { x: 0, duration: DUREE.taille, ease: "power2.inOut", onUpdate: rendre }, "reduire")
+    .to(pivot.rotation, { x: ROTATION[VUE_DEPART], duration: DUREE.taille, ease: "power2.inOut", onUpdate: rendre }, "reduire")
     .add(animerPixelisation(PIXELISATION.mini), "reduire")
     .add(() => definirEtat("mini")); // le plan reste masqué en petit
 }
