@@ -60,16 +60,16 @@
   padding: .5em 1em;
   color: var(--texte);
   text-decoration: none;
-  background: rgba(11, 26, 36, .8);
-  border: 1px solid rgba(230, 241, 245, .35);
-  border-radius: 6px;
+  background: var(--fond-bouton);
+  border: 1px solid var(--bord);
+  border-radius: var(--arrondi-petit);
   transition: border-color .2s, background-color .2s;
 }
 
 .porte:hover,
 .porte:focus-visible {
   border-color: var(--sonar);
-  background: rgba(11, 26, 36, .95);
+  background: var(--fond-panneau);
   outline: none;
 }
 
@@ -100,18 +100,8 @@
   position: fixed;
   z-index: 50;
   translate: -50% calc(-100% - 14px);
-  padding: .3em .7em;
-  border: 1px solid rgba(230, 241, 245, .35);
-  border-radius: 6px;
-  background: rgba(11, 26, 36, .9);
-  color: #fff;
-  font-size: .9rem;
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity .12s;
 }
-.fleche-bulle.visible { opacity: 1; }
+/* apparence : voir « Infobulles » dans css/commun.css */
 
 /* Message en bas de l'écran : porte verrouillée, objet trouvé… (js/commun/message.js) */
 .message-jeu {
@@ -123,10 +113,10 @@
   translate: -50% 0;
   max-width: min(90vw, 640px);
   padding: .6em 1em;
-  border: 1px solid rgba(230, 241, 245, .35);
-  border-radius: 6px;
-  background: rgba(11, 26, 36, .9);
-  color: #fff;
+  border: 1px solid var(--bord);
+  border-radius: var(--arrondi-petit);
+  background: var(--fond-bulle);
+  color: var(--texte);
   text-align: center;
   line-height: 1.4;
   pointer-events: none;
@@ -147,8 +137,10 @@
   border: 0;
   background: transparent;
 }
-.enigme-ouverte .message-jeu { z-index: 260; bottom: 1rem; }
-
+.enigme-ouverte .message-jeu {
+  z-index: 260;
+  bottom: 1rem;
+}
 /* Fin du jeu (js/salles/capsules.js) */
 .fin-jeu {
   position: fixed;
@@ -166,6 +158,13 @@
 }
 .fin-jeu.visible { opacity: 1; }
 .fin-jeu h2 { font-size: clamp(1.6rem, 4vw, 2.6rem); }
-.fin-jeu p { max-width: 36em; line-height: 1.5; }
-.fin-jeu .porte { justify-self: center; cursor: pointer; font: inherit; }
+.fin-jeu p {
+  max-width: 36em;
+  line-height: 1.5;
+}
+.fin-jeu .porte {
+  justify-self: center;
+  cursor: pointer;
+  font: inherit;
+}
 .mouvements-reduits .fin-jeu { transition: none; }

@@ -1,0 +1,155 @@
+/* Styles communs à toutes les énigmes (enigmes/interface-*.html)
+   Chaque énigme charge ce fichier, puis le sien : enigmes/css/<nom-de-l-enigme>.css
+
+   Sommaire :
+   1. Réglages (couleurs, tailles, arrondis)
+   2. Page et cadre de l'énigme
+   3. Bouton fermer (×)
+   4. Sous-titres de Geoffrey
+   5. Textes du dessin (polices)
+   6. Mouvements réduits */
+
+@import url("../../css/polices.css"); /* les 3 polices du jeu */
+
+
+/* ---------- 1. Réglages ---------- */
+
+:root {
+  --fond-page: rgba(3, 6, 8, .82);       /* voile sombre derrière l'énigme */
+  --largeur-max: 1100px;                 /* largeur maximale du cadre */
+  --arrondi-cadre: 10px;                 /* arrondi du cadre de l'énigme */
+  --arrondi-petit: 4px;                  /* arrondi des sous-titres */
+  --bord-cadre: #0c0d0c;                 /* liseré sombre autour du cadre */
+  --bord-cadre-clair: #2d322d;           /* liseré clair autour du cadre */
+  --texte-clair: #efe6cf;                /* texte des sous-titres et du bouton fermer */
+}
+
+
+/* ---------- 2. Page et cadre de l'énigme ---------- */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+/* L'énigme est centrée sur un voile sombre (la page s'affiche par-dessus la salle) */
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--fond-page);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+/* Cadre : le dessin (1000 × 640) garde ses proportions et tient dans l'écran */
+.wrap {
+  position: relative;
+  width: min(96vw, var(--largeur-max), calc(90vh * 1.5625));
+  border-radius: var(--arrondi-cadre);
+  box-shadow:
+    0 0 0 5px var(--bord-cadre),
+    0 0 0 9px var(--bord-cadre-clair),
+    0 30px 80px rgba(0, 0, 0, .85);
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--arrondi-cadre);
+}
+
+
+/* ---------- 3. Bouton fermer (×) ---------- */
+
+/* Rond métallique posé sur le coin haut gauche du cadre */
+.close {
+  position: absolute;
+  top: -20px;
+  left: -20px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border: 3px solid #0d0d0d;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #9aa197, #4e554c 60%, #2a2e29);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .7);
+  color: var(--texte-clair);
+  font: bold 24px/1 var(--police-enigme);
+  cursor: pointer;
+}
+
+.close:hover {
+  filter: brightness(1.2);
+}
+
+
+/* ---------- 4. Sous-titres de Geoffrey ---------- */
+
+/* Bandeau en bas du cadre, affiché avec la classe .show */
+#subtitle {
+  position: absolute;
+  left: 50%;
+  bottom: 4%;
+  z-index: 4;
+  transform: translateX(-50%);
+  max-width: 80%;
+  padding: .45em 1.1em;
+  border-radius: var(--arrondi-petit);
+  background: rgba(0, 0, 0, .7);
+  color: var(--texte-clair);
+  font: 500 clamp(14px, 1.9vw, 20px)/1.35 var(--police-dialogue);
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .3s;
+}
+
+#subtitle.show {
+  opacity: 1;
+}
+
+
+/* ---------- 5. Textes du dessin (polices) ---------- */
+
+/* Inscriptions, plaques, cadrans */
+svg text {
+  font-family: var(--police-enigme);
+}
+
+/* Notes écrites à la main (rubans adhésifs, lettres, carnet) */
+svg text.manuscrit {
+  font-family: var(--police-dialogue);
+  font-style: italic;
+}
+
+/* Chiffres mécaniques (compteurs, affichages) */
+svg text.chiffres {
+  font-family: var(--police-dialogue);
+}
+
+
+/* ---------- 6. Mouvements réduits ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  /* pas de lumière qui vacille */
+  #flicker {
+    display: none;
+  }
+
+  #subtitle {
+    transition: none;
+  }
+}

@@ -44,8 +44,8 @@ body {
   min-height: 9.5rem;
   padding: 1.4rem 1.8rem 1.8rem;
   background: rgba(6, 14, 20, .92);
-  border: 2px solid rgba(230, 241, 245, .4);
-  border-radius: 4px;
+  border: 2px solid var(--bord);
+  border-radius: var(--arrondi-petit);
   box-shadow: 0 0 0 4px #000, 0 0 30px rgba(255, 59, 48, .12);
   font-family: var(--police-dialogue);
 }
@@ -58,7 +58,7 @@ body {
   translate: 0 -55%;
   padding: .15em .8em;
   background: #000;
-  border: 2px solid rgba(230, 241, 245, .4);
+  border: 2px solid var(--bord);
   font-size: .85rem;
   font-weight: 700;
   letter-spacing: .15em;
@@ -104,17 +104,17 @@ body {
 
 #btn-passer {
   position: absolute;
-  /* Sur la même ligne que les icônes son et ⚙ (css/commun.css, .hud-jeu : 16px du bord,
+  /* Sur la même ligne que les icônes son et ⚙ (css/commun.css, .hud-jeu : var(--marge-ecran) du bord,
      44px de haut), juste à leur gauche */
-  top: 16px;
-  right: calc(16px + var(--largeur-hud, 98px) + 12px);
+  top: var(--marge-ecran);
+  right: calc(var(--marge-ecran) + var(--largeur-hud, 98px) + 12px);
   height: 44px;
   display: flex;
   align-items: center;
   padding: 0 1em;
   font-size: .85rem;
   opacity: .5;
-  border-color: rgba(230, 241, 245, .4);
+  border-color: var(--bord);
   transition: opacity .2s;
 }
 #btn-passer:hover,
@@ -130,11 +130,16 @@ body {
   pointer-events: none;
   transition: opacity .8s;
 }
-#fondu-noir.visible { opacity: 1; pointer-events: auto; }
-
+#fondu-noir.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
 /* Mouvements réduits : choisi dans les Paramètres (classe posée par js/commun/parametres.js,
    qui suit aussi le réglage du système par défaut) */
 .mouvements-reduits #dialogue-texte .alerte,
 .mouvements-reduits #dialogue.fini #dialogue-suite { animation: none; }
 /* Pas de clignotement : halo rouge fixe et léger */
-.mouvements-reduits #lumiere-alarme.active { animation: none; opacity: .2; }
+.mouvements-reduits #lumiere-alarme.active {
+  animation: none;
+  opacity: .2;
+}

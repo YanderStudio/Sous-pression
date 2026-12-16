@@ -1,0 +1,11 @@
+/* Énigme : Radio du poste central (enigmes/interface-radio-morse.html)
+   Styles propres à cette énigme. Le cadre, le bouton fermer, les sous-titres et les polices
+   sont dans enigmes/css/commun.css. */
+
+.knob {
+  cursor: grab;
+}
+
+body.dragging, body.dragging .knob {
+  cursor: grabbing;
+}

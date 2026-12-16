@@ -1,0 +1,113 @@
+/* Énigme : Salle des batteries (enigmes/interface-batteries.html)
+   Styles propres à cette énigme. Le cadre, le bouton fermer, les sous-titres et les polices
+   sont dans enigmes/css/commun.css. */
+
+/* interactifs */
+.focusable {
+  cursor: pointer;
+  outline: none;
+}
+
+.ring {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.focusable:focus-visible .ring {
+  opacity: 1;
+}
+
+.blade {
+  transform-box: view-box;
+  transition: transform .16s cubic-bezier(.5,1.6,.6,1);
+}
+
+.btnCap {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform .1s;
+}
+
+.btnCap.pressed {
+  transform: scale(.88);
+}
+
+#cloud {
+  transition: opacity 1.4s ease-out,transform 1.8s ease-out;
+  transform: translateY(260px) scale(.7);
+  transform-origin: 500px 640px;
+  opacity: 0;
+}
+
+#cloud.on {
+  opacity: .92;
+  transform: none;
+}
+
+#lampOn, #bulbGlow {
+  transition: opacity .08s;
+}
+
+/* chlore : vapeur et bulles */
+.vapor {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: rise 4.6s ease-in infinite;
+}
+
+@keyframes rise {
+  0% {
+    transform: translateY(12px) scaleX(.7);
+    opacity: 0;
+  }
+
+  25% {
+    opacity: .8;
+  }
+
+  100% {
+    transform: translateY(-70px) scaleX(1.5);
+    opacity: 0;
+  }
+}
+
+.wrap.shake {
+  animation: shake .5s linear 3;
+}
+
+@keyframes shake {
+  0%, 100% {
+    transform: translate(0,0);
+  }
+
+  20% {
+    transform: translate(-4px,2px);
+  }
+
+  40% {
+    transform: translate(3px,-2px);
+  }
+
+  60% {
+    transform: translate(-3px,-1px);
+  }
+
+  80% {
+    transform: translate(4px,1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrap.shake {
+    animation: none;
+  }
+
+  .vapor {
+    animation: none;
+    opacity: .55;
+  }
+
+  .blade, #cloud, .btnCap {
+    transition: none;
+  }
+}

@@ -1,0 +1,63 @@
+/* Énigme : Collecteur d'assèchement (enigmes/interface-collecteur-pompes.html)
+   Styles propres à cette énigme. Le cadre, le bouton fermer, les sous-titres et les polices
+   sont dans enigmes/css/commun.css. */
+
+.ctl {
+  cursor: pointer;
+  outline: none;
+}
+
+.ctl .hit {
+  fill: transparent;
+  stroke: none;
+}
+
+.ctl:focus-visible .hit {
+  stroke: #ffd890;
+  stroke-width: 3;
+  stroke-dasharray: 7 5;
+}
+
+.ctl:hover .hit {
+  fill: rgba(255,230,170,.06);
+}
+
+.turn {
+  transition: transform .5s ease;
+}
+
+.shake {
+  animation: shake .09s linear infinite;
+}
+
+@keyframes shake {
+  0% {
+    transform: translate(0,0);
+  }
+
+  25% {
+    transform: translate(3px,-2px);
+  }
+
+  50% {
+    transform: translate(-2px,2px);
+  }
+
+  75% {
+    transform: translate(2px,1px);
+  }
+
+  100% {
+    transform: translate(0,0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shake {
+    animation: none;
+  }
+
+  .turn {
+    transition: none;
+  }
+}

@@ -4,55 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Under Pressure – Largage de la capsule</title>
-<link rel="stylesheet" href="../css/polices.css">
-<style>
-  /* Polices : voir css/polices.css */
-  svg text{font-family:var(--police-enigme)}
-  svg text.manuscrit{font-family:var(--police-dialogue);font-style:italic}
-  svg text.chiffres{font-family:var(--police-dialogue)}
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%}
-  body{
-    background:rgba(3,6,8,.82);
-    display:flex;align-items:center;justify-content:center;
-    user-select:none;-webkit-user-select:none;overflow:hidden;touch-action:none;
-  }
-  .wrap{
-    position:relative;
-    width:min(96vw,1100px,calc(90vh * 1.5625));
-    border-radius:10px;
-    box-shadow:0 0 0 5px #0c0d0c,0 0 0 9px #2d322d,0 30px 80px rgba(0,0,0,.85);
-  }
-  svg{display:block;width:100%;height:auto;border-radius:10px}
-  .close{
-    position:absolute;top:-20px;left:-20px;z-index:5;width:46px;height:46px;border-radius:50%;
-    border:3px solid #0d0d0d;
-    background:radial-gradient(circle at 35% 30%,#9aa197,#4e554c 60%,#2a2e29);
-    color:#e9e4d6;font:bold 24px/1 var(--police-enigme);cursor:pointer;
-    display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.7);
-  }
-  .close:hover{filter:brightness(1.2)}
-  .btn{cursor:pointer;outline:none}
-  .btn .ring{opacity:0}
-  .btn:focus-visible .ring{opacity:1}
-  .btn .cap{transition:transform .06s}
-  .btn.down .cap{transform:translateY(4px)}
-  .cover{transition:transform .35s cubic-bezier(.3,1.4,.6,1);transform-box:view-box}
-  .done .btn{cursor:default}
-  #subtitle{
-    position:absolute;left:50%;bottom:4%;transform:translateX(-50%);max-width:80%;
-    padding:.45em 1.1em;border-radius:4px;background:rgba(0,0,0,.7);color:#efe6cf;
-    font:500 clamp(14px,1.9vw,20px)/1.35 var(--police-dialogue);text-align:center;
-    opacity:0;transition:opacity .3s;pointer-events:none;
-  }
-  #subtitle.show{opacity:1}
-  @keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-2px)}}
-  .wrap.shake{animation:shake .12s linear 14}
-  @media (prefers-reduced-motion: reduce){
-    .wrap.shake{animation:none}
-    .cover,.btn .cap{transition:none}
-  }
-</style>
+<link rel="stylesheet" href="css/commun.css">
+<link rel="stylesheet" href="css/largage.css">
 </head>
 <body>
 <div class="wrap" id="wrap">

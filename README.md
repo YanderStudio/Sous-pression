@@ -29,8 +29,11 @@ salles/               une page HTML par salle
   commande.html
   machines.html
 css/
-  commun.css          couleurs, typo, boutons (toutes les pages)
-  accueil.css / salle.css
+  polices.css         les 3 polices du jeu (dialogues, interface, énigmes)
+  commun.css          réglages partagés (couleurs, bordures, arrondis, marges), boutons, Paramètres
+  accueil.css         page d'accueil
+  intro.css           écran d'intro
+  salle.css           pages des salles (titre, portes, messages, énigme ouverte, fin du jeu)
   carte.css           aperçu + carte ouverte (HUD des salles)
 js/
   commun/etat.js      état du jeu partagé entre les pages (localStorage)
@@ -45,6 +48,8 @@ js/
   salles/<nom>.js     code propre à chaque salle
   lib/                librairies téléchargées
 enigmes/              interfaces des énigmes (mini-jeux 2D autonomes) + LISEZ-MOI.md
+  css/commun.css      cadre, bouton fermer, sous-titres et polices de toutes les énigmes
+  css/<énigme>.css    styles propres à chaque énigme (ex. css/casier.css pour interface-casier.html)
 img/accueil/, img/carte/, img/salles/
 sons/ambiances/, sons/effets/
 models/               modèles 3D .glb (ex. sous-marin.glb)

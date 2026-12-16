@@ -1,0 +1,87 @@
+/* Énigme : Porte étanche (salle des commandes) (enigmes/interface-porte-etanche.html)
+   Styles propres à cette énigme. Le cadre, le bouton fermer, les sous-titres et les polices
+   sont dans enigmes/css/commun.css. */
+
+.hot {
+  cursor: pointer;
+}
+
+[tabindex]:focus {
+  outline: none;
+}
+
+.ring {
+  opacity: 0;
+  fill: none;
+  stroke: #ffe3a8;
+  stroke-width: 3;
+  stroke-dasharray: 7 5;
+}
+
+[tabindex]:focus-visible .ring {
+  opacity: 1;
+}
+
+/* flux dans les tuyaux : eau = traits longs épais, air = petites bulles rondes (forme ≠ couleur seule) */
+.flow {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: flowMove .6s linear infinite;
+}
+
+.flow.water {
+  stroke: #2d6f8e;
+  stroke-width: 8;
+  stroke-dasharray: 16 6;
+  stroke-linecap: butt;
+}
+
+.flow.air {
+  stroke: #eef7ff;
+  stroke-width: 5;
+  stroke-dasharray: 1 11;
+  opacity: .95;
+}
+
+.flow.still {
+  animation: none;
+}
+
+@keyframes flowMove {
+  to {
+    stroke-dashoffset: -44;
+  }
+}
+
+.shake {
+  animation: shake .45s linear 3;
+}
+
+@keyframes shake {
+  0%, 100% {
+    transform: translate(0,0);
+  }
+
+  25% {
+    transform: translate(-3px,1px);
+  }
+
+  50% {
+    transform: translate(2px,-2px);
+  }
+
+  75% {
+    transform: translate(-1px,2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shake {
+    animation: none;
+  }
+
+  .flow {
+    animation: none;
+  }
+}

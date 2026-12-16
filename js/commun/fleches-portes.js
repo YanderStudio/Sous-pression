@@ -1,5 +1,6 @@
 // Flèches peintes au sol ou au mur qui pointent vers les portes de la salle.
-// Au repos : halo léger qui « respire », pour montrer qu'on peut passer par là.
+// Au repos : halo léger qui « respire », et la porte elle-même luit doucement, pour montrer
+// qu'on peut passer par là. La porte est cliquable comme sa flèche.
 // Au survol : halo lumineux et nom de la salle de destination ; au clic : bruit de porte, fondu au
 // noir et bruits de pas, puis la salle derrière la porte.
 //
@@ -50,6 +51,8 @@ const STYLE = {
   forceHalo: 0.9,           // intensité du halo au survol (0 à 1)
   repos: 0.35,              // intensité du halo au repos, sans survol (0 = aucun)
   vitesseRepos: 2.2,        // vitesse de la « respiration » du halo au repos
+  lueurPorte: 0.1,          // lueur de la porte au repos (0 = aucune)
+  lueurPorteSurvol: 0.3,    // lueur de la porte au survol (de la porte ou de sa flèche)
   tailleHalo: 2.2,          // taille du halo par rapport à la flèche
   vitesse: 8,               // vitesse d'apparition du halo
   taille: 0.8,              // longueur d'une flèche au sol, en mètres
@@ -221,6 +224,22 @@ function fermee(config) {
   return Boolean(verrou);
 }
 
+// Meshes et matériaux de la porte (copiés pour l'éclairer seule ; les ampoules déjà lumineuses
+// sont laissées telles quelles)
+function preparerPorte(racine, nom) {
+  const meshes = new Set(), materiaux = [];
+  const porte = nom && racine.getObjectByName(nom);
+  porte?.traverse((o) => {
+    if (!o.isMesh) return;
+    meshes.add(o);
+    const m = o.material;
+    if (Array.isArray(m) || !m?.isMeshStandardMaterial || m.emissive.getHex() !== 0) return;
+    o.material = m.clone();
+    materiaux.push(o.material);
+  });
+  return { meshes, materiaux };
+}
+
 export function ajouterFleches({ scene, racine, camera, toile, portes }) {
   if (!portes?.length) return null;
   const geometrie = formeFleche();
@@ -286,6 +305,7 @@ export function ajouterFleches({ scene, racine, camera, toile, portes }) {
 
     fleches.push({
       config, zone, peinture, lueur, niveau: 0,
+      porte: preparerPorte(racine, config.objet),
       url: new URL(config.vers, location.href).href,
       // Nom affiché au survol : celui de la salle de destination (js/commun/salles.js)
       nom: SALLES.find((salle) => `${salle.id}.html` === config.vers)?.nom ?? lien?.textContent.trim() ?? config.vers,
@@ -306,7 +326,10 @@ export function ajouterFleches({ scene, racine, camera, toile, portes }) {
     souris.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     rayon.setFromCamera(souris, camera);
     const touche = rayon.intersectObjects(fleches.map((f) => f.zone), false)[0];
-    return touche ? fleches.find((f) => f.zone === touche.object) : null;
+    if (touche) return fleches.find((f) => f.zone === touche.object);
+    // Sinon, la porte elle-même (si rien ne la cache)
+    const premier = rayon.intersectObject(racine, true).find((t) => t.object.visible);
+    return premier ? fleches.find((f) => f.porte.meshes.has(premier.object)) ?? null : null;
   }
 
   // Étiquette avec le nom de la salle, qui suit le curseur (style dans css/salle.css)
@@ -340,6 +363,7 @@ export function ajouterFleches({ scene, racine, camera, toile, portes }) {
 
   // ---------- Animation du halo ----------
 
+  const couleurHalo = new THREE.Color(STYLE.halo);
   const couleurBase = new THREE.Color(STYLE.couleur).multiplyScalar(STYLE.eclat);
   const couleurSurvol = new THREE.Color(STYLE.couleurSurvol).multiplyScalar(STYLE.eclatSurvol);
   let avant = performance.now() / 1000;
@@ -358,6 +382,12 @@ export function ajouterFleches({ scene, racine, camera, toile, portes }) {
       // Au survol, le halo « respire » aussi, plus vite (sauf en mouvements réduits)
       const pulsation = reduits ? 1 : 0.85 + 0.15 * Math.sin(t * 5);
       f.lueur.material.opacity = f.niveau * STYLE.forceHalo * pulsation + (1 - f.niveau) * repos;
+      // Lueur de la porte : suit le halo de sa flèche
+      const lueurPorte = f.niveau * STYLE.lueurPorteSurvol + (1 - f.niveau) * STYLE.lueurPorte * (repos / (STYLE.repos || 1));
+      for (const m of f.porte.materiaux) {
+        m.emissive.copy(couleurHalo);
+        m.emissiveIntensity = lueurPorte;
+      }
       f.peinture.color.copy(couleurBase).lerp(couleurSurvol, f.niveau);
       change = true;
     }

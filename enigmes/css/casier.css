@@ -1,0 +1,27 @@
+/* Énigme : Casier du chef mécanicien (enigmes/interface-casier.html)
+   Styles propres à cette énigme. Le cadre, le bouton fermer, les sous-titres et les polices
+   sont dans enigmes/css/commun.css. */
+
+.wheel {
+  cursor: ns-resize;
+}
+
+.arrow {
+  cursor: pointer;
+}
+
+.arrow:hover circle {
+  filter: brightness(1.25);
+}
+
+#lock {
+  cursor: grab;
+}
+
+body.dragging, body.dragging #lock {
+  cursor: grabbing;
+}
+
+svg g:focus {
+  outline: none;
+}

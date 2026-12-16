@@ -2,15 +2,39 @@
 
 @import url("polices.css"); /* les 3 polices du jeu */
 
+/* ---------- Réglages : couleurs, bordures, arrondis, marges ----------
+   Utilisés par tous les fichiers CSS du site (accueil, intro, salles, carte). */
 :root {
-  --abysse: #0b1a24;
-  --texte: #e6f1f5;
-  --alerte: #ff3b30;
-  --sonar: #3ddc97;
+  /* Couleurs */
+  --abysse: #0b1a24;                       /* fond des pages */
+  --texte: #e6f1f5;                        /* texte clair */
+  --alerte: #ff3b30;                       /* rouge d'alerte */
+  --sonar: #3ddc97;                        /* vert : focus clavier, option choisie */
+
+  /* Fonds semi-transparents (bleu abysse) */
+  --fond-icone: var(--fond-icone);      /* boutons ronds (son, ⚙) */
+  --fond-bouton: var(--fond-bouton);     /* boutons des portes, croix de la carte */
+  --fond-bulle: var(--fond-bulle);      /* infobulles, messages du jeu */
+  --fond-panneau: var(--fond-panneau);   /* panneau Paramètres, bouton survolé */
+
+  /* Bordures et arrondis */
+  --bord: var(--bord);        /* liseré clair des cadres et boutons */
+  --arrondi: 10px;                         /* grands cadres (carte, panneau Paramètres) */
+  --arrondi-petit: 6px;                    /* boutons, infobulles, messages */
+
+  /* Marge entre les éléments fixés et le bord de l'écran (carte, icônes en haut à droite) */
+  --marge-ecran: 16px;
 }
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*, *::before, *::after {
 
+  box-sizing: border-box;
+
+  margin: 0;
+
+  padding: 0;
+
+}
 body {
   min-height: 100vh;
   background: var(--abysse);
@@ -40,6 +64,27 @@ button {
   cursor: pointer;
 }
 
+/* ---------- Infobulles (nom d'une salle au survol) ----------
+   Même apparence pour la carte (.carte-bulle, css/carte.css) et pour les flèches des portes et
+   objets cliquables (.fleche-bulle, css/salle.css). Leur position est réglée dans ces fichiers. */
+.fleche-bulle,
+.carte-bulle {
+  padding: .3em .7em;
+  border: 1px solid var(--bord);
+  border-radius: var(--arrondi-petit);
+  background: var(--fond-bulle);
+  color: var(--texte);
+  font-size: .9rem;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .15s;
+}
+.fleche-bulle.visible,
+.carte-bulle.visible {
+  opacity: 1;
+}
+
 /* ---------- Bouton et panneau Paramètres (js/commun/panneau-parametres.js) ---------- */
 
 /* Bouton rond avec une icône Pixelarticons */
@@ -48,10 +93,14 @@ button {
   height: 44px;
   padding: 10px;             /* icône de 24px : la grille exacte des Pixelarticons */
   border-radius: 50%;
-  background: rgba(11, 26, 36, .5);
+  background: var(--fond-icone);
 }
-.icone svg { width: 100%; height: 100%; fill: currentColor; shape-rendering: crispEdges; }
-
+.icone svg {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+  shape-rendering: crispEdges;
+}
 /* Une seule des deux icônes du son est visible selon l'état (js/commun/son.js) */
 #btn-son .icone-son-coupe { display: none; }
 #btn-son.son-coupe .icone-son-actif { display: none; }
@@ -60,10 +109,11 @@ button {
 /* Icônes son et ⚙ ajoutées en haut à droite des pages de jeu (intro, salles).
    Même place que sur l'accueil (.hud-accueil). Les autres boutons du haut se calent
    à leur gauche avec var(--largeur-hud) (largeur mesurée en JS). */
-.hud-jeu {
+.hud-jeu,
+.hud-accueil {
   position: fixed;
-  top: 16px;
-  right: 16px;
+  top: var(--marge-ecran);
+  right: var(--marge-ecran);
   z-index: 300;              /* au-dessus de la carte agrandie */
   display: flex;
   gap: 10px;
@@ -74,13 +124,16 @@ button {
   width: min(92vw, 420px);
   padding: 1.6rem;
   color: var(--texte);
-  background: rgba(11, 26, 36, .95);
-  border: 1px solid rgba(230, 241, 245, .35);
-  border-radius: 10px;
+  background: var(--fond-panneau);
+  border: 1px solid var(--bord);
+  border-radius: var(--arrondi);
 }
 #panneau-parametres::backdrop { background: rgba(0, 0, 0, .55); }
-#panneau-parametres h2 { margin-bottom: 1.2rem; font-size: 1.3rem; letter-spacing: .08em; }
-
+#panneau-parametres h2 {
+  margin-bottom: 1.2rem;
+  font-size: 1.3rem;
+  letter-spacing: .08em;
+}
 .reglage {
   display: flex;
   align-items: center;
@@ -90,10 +143,18 @@ button {
   border: 0;
 }
 fieldset.reglage { display: block; }
-.reglage-texte { display: grid; gap: .2rem; }
-.reglage-texte small { opacity: .7; font-size: .8rem; }
-fieldset.reglage .reglage-texte { margin-bottom: .6rem; padding: 0; }
-
+.reglage-texte {
+  display: grid;
+  gap: .2rem;
+}
+.reglage-texte small {
+  opacity: .7;
+  font-size: .8rem;
+}
+fieldset.reglage .reglage-texte {
+  margin-bottom: .6rem;
+  padding: 0;
+}
 /* Interrupteur (case à cocher restylée) */
 .interrupteur {
   appearance: none;
@@ -121,24 +182,47 @@ fieldset.reglage .reglage-texte { margin-bottom: .6rem; padding: 0; }
 .interrupteur:checked::after { translate: 20px 0; }
 
 /* Choix Basse / Élevée : deux boutons côte à côte */
-.choix { display: grid; grid-template-columns: 1fr 1fr; }
+.choix {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
 .choix label { cursor: pointer; }
-.choix input { position: absolute; opacity: 0; }
+.choix input {
+  position: absolute;
+  opacity: 0;
+}
 .choix span {
   display: block;
   padding: .55em;
   text-align: center;
-  border: 1px solid rgba(230, 241, 245, .35);
+  border: 1px solid var(--bord);
   transition: background .15s, color .15s;
 }
-.choix label:first-child span { border-radius: 6px 0 0 6px; }
-.choix label:last-child span { border-radius: 0 6px 6px 0; border-left: 0; }
-.choix input:checked + span { background: var(--texte); color: var(--abysse); }
+.choix label:first-child span { border-radius: var(--arrondi-petit) 0 0 var(--arrondi-petit); }
+.choix label:last-child span {
+  border-radius: 0 var(--arrondi-petit) var(--arrondi-petit) 0;
+  border-left: 0;
+}
+.choix input:checked + span {
+  background: var(--texte);
+  color: var(--abysse);
+}
 .interrupteur:focus-visible,
-.choix input:focus-visible + span { outline: 2px solid var(--sonar); outline-offset: 2px; }
+.choix input:focus-visible + span {
+  outline: 2px solid var(--sonar);
+  outline-offset: 2px;
+}
+.parametres-fermer {
 
-.parametres-fermer { display: block; margin: .4rem 0 0 auto; padding: .5em 1.4em; border-radius: 6px; }
+  display: block;
 
+  margin: .4rem 0 0 auto;
+
+  padding: .5em 1.4em;
+
+  border-radius: var(--arrondi-petit);
+
+}
 /* Mouvements réduits : pas d'animation d'interface */
 .mouvements-reduits #panneau-parametres *,
 .mouvements-reduits #panneau-parametres *::after { transition: none; }

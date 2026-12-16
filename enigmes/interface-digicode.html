@@ -4,43 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Under Pressure – Digicode de la capsule</title>
-<link rel="stylesheet" href="../css/polices.css">
-<style>
-  /* Polices : voir css/polices.css */
-  svg text{font-family:var(--police-enigme)}
-  svg text.manuscrit{font-family:var(--police-dialogue);font-style:italic}
-  svg text.chiffres{font-family:var(--police-dialogue)}
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%}
-  body{
-    background:rgba(3,6,8,.82);
-    display:flex;align-items:center;justify-content:center;
-    user-select:none;-webkit-user-select:none;overflow:hidden;touch-action:none;
-  }
-  .wrap{
-    position:relative;
-    width:min(96vw,1100px,calc(90vh * 1.5625));
-    border-radius:10px;
-    box-shadow:0 0 0 5px #0c0d0c,0 0 0 9px #2d322d,0 30px 80px rgba(0,0,0,.85);
-  }
-  svg{display:block;width:100%;height:auto;border-radius:10px}
-  .key{cursor:pointer}
-  .key.down{transform:translate(1px,3px)}
-  .key.down .cap{filter:brightness(.7)}
-  .locked .key{cursor:not-allowed}
-  .close{
-    position:absolute;top:-20px;left:-20px;z-index:5;width:46px;height:46px;border-radius:50%;
-    border:3px solid #0d0d0d;
-    background:radial-gradient(circle at 35% 30%,#9aa197,#4e554c 60%,#2a2e29);
-    color:#e9e4d6;font:bold 24px/1 var(--police-enigme);cursor:pointer;
-    display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.7);
-  }
-  .close:hover{filter:brightness(1.2)}
-  .done{animation:ok .7s 2}
-  @keyframes ok{50%{box-shadow:0 0 0 5px #0c0d0c,0 0 0 9px #6fbf5a,0 0 60px rgba(111,191,90,.5)}}
-  .shake{animation:shake .35s}
-  @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
-</style>
+<link rel="stylesheet" href="css/commun.css">
+<link rel="stylesheet" href="css/digicode.css">
 </head>
 <body>
 <div class="wrap" id="wrap">

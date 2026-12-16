@@ -1,0 +1,43 @@
+/* Énigme : Digicode de la capsule (enigmes/interface-digicode.html)
+   Styles propres à cette énigme. Le cadre, le bouton fermer, les sous-titres et les polices
+   sont dans enigmes/css/commun.css. */
+
+.key {
+  cursor: pointer;
+}
+
+.key.down {
+  transform: translate(1px,3px);
+}
+
+.key.down .cap {
+  filter: brightness(.7);
+}
+
+.locked .key {
+  cursor: not-allowed;
+}
+
+.done {
+  animation: ok .7s 2;
+}
+
+@keyframes ok {
+  50% {
+    box-shadow: 0 0 0 5px #0c0d0c,0 0 0 9px #6fbf5a,0 0 60px rgba(111,191,90,.5);
+  }
+}
+
+.shake {
+  animation: shake .35s;
+}
+
+@keyframes shake {
+  20%, 60% {
+    transform: translateX(-6px);
+  }
+
+  40%, 80% {
+    transform: translateX(6px);
+  }
+}
