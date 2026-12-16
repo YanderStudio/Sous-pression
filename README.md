@@ -83,6 +83,15 @@ Librairies chargées par CDN (import map) ou copiées dans `js/lib/` :
 - `dev` : intégration du travail de l'équipe
 - une branche par fonctionnalité, créée depuis `dev`, puis fusionnée dans `dev`
 
+| Branche | Contenu | État |
+|---|---|---|
+| `accueil` | page d'accueil, animation de plongée, intro | fusionnée dans `dev` |
+| `map` | carte du sous-marin (petite et agrandie) | fusionnée dans `dev` |
+| `structure-sous-marin` | modèles 3D des salles, portes et flèches | fusionnée dans `dev` |
+| `jeu` | énigmes, jauge de pression, objectifs, sauvegarde, fin de partie, boîtes de dialogue | en cours, en avance sur `dev` |
+
+Prochaine étape : fusionner `jeu` dans `dev`, puis `dev` dans `main` pour mettre le jeu en ligne.
+
 ## Déclaration d'utilisation de l'IA
 
 Par souci de transparence, voici comment l'intelligence artificielle a été utilisée dans ce projet.
