@@ -44,6 +44,8 @@ js/
   commun/enigmes.js   ouverture des énigmes par-dessus la scène, sauvegarde des réussites
   commun/objets-cliquables.js objets 3D cliquables (survol, clic)
   commun/message.js   court message en bas de l'écran (porte verrouillée…)
+  commun/pression.js  jauge de pression à droite : le sous-marin coule, implosion si elle est pleine (GSAP)
+  commun/quetes.js    objectifs progressifs en haut à droite pour guider le joueur
   accueil.js / intro.js
   salles/<nom>.js     code propre à chaque salle
   lib/                librairies téléchargées

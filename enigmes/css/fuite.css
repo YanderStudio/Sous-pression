@@ -1,0 +1,79 @@
+/* Énigme : Fuite de la conduite d'air (soute) (enigmes/interface-fuite.html)
+   Styles propres à cette énigme. Le cadre, le bouton fermer, les sous-titres et les polices
+   sont dans enigmes/css/commun.css. */
+
+.hot {
+  cursor: pointer;
+}
+
+#volant {
+  cursor: grab;
+}
+
+body.dragging,
+body.dragging #volant {
+  cursor: grabbing;
+}
+
+[tabindex]:focus {
+  outline: none;
+}
+
+/* Contour pointillé quand on arrive au clavier */
+.ring {
+  opacity: 0;
+  fill: none;
+  stroke: #ffe3a8;
+  stroke-width: 3;
+  stroke-dasharray: 7 5;
+}
+
+[tabindex]:focus-visible .ring {
+  opacity: 1;
+}
+
+/* Jet d'air : traits blancs qui filent vers le haut */
+.souffle {
+  fill: none;
+  stroke: #eef7ff;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 2 16;
+  opacity: .8;
+  animation: souffle .35s linear infinite;
+}
+
+@keyframes souffle {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+
+.shake {
+  animation: shake .45s linear 3;
+}
+
+@keyframes shake {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+
+  25% {
+    transform: translate(-3px, 1px);
+  }
+
+  50% {
+    transform: translate(2px, -2px);
+  }
+
+  75% {
+    transform: translate(-1px, 2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shake,
+  .souffle {
+    animation: none;
+  }
+}

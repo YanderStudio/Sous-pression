@@ -81,17 +81,17 @@ function casier() {
 }
 
 // ===== ÉNIGME 5 : COLLECTEUR DES POMPES =====
-// Ouvrir le refoulement à la mer et l'aspiration du compartiment 5, puis MARCHE.
+// Ouvrir le refoulement à la mer et l'aspiration du compartiment 7 (capsules), puis MARCHE.
 // Il faut du courant : énigme 3 (batteries) réussie, sinon la pompe ne démarre pas.
-// Réussie : le compartiment 5 (salle vide) est vidé, sa porte s'ouvre (js/salles/couloir-2.js).
+// Réussie : la salle des capsules est vidée, sa porte peut s'ouvrir (js/salles/couloir-3.js).
 // Interface : enigmes/interface-collecteur-pompes.html (voir enigmes/LISEZ-MOI.md)
 function collecteur() {
   if (enigmeReussie("pompes-collecteur")) {
-    afficherMessage("Le compartiment 5 est vidé : on peut y entrer depuis le couloir.");
+    afficherMessage("La salle des capsules est vidée.");
     return;
   }
   ouvrirEnigme("pompes-collecteur", {
     options: { power: enigmeReussie("batteries") ? 1 : 0 },
-    quandReussie: () => afficherMessage("Le compartiment 5 est vidé : on peut y entrer depuis le couloir."),
+    quandReussie: () => afficherMessage("La salle des capsules est vidée."),
   });
 }

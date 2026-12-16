@@ -285,7 +285,8 @@ async function purge() {
 
   } else {
     // Réussite : l'air chasse l'eau, la pression retombe, le volant de la porte tourne
-    // (busy reste vrai → interface figée)
+    // (busy reste vrai → interface figée). Validée tout de suite : quitter pendant l'animation ne perd rien
+    terminer({ valves: open.slice() });
     showFlow(open[0] && open[1] ? ["s1", "s2"] : ["s4", "s5"], "air");
     sndPressure();
     await gsap.to(etat, { air: .35, duration: .7, ease: "none" });
@@ -295,7 +296,6 @@ async function purge() {
     await gsap.to(etat, { porte: 540, duration: 2, ease: EASE });
     sndClunk();
     document.querySelectorAll(".flow").forEach((f) => f.classList.add("still"));
-    terminer({ valves: open.slice() });
   }
 }
 
@@ -344,11 +344,9 @@ function ambiance() {
   son.fondNote({ frequence: 50, volume: .015 });
   son.fondBruit({ filtre: "lowpass", frequence: 140, q: .7, volume: .07 });
 }
-// Grincement court + toc métallique
-function sndValve() {
-  son.bruit({ frequence: 900 + Math.random() * 500, q: 4, duree: .28, volume: .35, attaque: .05 });
-  son.note({ forme: "square", frequence: 90, vers: 60, duree: .12, volume: .12, dans: .2 });
-}
+const PORTE_METAL = "../sons/effets/porte-metal.mp3"; // chemin depuis enigmes/
+// Vanne qu'on tourne : un morceau du son de porte métallique (debut / duree en secondes)
+const sndValve = () => son.fichier(PORTE_METAL, { debut: .9, duree: .7, volume: .6, vitesse: 1.15 });
 // Coup sourd (bouton, verrou)
 function sndClunk() {
   son.bruit({ frequence: 300, q: 1.2, duree: .22, volume: .6 });

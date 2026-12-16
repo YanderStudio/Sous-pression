@@ -69,15 +69,8 @@ function symbole(kind, cx, cy, s, col) {
 }
 
 /* ---------- Décor ---------- */
-// coulures de rouille et crasse
-[[340, 48, 120], [372, 48, 70], [612, 48, 150], [760, 48, 95], [955, 48, 180], [985, 48, 60]].forEach(([x, y, h]) => dessiner("drips", `
-  <path d="M${x - 4} ${y} Q${x} ${y + h * .3} ${x - 1} ${y + h} Q${x + 2} ${y + h * .3} ${x + 5} ${y} Z" fill="url(#rust)"/>
-  <circle cx="${x - 2}" cy="${y + 4}" r="3" fill="#6a3410" opacity=".7"/>`));
+// crasse
 dessiner("drips", `<ellipse cx="940" cy="270" rx="60" ry="22" fill="#000" opacity=".18" filter="url(#soft)"/>`);
-// vis du pupitre
-[[342, 310], [978, 310], [330, 620], [988, 620]].forEach(([x, y]) => dessiner("consoleScrews", `
-  <circle cx="${x}" cy="${y}" r="5" fill="url(#chrome)"/>
-  <line x1="${x - 3.5}" y1="${y - 1}" x2="${x + 3.5}" y2="${y + 1}" stroke="#222" stroke-width="1.4"/>`));
 
 /* ---------- Manuel ---------- */
 {
@@ -137,7 +130,6 @@ for (let i = 0; i < 3; i++) { // centaines, dizaines, unités
   let chiffres = "";
   for (let j = -1; j <= 10; j++) chiffres += `<text x="${x + 17}" y="${136 + j * ODO_H + 34}" text-anchor="middle" class="chiffres" font-weight="bold" font-size="32" fill="#efe6cf">${(j + 10) % 10}</text>`;
   drums.push(dessiner("odo", `<g><rect x="${x}" y="${136 - ODO_H}" width="34" height="${ODO_H * 12}" fill="#1d1a17"/>${chiffres}</g>`));
-  dessiner("odo", `<rect x="${x}" y="136" width="34" height="${ODO_H}" fill="url(#drumShade)"/>`);
 }
 // position (0–10) d'un rouleau : le rang k ne tourne que pendant le dernier mètre/dizaine du rang inférieur
 function drumPos(d, k) { const p = 10 ** k, rem = d % p; return Math.floor(d / p) % 10 + (rem > p - 1 ? rem - (p - 1) : 0); }
@@ -252,6 +244,7 @@ function fail(id) {
 
 function success() {
   busy = true;
+  terminer({ order: CONFIG.order }); // validée tout de suite : quitter pendant l'animation ne perd rien
   $("wrap").classList.add("done");
   PANEL.forEach((k) => nodes[k].g.setAttribute("aria-disabled", "true"));
   rumble();
@@ -262,7 +255,6 @@ function success() {
     bubbleSounds();
   });
   plusTard(2000, () => dire("GEO-22", "Adieu, K-850."));
-  plusTard(3500, () => terminer({ order: CONFIG.order }));
 }
 
 // clavier : flèches = bouton voisin, 1–5 = bouton n° (de gauche à droite)

@@ -18,36 +18,18 @@
 </head>
 <body>
 <div class="wrap" id="wrap">
-<button class="close" id="close" title="Fermer">✕</button>
+<button class="close" id="close" title="Fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z"/></svg></button>
 
 <svg id="scene" viewBox="0 0 1000 640" xmlns="http://www.w3.org/2000/svg">
 <defs>
   <!-- Filtres et dégradés communs (grain, taches, chrome…) : ajoutés par js/commun.js -->
-  <radialGradient id="knobG" cx="38%" cy="32%" r="75%">
-    <stop offset="0" stop-color="#5a524c"/><stop offset=".5" stop-color="#231f1c"/><stop offset="1" stop-color="#0a0908"/>
-  </radialGradient>
-  <radialGradient id="lampLight" cx="60%" cy="-5%" r="85%">
-    <stop offset="0" stop-color="#ffe3a8" stop-opacity=".16"/><stop offset=".55" stop-color="#ffd890" stop-opacity=".03"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
-  </radialGradient>
+  <radialGradient id="knobG"><stop stop-color="#2a2622"/></radialGradient>
   <!-- matières propres à la salle des batteries -->
-  <linearGradient id="copper" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="#6e3a1c"/><stop offset=".45" stop-color="#e08c55"/><stop offset="1" stop-color="#7a4020"/>
-  </linearGradient>
-  <linearGradient id="slate" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#3b4044"/><stop offset="1" stop-color="#22262a"/>
-  </linearGradient>
-  <linearGradient id="ebonite" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="#0d0c0b"/><stop offset=".25" stop-color="#2a2724"/><stop offset=".6" stop-color="#171513"/><stop offset="1" stop-color="#070606"/>
-  </linearGradient>
-  <linearGradient id="lead" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="#4a4c4e"/><stop offset=".45" stop-color="#9a9c9a"/><stop offset="1" stop-color="#3a3c3e"/>
-  </linearGradient>
-  <radialGradient id="btnRed" cx="38%" cy="32%" r="75%">
-    <stop offset="0" stop-color="#e2524a"/><stop offset=".55" stop-color="#9c1810"/><stop offset="1" stop-color="#4a0805"/>
-  </radialGradient>
-  <linearGradient id="rust" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#7a3a14" stop-opacity=".85"/><stop offset="1" stop-color="#7a3a14" stop-opacity="0"/>
-  </linearGradient>
+  <linearGradient id="copper"><stop stop-color="#985730"/></linearGradient>
+  <linearGradient id="slate"><stop stop-color="#2f3337"/></linearGradient>
+  <linearGradient id="ebonite"><stop stop-color="#151412"/></linearGradient>
+  <linearGradient id="lead"><stop stop-color="#8f918a"/></linearGradient>
+  <radialGradient id="btnRed"><stop stop-color="#a12a1e"/></radialGradient>
   <radialGradient id="lampOnG" cx="16.5%" cy="13%" r="95%">
     <stop offset="0" stop-color="#ffe6a6" stop-opacity=".5"/><stop offset=".45" stop-color="#ffd890" stop-opacity=".14"/><stop offset="1" stop-color="#ffd890" stop-opacity="0"/>
   </radialGradient>
@@ -55,6 +37,9 @@
     <stop offset="0" stop-color="#d6dc5a" stop-opacity=".85"/><stop offset=".6" stop-color="#b3c040" stop-opacity=".45"/><stop offset="1" stop-color="#9aa830" stop-opacity="0"/>
   </radialGradient>
   <clipPath id="vmClip"><circle cx="165" cy="255" r="96"/></clipPath>
+  <radialGradient id="lampLight" cx="60%" cy="-5%" r="85%">
+    <stop offset="0" stop-color="#ffe3a8" stop-opacity=".16"/><stop offset=".55" stop-color="#ffd890" stop-opacity=".03"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+  </radialGradient>
 </defs>
 
 <g clip-path="url(#sceneClip)">
@@ -62,7 +47,6 @@
   <rect width="1000" height="640" fill="url(#wall)"/>
   <rect x="0" y="40" width="1000" height="5" fill="#252c24"/>
   <rect x="0" y="45" width="1000" height="2" fill="#5d6a5a" opacity=".5"/>
-  <g id="rustDrips"></g>
   <!-- crasse au pied de la cloison -->
   <rect x="0" y="540" width="1000" height="100" fill="#0e110d" opacity=".35" filter="url(#soft)"/>
   <!-- plancher -->
@@ -88,7 +72,6 @@
   <circle cx="165" cy="255" r="108" fill="url(#chrome)"/>
   <circle cx="165" cy="255" r="101" fill="#0e0d0c"/>
   <circle cx="165" cy="255" r="96" fill="url(#dialFace)"/>
-  <rect x="65" y="155" width="200" height="200" fill="#000" filter="url(#paperStain)" clip-path="url(#vmClip)" opacity=".55"/>
   <g id="vmTicks"></g>
   <text x="165" y="306" text-anchor="middle" font-weight="bold" font-size="26" fill="#1f1a10">V</text>
   <text x="165" y="322" text-anchor="middle" font-weight="bold" font-size="8" fill="#3a2a10" letter-spacing="2">VOLTMÈTRE</text>
@@ -99,7 +82,6 @@
   <!-- ruban adhésif : indice -->
   <g transform="translate(48,370) rotate(-2)">
     <rect width="240" height="32" fill="#d9cfa6" opacity=".93"/>
-    <path d="M0 0 l4 4 -4 4 4 4 -4 4 4 4 -4 4 4 4 M240 0 l-4 4 4 4 -4 4 4 4 -4 4 4 4 -4 4" stroke="#3a4539" stroke-width="2" fill="none"/>
     <text x="120" y="21" text-anchor="middle" class="manuscrit" font-size="13" fill="#1c2a5a">220 V pile, sans chlore</text>
   </g>
 
@@ -110,7 +92,6 @@
   <rect x="52" y="420" width="226" height="200" rx="8" fill="none" stroke="#151a14" stroke-width="3"/>
   <rect x="72" y="430" width="186" height="26" rx="4" fill="#b08d3e"/>
   <text x="165" y="448" text-anchor="middle" font-weight="bold" font-size="12" fill="#2a1e08" letter-spacing="1">COMMANDE DES POMPES</text>
-  <g id="pumpScrews"></g>
   <g class="focusable" id="startBtn" tabindex="0" role="button" aria-label="Démarrer les pompes">
     <rect class="ring" x="98" y="466" width="134" height="124" rx="10" fill="none" stroke="#ffd36a" stroke-width="3" stroke-dasharray="8 5"/>
     <circle cx="165" cy="528" r="60" fill="transparent"/>
@@ -120,9 +101,6 @@
       <circle cx="167" cy="532" r="44" fill="#000" opacity=".5"/>
       <circle cx="165" cy="528" r="44" fill="url(#btnRed)"/>
       <circle cx="165" cy="528" r="44" fill="none" stroke="#2a0402" stroke-width="2"/>
-      <path d="M138 508 A34 34 0 0 1 180 496" stroke="#fff" stroke-width="4" fill="none" opacity=".3" stroke-linecap="round"/>
-      <text x="165" y="526" text-anchor="middle" font-weight="bold" font-size="12" fill="#f4ead2" letter-spacing=".5">DÉMARRER</text>
-      <text x="165" y="541" text-anchor="middle" font-weight="bold" font-size="11" fill="#f4ead2" letter-spacing=".5">LES POMPES</text>
     </g>
   </g>
   <!-- plaque-indicateur mécanique -->
@@ -142,8 +120,6 @@
   <text x="656.6" y="87.6" text-anchor="middle" font-weight="bold" font-size="16" fill="#f3dc9c" letter-spacing="2" opacity=".5">TABLEAU DES BATTERIES</text>
   <text x="656" y="87" text-anchor="middle" font-weight="bold" font-size="16" fill="#2a1e08" letter-spacing="2">TABLEAU DES BATTERIES</text>
   <text x="656" y="99" text-anchor="middle" font-size="8" fill="#3a2a0c" letter-spacing="2">GROUPES MONTÉS EN SÉRIE · ЛЕНИНГРАД · 1932</text>
-  <circle cx="438" cy="85" r="3.5" fill="url(#chrome)"/><circle cx="874" cy="85" r="3.5" fill="url(#chrome)"/>
-  <g id="panelScrews"></g>
   <g id="switches"></g>
 
   <!-- ========== CÂBLES & BACS ========== -->

@@ -12,13 +12,13 @@
   --sonar: #3ddc97;                        /* vert : focus clavier, option choisie */
 
   /* Fonds semi-transparents (bleu abysse) */
-  --fond-icone: var(--fond-icone);      /* boutons ronds (son, ⚙) */
-  --fond-bouton: var(--fond-bouton);     /* boutons des portes, croix de la carte */
-  --fond-bulle: var(--fond-bulle);      /* infobulles, messages du jeu */
-  --fond-panneau: var(--fond-panneau);   /* panneau Paramètres, bouton survolé */
+  --fond-icone: rgba(11, 26, 36, .5);   /* boutons ronds (son, ⚙) */
+  --fond-bouton: rgba(11, 26, 36, .8);  /* boutons des portes, croix de la carte */
+  --fond-bulle: rgba(11, 26, 36, .9);   /* infobulles, messages du jeu */
+  --fond-panneau: rgba(11, 26, 36, .95);/* panneau Paramètres, bouton survolé */
 
   /* Bordures et arrondis */
-  --bord: var(--bord);        /* liseré clair des cadres et boutons */
+  --bord: rgba(230, 241, 245, .35);/* liseré clair des cadres et boutons */
   --arrondi: 10px;                         /* grands cadres (carte, panneau Paramètres) */
   --arrondi-petit: 6px;                    /* boutons, infobulles, messages */
 

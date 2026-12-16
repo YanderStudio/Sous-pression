@@ -18,7 +18,7 @@
 </head>
 <body>
 <div class="wrap" id="wrap">
-<button class="close" id="close" title="Fermer">✕</button>
+<button class="close" id="close" title="Fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z"/></svg></button>
 
 <svg id="scene" viewBox="0 0 1000 640" xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -28,20 +28,14 @@
     <feColorMatrix values="0 0 0 0 .08  0 0 0 0 .03  0 0 0 0 .01  1.8 0 0 0 -.7"/>
   </filter>
 
-  <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#8a5530"/><stop offset=".5" stop-color="#6a3d1e"/><stop offset="1" stop-color="#3e220e"/>
-  </linearGradient>
-  <linearGradient id="bakelite" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#2a2522"/><stop offset=".5" stop-color="#1b1816"/><stop offset="1" stop-color="#0e0c0b"/>
-  </linearGradient>
-  <radialGradient id="knobG" cx="38%" cy="32%" r="75%">
-    <stop offset="0" stop-color="#5a524c"/><stop offset=".5" stop-color="#231f1c"/><stop offset="1" stop-color="#0a0908"/>
-  </radialGradient>
+  <linearGradient id="wood"><stop stop-color="#663c1f"/></linearGradient>
+  <linearGradient id="bakelite"><stop stop-color="#2a2622"/></linearGradient>
+  <radialGradient id="knobG"><stop stop-color="#2a2622"/></radialGradient>
+  <clipPath id="tapeClip"><rect x="300" y="574" width="655" height="40"/></clipPath>
+  <clipPath id="bigDialClip"><circle cx="690" cy="282" r="112"/></clipPath>
   <radialGradient id="lampLight" cx="60%" cy="-5%" r="85%">
     <stop offset="0" stop-color="#ffe3a8" stop-opacity=".26"/><stop offset=".55" stop-color="#ffd890" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
   </radialGradient>
-  <clipPath id="tapeClip"><rect x="300" y="574" width="655" height="40"/></clipPath>
-  <clipPath id="bigDialClip"><circle cx="690" cy="282" r="112"/></clipPath>
 </defs>
 
 <g clip-path="url(#sceneClip)">
@@ -54,7 +48,6 @@
   <g transform="translate(40,82) rotate(-1.5 140 240)">
     <rect x="6" y="8" width="280" height="480" fill="#000" opacity=".5" filter="url(#soft)"/>
     <rect width="280" height="480" fill="url(#paper)"/>
-    <rect width="280" height="480" fill="#000" filter="url(#paperStain)" opacity=".7"/>
     <rect width="280" height="480" fill="#000" filter="url(#grain)" opacity=".18"/>
     <!-- coin corné -->
     <path d="M280 440 L280 480 L242 480 Z" fill="#3a4539"/>
@@ -63,7 +56,6 @@
     <line x1="30" y1="58" x2="250" y2="58" stroke="#2a2620" stroke-width="1.2"/>
     <g id="morseTable"></g>
     <!-- clous -->
-    <g id="nails"></g>
   </g>
 
   <!-- ========== POSTE RADIO ========== -->
@@ -84,7 +76,6 @@
   <rect x="384" y="126" width="552" height="408" rx="8" fill="url(#bakelite)"/>
   <rect x="384" y="126" width="552" height="408" rx="8" fill="#000" filter="url(#grain)" opacity=".25"/>
   <rect x="384" y="126" width="552" height="408" rx="8" fill="none" stroke="#000" stroke-width="2"/>
-  <g id="panelScrews"></g>
 
   <!-- haut-parleur -->
   <rect x="404" y="148" width="132" height="366" rx="8" fill="#0c0b0a"/>
@@ -95,10 +86,8 @@
   <circle cx="690" cy="282" r="126" fill="url(#chrome)"/>
   <circle cx="690" cy="282" r="118" fill="#0e0d0c"/>
   <circle id="dialBacklight" cx="690" cy="282" r="112" fill="url(#dialFace)"/>
-  <rect x="570" y="160" width="240" height="240" fill="#000" filter="url(#paperStain)" clip-path="url(#bigDialClip)" opacity=".55"/>
   <g id="bigTicks"></g>
   <!-- trait rouge et étiquette peints à 500 -->
-  <g id="distress"></g>
   <g id="sigMarker">
     <line x1="690" y1="171" x2="690" y2="200" stroke="#ff3a22" stroke-width="9" opacity=".35" filter="url(#glow)"/>
     <line x1="690" y1="171" x2="690" y2="200" stroke="#c4150a" stroke-width="5" stroke-linecap="round"/>
@@ -146,7 +135,6 @@
   <!-- ruban adhésif : indice -->
   <g transform="translate(372,62) rotate(-2)">
     <rect width="220" height="32" fill="#d9cfa6" opacity=".93"/>
-    <path d="M0 0 l4 4 -4 4 4 4 -4 4 4 4 -4 4 4 4 M220 0 l-4 4 4 4 -4 4 4 4 -4 4 4 4 -4 4" stroke="#3a4539" stroke-width="2" fill="none"/>
     <text x="110" y="21" text-anchor="middle" class="manuscrit" font-size="13" fill="#1c2a5a">suivre le trait rouge ↻</text>
   </g>
 
@@ -161,8 +149,6 @@
   <rect x="950" y="560" width="50" height="68" rx="4" fill="url(#bakelite)"/>
   <rect x="950" y="560" width="50" height="68" rx="4" fill="none" stroke="#000" stroke-width="2"/>
   <rect x="946" y="580" width="10" height="28" fill="#0c0b0a"/>
-  <circle cx="975" cy="575" r="5" fill="url(#chrome)"/>
-  <circle cx="975" cy="613" r="5" fill="url(#chrome)"/>
   <text x="975" y="598" text-anchor="middle" font-weight="bold" font-size="8" fill="#cfc5b2" letter-spacing=".5">BANDE</text>
 
   <!-- ========== ÉCLAIRAGE & SALETÉ ========== -->

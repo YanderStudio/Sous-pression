@@ -21,9 +21,6 @@ const mod10 = (n) => ((n % 10) + 10) % 10;
 function isRight(entered, code) { return entered === code; }
 
 /* ---------- Décor ---------- */
-// coulures de rouille
-[[60, 200, 90], [884, 300, 130], [910, 52, 70], [70, 470, 110]].forEach(([x, y, h]) =>
-  dessiner("welds", `<path d="M${x} ${y} q2 ${h / 2} -1 ${h}" stroke="url(#rust)" stroke-width="5" fill="none"/>`));
 
 // bosses et éclats de peinture sur la porte
 [[230, 120, 40, 18], [610, 300, 50, 26], [520, 470, 34, 20], [180, 560, 28, 14]].forEach(([x, y, rx, ry]) => dessiner("doorDents", `
@@ -55,7 +52,7 @@ LOG.forEach(([heure, texte], i) => {
 });
 
 // filetage de l'anse
-for (let y = 406; y < 456; y += 6) dessiner("thread", `<line x1="546" y1="${y}" x2="574" y2="${y + 3}" stroke="#3a3b37" stroke-width="1.5"/>`);
+for (let y = 420; y < 478; y += 6) dessiner("thread", `<line x1="538" y1="${y}" x2="582" y2="${y + 3}" stroke="#2c2e2a" stroke-width="1.5"/>`);
 
 /* ---------- Cadenas & molettes ---------- */
 const N = CONFIG.code.length, PX = 795, STEP = 80, CY = 440, RAD = 70;
@@ -70,7 +67,6 @@ dessiner(body, `
   <rect x="${bx + 6}" y="306" width="${bodyW}" height="285" rx="24" fill="#000" opacity=".6" filter="url(#soft)"/>
   <rect x="${bx}" y="300" width="${bodyW}" height="285" rx="24" fill="#b08d3e"/>
   <rect x="${bx}" y="300" width="${bodyW}" height="285" rx="24" fill="#000" filter="url(#grain)" opacity=".25"/>
-  <rect x="${bx}" y="300" width="${bodyW}" height="285" rx="24" fill="#000" filter="url(#stains)" opacity=".35"/>
   <rect x="${bx + 8}" y="308" width="${bodyW - 16}" height="269" rx="18" fill="none" stroke="#f3dc9c" stroke-width="1.5" opacity=".45"/>
   <path d="M${bx + 30} 304 L${bx + bodyW - 30} 304" stroke="#fff3c8" stroke-width="3" opacity=".5"/>
   ${visLaiton(bx + 16, 316)}${visLaiton(bx + bodyW - 16, 316)}${visLaiton(bx + 16, 569)}${visLaiton(bx + bodyW - 16, 569)}`);
@@ -92,7 +88,6 @@ for (let i = 0; i < N; i++) {
       <g clip-path="url(#wc${i})">
         <rect x="${cx - 30}" y="${CY - 88}" width="60" height="176" fill="url(#drum)"/>
         ${'<text text-anchor="middle" dominant-baseline="central" font-weight="bold" font-size="44" fill="#2a1b06">0</text>'.repeat(7)}
-        <rect x="${cx - 30}" y="${CY - 88}" width="60" height="176" fill="url(#drumShade)"/>
       </g>
     </g>`);
   const up = dessiner(body, fleche(cx, CY - 112, 1));
@@ -136,7 +131,7 @@ const selFrame = dessiner(body, `<rect x="0" y="${CY - 98}" width="76" height="1
 
 /* ---------- État ---------- */
 let sel = 0, busy = false, done = false;
-let pullY = 0, shakeT = -1, shackleY = 0, shackleTarget = 0, fallY = 0, fallV = 0, fallRot = 0, falling = false, doorT0 = -1;
+let pullY = 0, shakeT = -1, doorT0 = -1;
 const svg = $("scene");
 function svgPoint(e) {
   const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
@@ -187,13 +182,13 @@ function fail() {
     plusTard(500, () => { busy = false; });
   });
 }
+// Bon code : le cadenas disparaît en fondu (voir #lock.disparu dans css/casier.css), puis la porte s'ouvre
 function success() {
-  done = true; busy = true; unlockSound(); shackleTarget = -30;
-  plusTard(450, () => { falling = true; fallV = -3; });
-  plusTard(950, thud);
-  plusTard(1100, () => { doorT0 = performance.now(); creak(); });
+  done = true; busy = true; unlockSound();
+  lock.classList.add("disparu");
+  terminer({ item: CONFIG.item }); // validée tout de suite : quitter pendant l'animation ne perd rien
+  plusTard(700, () => { doorT0 = performance.now(); creak(); });
   plusTard(1700, () => dire("GEO-15", "Un cric. De quoi soulever une poutre."));
-  plusTard(2600, () => terminer({ item: CONFIG.item }));
 }
 
 /* ---------- Clavier ---------- */
@@ -231,29 +226,12 @@ function unlockSound() {
   son.bruit({ frequence: 1200, q: 4, duree: .06, volume: .6, dans: .09 });
   son.note({ forme: "triangle", frequence: 950, vers: 620, duree: .35, volume: .08, dans: .09 });
 }
-// Cadenas qui tombe par terre
-function thud() {
-  son.note({ frequence: 110, vers: 38, duree: .35, volume: .6 });
-  son.bruit({ filtre: "lowpass", frequence: 400, duree: .25, volume: .4 });
-  son.bruit({ frequence: 2600, q: 7, duree: .08, volume: .2, dans: .02 });
-}
-// Grincement de la porte
-function creak() {
-  if (!son.pret) return;
-  const { Tone } = son, t = son.maintenant(), duree = 1.5;
-  const volume = new Tone.Gain(0).connect(son.sortie);
-  const osc = new Tone.Oscillator(120, "sawtooth").connect(new Tone.Filter({ type: "bandpass", frequency: 900, Q: 3 }).connect(volume));
-  const courbe = Array.from({ length: 40 }, (_, i) => 120 + 50 * Math.sin(i * .7) + Math.random() * 40);
-  osc.frequency.setValueCurveAtTime(courbe, t, duree);
-  volume.gain.setValueAtTime(0, t);
-  volume.gain.linearRampToValueAtTime(.22, t + .15);
-  volume.gain.linearRampToValueAtTime(.12, t + 1);
-  volume.gain.linearRampToValueAtTime(0, t + duree);
-  osc.start(t).stop(t + duree);
-}
+const PORTE_METAL = "../sons/effets/porte-metal.mp3"; // chemin depuis enigmes/
+// Porte du casier qui s'ouvre : le son de porte métallique, sans le choc du début
+const creak = () => son.fichier(PORTE_METAL, { debut: .6, duree: 2.1, volume: .6 });
 
 /* ---------- Boucle ---------- */
-const door = $("door"), doorShade = $("doorShade"), shackle = $("shackle");
+const door = $("door"), doorShade = $("doorShade");
 let last = performance.now();
 function loop(now) {
   const dt = Math.min(.1, (now - last) / 1000); last = now;
@@ -272,17 +250,14 @@ function loop(now) {
   selFrame.setAttribute("x", x0 + sel * STEP - 38);
   selFrame.setAttribute("visibility", busy || done ? "hidden" : "visible");
 
-  // cadenas : traction, tressautement, chute
+  // cadenas : traction et tressautement (code faux)
   let sx = 0, sy = 0;
   if (shakeT >= 0) {
     const e = (now - shakeT) / 500;
     if (e >= 1) shakeT = -1;
     else if (!REDUIT) { sx = Math.sin(e * 60) * 7 * (1 - e); sy = Math.abs(Math.sin(e * 45)) * -5 * (1 - e); }
   }
-  shackleY += (shackleTarget - shackleY) * Math.min(1, dt * 18);
-  shackle.setAttribute("transform", `translate(0 ${shackleY})`);
-  if (falling) { fallV += 1600 * dt; fallY += fallV * dt; fallRot += 40 * dt; }
-  lock.setAttribute("transform", `translate(${sx} ${pullY + sy + fallY}) rotate(${fallRot} ${PX} 200)`);
+  lock.setAttribute("transform", `translate(${sx} ${pullY + sy})`);
 
   // porte qui pivote sur ses gonds (à gauche)
   if (doorT0 >= 0) {

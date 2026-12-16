@@ -1,5 +1,4 @@
 // Salle : Le couloir, au milieu
-import { enigmeReussie } from "../commun/etat.js";
 import { afficherSceneSalle } from "../commun/scene-salle.js";
 import { ECLAIRAGE_SECOURS } from "../commun/eclairage-secours.js";
 import { reprendreAmbiances } from "../commun/son.js";
@@ -18,16 +17,13 @@ const SCENE = {
   // (réglages possibles : voir js/commun/fleches-portes.js)
   portes: [
     { objet: "Porte_machines", vers: "machines.html" },
-    {
-      objet: "Porte_comp5", vers: "salle-vide.html", sur: "sol",
-      // Compartiment 5 inondé tant qu'il n'est pas vidé (énigme 5, salle des machines)
-      verrou: () => !enigmeReussie("pompes-collecteur")
-        && "Le compartiment 5 est inondé. Il faudrait le vider avec les pompes de la salle des machines.",
-    },
+    { objet: "Porte_comp5", vers: "salle-vide.html", sur: "sol" },
     { objet: "Porte_sas", vers: "soute.html", sur: "sol" },
     { objet: "Couloir_cloison2_porte", vers: "couloir-3.html" },
     { derriere: true, vers: "couloir-1.html" }, // retour vers la poupe, dans le dos de la caméra
-    // Porte_comp6 (salle inondée) : condamnée, pas de flèche
+    // Salle inondée : elle n'a pas de page, la porte reste fermée et affiche pourquoi
+    { objet: "Porte_comp6", vers: "salle-inondee.html", nom: "La salle inondée",
+      verrou: () => "Salle condamnée : elle est envahie par l'eau. Impossible d'ouvrir cette porte." },
   ],
 };
 

@@ -10,6 +10,11 @@
 //   evenements       : choses déjà arrivées, ex. ["alerte-inondation"] (porte des commandes essayée)
 //   enigmes          : énigmes réussies, par identifiant (voir js/commun/enigmes.js),
 //                      avec ce que l'interface a renvoyé, ex. { "radio-poste-central": { code: "418" } }
+//   pression         : jauge de pression de la coque (voir js/commun/pression.js) :
+//                      ecoule = secondes de jeu écoulées, bonus = secondes gagnées (fuite réparée…),
+//                      alertes = seuils d'alerte déjà annoncés
+//   quetesVues       : objectifs déjà annoncés au joueur (voir js/commun/quetes.js)
+//   fin              : null pendant la partie, puis "sauve" (capsule larguée) ou "implosion"
 
 const CLE = "sous-pression";
 
@@ -21,6 +26,9 @@ const ETAT_INITIAL = {
   portesFermees: [],
   evenements: [],
   enigmes: {},
+  pression: { ecoule: 0, bonus: 0, alertes: [] },
+  quetesVues: [],
+  fin: null,
 };
 
 export function lireEtat() {
@@ -29,8 +37,10 @@ export function lireEtat() {
   return { ...structuredClone(ETAT_INITIAL), ...sauve };
 }
 
+// Chaque sauvegarde prévient la page (évènement "etat-change") : la liste des objectifs se met à jour
 export function sauvegarderEtat(etat) {
   localStorage.setItem(CLE, JSON.stringify(etat));
+  dispatchEvent(new Event("etat-change"));
 }
 
 export function reinitialiserEtat() {

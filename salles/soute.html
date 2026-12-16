@@ -21,6 +21,9 @@
   </script>
 </head>
 <body>
+  <!-- Écran noir pendant le chargement de la scène 3D (voir js/commun/chargement.js) -->
+  <div class="ecran-chargement" aria-hidden="true"></div>
+
   <!-- Carte : sous-marin 3D + plan vectoriel par-dessus.
        Petite en haut à gauche, s'agrandit au clic. -->
   <div id="carte-fond"></div>
@@ -33,16 +36,15 @@
     <!-- Plan en coupe (étage 1 + soute) : SVG img/carte/plan-coupe.svg, inséré par carte.js -->
     <div class="carte-plan" id="plan-coupe"></div>
 
-    <button id="carte-fermer" aria-label="Fermer la carte">&times;</button>
+    <button id="carte-fermer" aria-label="Fermer la carte"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z"/></svg></button>
   </section>
 
   <main class="salle" id="salle-soute" data-salle="soute">
     <h1 class="salle-titre">La soute</h1>
 
-    <!-- Vue de la salle : capture de la scène 3D, point de vue à définir.
-         Quand la capture est prête : la mettre dans img/salles/soute.jpg
-         et ajouter style="background-image: url(../img/salles/soute.jpg)" ci-dessous. -->
-    <div class="salle-vue" data-cam="à définir"></div>
+    <!-- Vue de la salle : scène 3D models/salles/soute.glb, vue depuis la caméra CAM_11_Soute
+         de Blender (réglages dans js/salles/soute.js) -->
+    <div class="salle-vue" data-cam="CAM_11"></div>
 
     <!-- Portes vers les salles voisines (à placer sur la capture plus tard) -->
     <nav class="portes" aria-label="Portes">
@@ -51,6 +53,8 @@
   </main>
 
   <script type="module" src="../js/commun/carte.js"></script>
+  <script type="module" src="../js/commun/pression.js"></script>
+  <script type="module" src="../js/commun/quetes.js"></script>
   <script type="module" src="../js/salles/soute.js"></script>
 </body>
 </html>

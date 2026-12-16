@@ -38,6 +38,7 @@
   letter-spacing: .05em;
   text-shadow: 0 2px 6px rgba(0, 0, 0, .8);
   white-space: nowrap;
+  opacity: .7; /* discret : se fond dans la scène */
 }
 
 /* Portes : liste provisoire en bas de l'écran.
@@ -103,28 +104,72 @@
 }
 /* apparence : voir « Infobulles » dans css/commun.css */
 
-/* Message en bas de l'écran : porte verrouillée, objet trouvé… (js/commun/message.js) */
+/* Boîte de dialogue en bas de l'écran, façon visual novel : même boîte que l'intro
+   (#dialogue dans css/intro.css), sans le fond noir. Texte écrit lettre par lettre (js/commun/message.js). */
 .message-jeu {
-  font-family: var(--police-dialogue);
   position: fixed;
   left: 50%;
-  bottom: 4.5rem;
+  bottom: 4vh;
   z-index: 60;
   translate: -50% 0;
-  max-width: min(90vw, 640px);
-  padding: .6em 1em;
-  border: 1px solid var(--bord);
+  /* laisse la place de la jauge de pression, en bas à droite */
+  width: min(calc(100vw - 2 * (var(--marge-ecran) + 70px)), 820px);
+  min-height: 5.2rem;
+  padding: 1.2rem 1.8rem 1.4rem;
+  background: rgba(6, 14, 20, .92);
+  border: 2px solid var(--bord);
   border-radius: var(--arrondi-petit);
-  background: var(--fond-bulle);
+  box-shadow: 0 0 0 4px #000, 0 0 30px rgba(255, 59, 48, .12);
   color: var(--texte);
-  text-align: center;
-  line-height: 1.4;
+  font-family: var(--police-dialogue);
   pointer-events: none;
   opacity: 0;
   transition: opacity .3s;
 }
 .message-jeu.visible { opacity: 1; }
-.message-jeu:empty { display: none; }
+/* Étiquette du nom au-dessus de la boîte (vide = aucune) */
+.message-nom {
+  position: absolute;
+  top: 0;
+  left: 1.4rem;
+  translate: 0 -55%;
+  padding: .15em .8em;
+  background: #000;
+  border: 2px solid var(--bord);
+  font-size: .85rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  color: var(--alerte);
+}
+.message-nom:empty { display: none; }
+.message-texte {
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+/* Texte entier pour les lecteurs d'écran (le texte qui s'écrit leur est caché) */
+.message-lu {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* Petit triangle qui rebondit une fois le texte écrit */
+.message-suite {
+  position: absolute;
+  right: 1.2rem;
+  bottom: .7rem;
+  font-size: .8rem;
+  opacity: 0;
+}
+.message-jeu.fini .message-suite {
+  opacity: .8;
+  animation: message-rebond .8s ease-in-out infinite;
+}
+@keyframes message-rebond {
+  50% { translate: 0 4px; }
+}
+.mouvements-reduits .message-jeu.fini .message-suite { animation: none; }
 
 /* Énigme ouverte par-dessus la scène (js/commun/enigmes.js) :
    au-dessus de la carte, sous les boutons son / paramètres */
@@ -139,7 +184,7 @@
 }
 .enigme-ouverte .message-jeu {
   z-index: 260;
-  bottom: 1rem;
+  bottom: 1.5rem;
 }
 /* Fin du jeu (js/salles/capsules.js) */
 .fin-jeu {
@@ -157,6 +202,7 @@
   transition: opacity 2s;
 }
 .fin-jeu.visible { opacity: 1; }
+.fin-jeu.direct { transition: none; } /* fin du largage : l'écran remplace l'énigme d'un coup */
 .fin-jeu h2 { font-size: clamp(1.6rem, 4vw, 2.6rem); }
 .fin-jeu p {
   max-width: 36em;
@@ -168,3 +214,173 @@
   font: inherit;
 }
 .mouvements-reduits .fin-jeu { transition: none; }
+
+/* ---------- Jauge de pression de la coque (js/commun/pression.js) ----------
+   En bas à droite de l'écran, sous la carte agrandie et les énigmes.
+   --jauge-hauteur : hauteur du tube ; --jauge-place : place prise par toute la jauge
+   (le panneau des objectifs s'arrête au-dessus). */
+:root {
+  --jauge-hauteur: min(30vh, 300px);
+  --jauge-place: calc(var(--jauge-hauteur) + 5.6rem + var(--marge-ecran));
+}
+.jauge-pression {
+  position: fixed;
+  right: var(--marge-ecran);
+  bottom: var(--marge-ecran);
+  z-index: 190;
+  display: grid;
+  justify-items: center;
+  gap: .4rem;
+  /* même largeur que les boutons son et ⚙ au-dessus : les deux colonnes s'alignent */
+  min-width: 44px;
+  font-family: var(--police-dialogue);
+  font-size: .72rem;
+  line-height: 1.2;
+  text-align: center;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 0 8px rgba(0, 0, 0, .7);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.jauge-titre {
+  font-family: var(--police-interface);
+  font-weight: 600;
+  font-size: .68rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  opacity: .8;
+}
+/* Tube vertical : se remplit de bas en haut (--niveau, de 0 à 1, animé par GSAP).
+   Le dégradé occupe tout le tube : vert en bas, rouge en haut ; on n'en montre que le bas. */
+.jauge-tube {
+  position: relative;
+  width: 18px;
+  height: var(--jauge-hauteur);
+  overflow: hidden;
+  border: 1px solid var(--bord);
+  border-radius: 9px;
+  background: rgba(0, 0, 0, .45);
+}
+.jauge-remplissage {
+  position: absolute;
+  inset: 0;
+  --niveau: 0;
+  clip-path: inset(calc((1 - var(--niveau)) * 100%) 0 0 0);
+  background: linear-gradient(to top, var(--sonar), #e6c34a 60%, var(--alerte));
+}
+/* Graduations tous les 10 %, trait rouge en haut (écrasement) */
+.jauge-graduations {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--alerte), var(--alerte)) top / 100% 3px no-repeat,
+    repeating-linear-gradient(to top, transparent 0 calc(10% - 1px), rgba(230, 241, 245, .3) calc(10% - 1px) 10%);
+}
+.jauge-profondeur { font-weight: 600; font-size: .8rem; }
+.jauge-bar { opacity: .75; }
+.jauge-bonus {
+  position: absolute;
+  top: 40%;
+  right: calc(100% + 8px);
+  padding: .2em .5em;
+  color: var(--sonar);
+  font-weight: 600;
+  white-space: nowrap;
+  visibility: hidden;
+}
+/* Zone rouge : le tube clignote */
+.jauge-pression.danger .jauge-tube {
+  border-color: var(--alerte);
+  animation: jauge-alerte 1s ease-in-out infinite;
+}
+.jauge-pression.danger .jauge-profondeur { color: var(--alerte); }
+@keyframes jauge-alerte {
+  50% { box-shadow: 0 0 14px rgba(255, 59, 48, .7); }
+}
+.mouvements-reduits .jauge-pression.danger .jauge-tube { animation: none; }
+/* Pendant une énigme, la jauge reste visible mais discrète */
+.enigme-ouverte .jauge-pression { opacity: .5; }
+
+/* Implosion : éclair blanc, puis écran de fin (.fin-jeu.fin-implosion) */
+.implosion-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 290;
+  background: #fff;
+  pointer-events: none;
+  visibility: hidden;
+}
+.fin-implosion h2 { color: var(--alerte); }
+
+/* ---------- Objectifs (js/commun/quetes.js) ----------
+   En haut à droite, sous les boutons son et ⚙ (44px de haut). */
+.quetes {
+  position: fixed;
+  top: calc(var(--marge-ecran) + 44px + 12px);
+  right: var(--marge-ecran);
+  z-index: 190;
+  width: min(300px, 70vw);
+  display: flex;
+  flex-direction: column;
+  /* jamais par-dessus la jauge de pression : on fait défiler la liste si besoin */
+  max-height: calc(100vh - var(--marge-ecran) - 56px - var(--jauge-place) - 12px);
+  font-size: .85rem;
+  text-align: right;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 0 8px rgba(0, 0, 0, .7);
+}
+.quetes-titre {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  flex: none;
+  gap: .5em;
+  padding: 0 0 .4rem;
+  border: 0;
+  background: none;
+  text-shadow: inherit;
+  font-weight: 600;
+  letter-spacing: .08em;
+  justify-content: flex-end;
+  text-transform: uppercase;
+}
+.quetes-titre::after { content: "▾"; transition: rotate .2s; }
+.quetes.replie .quetes-titre::after { rotate: 90deg; }
+.quetes-titre:focus-visible { outline: 2px solid var(--sonar); outline-offset: -2px; }
+.quetes-nombre { opacity: .6; font-weight: 400; }
+.quetes-liste {
+  display: grid;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  padding: 0;
+}
+.quetes.replie .quetes-liste { display: none; }
+.quete {
+  display: grid;
+  gap: .15rem;
+  padding: .45rem 1.3rem .45rem 0;
+  border-top: 1px solid rgba(230, 241, 245, .15);
+  position: relative;
+}
+.quete::before {
+  content: "";
+  position: absolute;
+  /* le losange tourné déborde de ~.1rem : on le rentre pour que la liste ne le coupe pas */
+  right: .2rem;
+  top: .85rem;
+  width: .5rem;
+  height: .5rem;
+  border: 1px solid var(--sonar);
+  rotate: 45deg;
+}
+.quete-titre { font-weight: 600; line-height: 1.3; }
+.quete-aide { font-family: var(--police-dialogue); font-size: .75rem; line-height: 1.4; opacity: .75; }
+.quete-secondaire::before { border-color: #e6c34a; border-radius: 50%; rotate: 0deg; }
+.quete-secondaire .quete-titre::after { content: " · facultatif"; font-weight: 400; opacity: .6; }
+/* Nouvel objectif : liseré vert quelques secondes */
+.quete-nouvelle .quete-titre { color: var(--sonar); }
+/* Objectif fait : coché et barré, puis il s'efface (GSAP) */
+.quete-faite .quete-titre { text-decoration: line-through; opacity: .6; }
+.quete-faite::before { background: var(--sonar); }
+/* Pendant une énigme, le panneau reste visible mais discret */
+.enigme-ouverte .quetes { opacity: .5; }

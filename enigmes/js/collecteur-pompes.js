@@ -10,17 +10,18 @@ import { $, plusTard, polaire, dessiner, PARAMS, REDUIT, demarrerEnigme, termine
    drainTime     : durée de vidange d'un compartiment (s)
    compartiments : état de chaque compartiment desservi par une aspiration
                    flooded = inondé ; sealed = étanche (false = ouvert à la mer, l'eau revient)
-   Solution (avec la config par défaut) : REFOULEMENT À LA MER ouvert + aspiration 5 seule, puis MARCHE.
+   Numéros = ceux du panneau des portes (E1) : 7 = salle des capsules de sauvetage.
+   Solution (avec la config par défaut) : REFOULEMENT À LA MER ouvert + aspiration 7 seule, puis MARCHE.
    ========================================================= */
 const CONFIG = {
   taskId: "pompes-collecteur",
   powered: true,
   drainTime: 6,
   compartiments: {
-    3: { flooded: false },
     4: { flooded: false },
-    5: { flooded: true, sealed: true },
-    6: { flooded: true, sealed: false },
+    5: { flooded: false },
+    6: { flooded: true, sealed: false }, // la salle inondée : ouverte à la mer
+    7: { flooded: true, sealed: true },  // la salle des capsules
   },
 };
 if (PARAMS.get("power") === "1" || PARAMS.get("power") === "0") CONFIG.powered = PARAMS.get("power") === "1";
@@ -37,9 +38,7 @@ function outcome(powered, outlet, open, comps) {
 }
 
 /* ---------- Décor ---------- */
-// coulures de rouille, soudures, crasse au sol
-[[56, 70], [208, 120], [436, 90], [664, 150], [778, 60], [968, 110]].forEach(([x, len]) =>
-  dessiner("wallDirt", `<path d="M${x} 38 q2 ${len / 2} -1 ${len}" stroke="#7a3e14" stroke-width="3" fill="none" opacity=".35" stroke-linecap="round"/>`));
+// soudures, crasse au sol
 dessiner("wallDirt", `
   <path d="M0 300 L600 300" stroke="#2a3229" stroke-width="3" stroke-dasharray="5 3" opacity=".6"/>
   <path d="M600 48 L600 222" stroke="#2a3229" stroke-width="3" stroke-dasharray="5 3" opacity=".5"/>
@@ -47,11 +46,7 @@ dessiner("wallDirt", `
 
 // brides du collecteur
 [110, 190, 310, 430, 550, 630].forEach((x) => dessiner("collectorBolts", `
-  <rect x="${x - 5}" y="464" width="10" height="52" rx="2" fill="#2a3229"/>
-  <circle cx="${x}" cy="469" r="2.5" fill="url(#chrome)"/>
-  <circle cx="${x}" cy="511" r="2.5" fill="url(#chrome)"/>`));
-[[684, 252], [716, 252], [684, 328], [716, 328]].forEach(([x, y]) =>
-  dessiner("sightBolts", `<circle cx="${x}" cy="${y}" r="2.5" fill="#5a4416"/>`));
+  <rect x="${x - 5}" y="464" width="10" height="52" rx="2" fill="#2a3229"/>`));
 // ailettes du moteur
 for (let x = 790; x < 930; x += 9) dessiner("motorFins", `<line x1="${x}" y1="455" x2="${x}" y2="525" stroke="#2a3329" stroke-width="3"/>`);
 
@@ -119,7 +114,6 @@ function gauge(cx, cy, r, max, step, labelEvery, unit, redFrom, parent = $("gaug
     <circle cx="${cx + 3}" cy="${cy + 4}" r="${r + 5}" fill="#000" opacity=".5" filter="url(#soft)"/>
     <circle cx="${cx}" cy="${cy}" r="${r + 5}" fill="url(#chrome)"/>
     <circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#dialFace)"/>
-    <circle cx="${cx}" cy="${cy}" r="${r}" fill="#000" filter="url(#paperStain)" opacity=".35"/>
     ${graduations}
     <text x="${cx}" y="${cy + r * .55}" text-anchor="middle" font-style="italic" font-size="9" fill="#3a2a10">${unit}</text>`);
   const aiguille = dessiner(parent, `<g><path d="M${cx - 1.6} ${cy + 6} L${cx} ${cy - r + 7} L${cx + 1.6} ${cy + 6} Z" fill="#141414"/></g>`);
@@ -128,8 +122,8 @@ function gauge(cx, cy, r, max, step, labelEvery, unit, redFrom, parent = $("gaug
 }
 
 /* ---------- Aspirations, vannes et niveaux ---------- */
-const PIPES = { 3: 130, 4: 250, 5: 370, 6: 490 };
-const valves = { 3: false, 4: false, 5: false, 6: false };
+const PIPES = { 4: 130, 5: 250, 6: 370, 7: 490 };
+const valves = { 4: false, 5: false, 6: false, 7: false };
 const ui = {};
 const base = (n) => CONFIG.compartiments[n].flooded ? .93 : .05;
 for (const n in PIPES) {
@@ -141,7 +135,6 @@ for (const n in PIPES) {
     <rect x="${x - 18}" y="456" width="36" height="10" fill="#2a3229"/>
     <rect x="${x - 21}" y="332" width="42" height="36" rx="4" fill="#2a3229"/>
     <rect x="${x - 50}" y="396" width="100" height="34" rx="4" fill="#e4ddc8"/>
-    <rect x="${x - 50}" y="396" width="100" height="34" rx="4" fill="#000" filter="url(#paperStain)" opacity=".4"/>
     <text x="${x}" y="410" text-anchor="middle" font-weight="bold" font-size="9" fill="#2a2620" letter-spacing="1">ASPIRATION</text>
     <text x="${x}" y="424" text-anchor="middle" font-weight="bold" font-size="9.5" fill="#2a2620">COMPARTIMENT ${n}</text>`);
   // vanne à volant
@@ -247,6 +240,8 @@ function pressStart() {
     plusTard(900, () => { sw = false; drawSwitch(); busy = false; });
     return;
   }
+  // Bon réglage : validée tout de suite, quitter pendant la vidange ne perd rien
+  if (r === "ok") terminer({ drained: open.map(Number) });
   anim = { type: r, t0: performance.now(), open, lost: open.find((n) => CONFIG.compartiments[n].flooded && !CONFIG.compartiments[n].sealed) };
 }
 function reset() {
@@ -271,10 +266,9 @@ function clunk() {
   son.bruit({ filtre: "lowpass", frequence: 900, duree: .08, volume: .35 });
   son.note({ forme: "square", frequence: 140, vers: 80, duree: .06, volume: .05 });
 }
-function squeak() {
-  son.note({ forme: "triangle", frequence: 760, vers: 520, duree: .22, volume: .03 });
-  son.bruit({ filtre: "lowpass", frequence: 2500, duree: .12, volume: .05 });
-}
+const PORTE_METAL = "../sons/effets/porte-metal.mp3"; // chemin depuis enigmes/
+// Volant qu'on tourne : un morceau du son de porte métallique (debut / duree en secondes)
+const squeak = () => son.fichier(PORTE_METAL, { debut: .9, duree: .6, volume: .45, vitesse: 1.25 });
 function bang() {
   son.bruit({ filtre: "lowpass", frequence: 380, duree: .3, volume: .9 });
   son.note({ frequence: 75, vers: 40, duree: .3, volume: .5 });
@@ -318,11 +312,10 @@ function loop(now) {
       motorT = 1; pressT = 2.6 + Math.random() * .2; ampT = 26 + Math.random() * 2; waterT = 1;
       const k = Math.min(1, Math.max(0, (e - .8) / CONFIG.drainTime));
       anim.open.forEach((n) => lv[n] = base(n) + (.02 - base(n)) * k);
-      if (!anim.said && e > 1.5) { anim.said = 1; dire("GEO-18", "Le cinq se vide… Allez."); }
+      if (!anim.said && e > 1.5) { anim.said = 1; dire("GEO-18", "La salle des capsules se vide… Allez."); }
       if (k >= 1) {
         anim.open.forEach((n) => drained.add(n));
         anim = null; ding();
-        terminer({ drained: Object.keys(valves).filter((n) => valves[n]).map(Number) });
       }
     }
   }
@@ -357,12 +350,12 @@ requestAnimationFrame(loop);
 
 /* ---------- Auto-vérification de la logique (console uniquement) ---------- */
 {
-  const C = { 3: { flooded: false }, 4: { flooded: false }, 5: { flooded: true, sealed: true }, 6: { flooded: true, sealed: false } };
-  console.assert(outcome(true, true, ["5"], C) === "ok", "bonne réponse");
-  console.assert(outcome(true, true, ["5", "6"], C) === "lost", "piège : aspiration 6");
+  const C = { 4: { flooded: false }, 5: { flooded: false }, 6: { flooded: true, sealed: false }, 7: { flooded: true, sealed: true } };
+  console.assert(outcome(true, true, ["7"], C) === "ok", "bonne réponse");
+  console.assert(outcome(true, true, ["6", "7"], C) === "lost", "piège : aspiration 6");
   console.assert(outcome(true, true, ["6"], C) === "lost", "piège : aspiration 6 seule");
-  console.assert(outcome(true, false, ["5"], C) === "hammer", "refoulement fermé");
-  console.assert(outcome(true, true, ["3", "5"], C) === "dry", "compartiment à sec ouvert");
+  console.assert(outcome(true, false, ["7"], C) === "hammer", "refoulement fermé");
+  console.assert(outcome(true, true, ["5", "7"], C) === "dry", "compartiment à sec ouvert");
   console.assert(outcome(true, true, [], C) === "dry", "aucune aspiration");
-  console.assert(outcome(false, true, ["5"], C) === "nopower", "pas de courant");
+  console.assert(outcome(false, true, ["7"], C) === "nopower", "pas de courant");
 }

@@ -46,17 +46,31 @@ body { overflow: hidden; }
   image-rendering: pixelated;
 }
 
-#btn-plonger {
+#boutons-accueil {
   position: absolute;
   top: 60%;                  /* à hauteur du sous-marin */
   left: 50%;
   translate: -50% -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+#boutons-accueil button {
   pointer-events: auto;
-  font-size: 1.4rem;
   letter-spacing: .3em;
   text-transform: uppercase;
   backdrop-filter: blur(2px);
 }
+#btn-plonger { font-size: 1.4rem; }
+/* Bouton secondaire, plus discret : efface la sauvegarde et repart de zéro */
+#btn-recommencer {
+  font-size: .9rem;
+  opacity: .75;
+}
+#btn-recommencer:hover, #btn-recommencer:focus-visible { opacity: 1; }
+#btn-recommencer[hidden] { display: none; }
 
 /* Écran noir de fin de plongée (animé en JS) */
 #fondu-noir {

@@ -32,17 +32,7 @@ function evaluate(groups, on, target) {
   return sum === target ? "ok" : "wrong";
 }
 
-/* ---------- Décor : coulures de rouille ---------- */
-[[56, 90], [208, 60], [284, 140], [626, 30], [702, 26], [968, 120], [436, 18]].forEach(([x, h], i) => {
-  dessiner("rustDrips", `<path d="M${x - 4} 37 Q${x - 3} ${37 + h * .6} ${x - 1 + (i % 2)} ${37 + h} Q${x + 1} ${37 + h * .6} ${x + 4} 37 Z" fill="url(#rust)"/>`);
-});
 
-/* ---------- Vis ---------- */
-const vis = (x, y, r) => `
-  <circle cx="${x}" cy="${y}" r="${r}" fill="url(#chrome)"/>
-  <line x1="${x - r * .7}" y1="${y - 1}" x2="${x + r * .7}" y2="${y + 1}" stroke="#222" stroke-width="${r * .3}"/>`;
-[[338, 68], [972, 68], [338, 396], [972, 396]].forEach(([x, y]) => dessiner("panelScrews", vis(x, y, 5)));
-[[64, 432], [266, 432], [64, 608], [266, 608]].forEach(([x, y]) => dessiner("pumpScrews", vis(x, y, 4)));
 
 /* ---------- Voltmètre ---------- */
 const VM = { cx: 165, cy: 255, a0: -135, a1: 135 };
@@ -84,8 +74,6 @@ function dessinerInterrupteur(cx, n, grp) {
       <rect x="${cx - 40}" y="114" width="80" height="288" rx="4" fill="#15181a"/>
       <rect x="${cx - 38}" y="116" width="76" height="284" rx="4" fill="url(#slate)"/>
       <rect x="${cx - 38}" y="116" width="76" height="284" rx="4" fill="#000" filter="url(#grain)" opacity=".3"/>
-      <circle cx="${cx - 31}" cy="124" r="3" fill="url(#chrome)"/><circle cx="${cx + 31}" cy="124" r="3" fill="url(#chrome)"/>
-      <circle cx="${cx - 31}" cy="393" r="3" fill="url(#chrome)"/><circle cx="${cx + 31}" cy="393" r="3" fill="url(#chrome)"/>
 
       <!-- plaquette numéro -->
       <rect x="${cx - 20}" y="120" width="40" height="18" rx="4" fill="#b08d3e"/>
@@ -144,11 +132,7 @@ function dessinerBac(cx, n, grp) {
     <rect x="${tx - 6}" y="424" width="12" height="16" fill="url(#lead)"/>
     <rect x="${tx - 9}" y="432" width="18" height="6" rx="1" fill="url(#lead)"/>
     <ellipse cx="${tx}" cy="424" rx="6" ry="2" fill="#b8bab6"/>
-    <text x="${tx}" y="452" text-anchor="middle" font-weight="bold" font-size="11" fill="#9a9080">${signe}</text>
-    ${grp.chlorine // bornes rongées : croûte vert-blanc
-      ? [[-7, 2, 4.5], [5, 5, 4], [-2, 10, 5], [8, -1, 3], [-9, 9, 3.5], [2, -2, 3]].map(([dx, dy, r], k) =>
-        `<circle cx="${tx + dx}" cy="${428 + dy}" r="${r}" fill="${k % 2 ? "#cfdcb6" : "#7fa278"}" opacity=".9"/>`).join("")
-      : ""}`;
+    <text x="${tx}" y="452" text-anchor="middle" font-weight="bold" font-size="11" fill="#9a9080">${signe}</text>`;
   // réglette de niveau : graduations
   let graduations = "";
   for (let y = 578; y <= 610; y += 4) graduations += `<line x1="${cx - 4}" y1="${y}" x2="${cx + (y % 8 === 2 ? 14 : 8)}" y2="${y}" stroke="#1f1f1e" stroke-width="1"/>`;
@@ -186,11 +170,10 @@ function dessinerBac(cx, n, grp) {
   if (grp.chlorine) dessinerChlore(bac, cx);
 }
 
-// Bac qui a pris l'eau : sel au trop-plein, tête de mort à la craie, flaque et vapeur
+// Bac qui a pris l'eau : tête de mort à la craie, flaque
 function dessinerChlore(bac, cx) {
   const sx = cx - 31, sy = 546;
   dessiner(bac, `
-    <path d="M${cx + 28} 573 q3 4 0 8 q-3 4 0 8" stroke="#cfdcb6" stroke-width="1.6" fill="none" opacity=".9"/>
     <g transform="rotate(-5 ${cx} 548)" stroke="#e9e5d6" fill="none" stroke-width="1.6" opacity=".9" stroke-linecap="round">
       <path d="M${sx - 8} ${sy + 2} a8 8 0 1 1 16 0 l-2 4 l0 4 l-12 0 l0 -4 Z"/>
       <circle cx="${sx - 3}" cy="${sy}" r="2" fill="#e9e5d6"/>
@@ -202,15 +185,6 @@ function dessinerChlore(bac, cx) {
   dessiner("puddles", `
     <ellipse cx="${cx}" cy="631" rx="72" ry="6" fill="#3b4734" opacity=".85"/>
     <path d="M${cx - 50} 629 q25 -2 50 0" stroke="#9aa888" stroke-width="1" fill="none" opacity=".6"/>`);
-  // vapeur jaune-verdâtre qui s'échappe du couvercle
-  [[-22, 0], [8, 1.5], [26, 3]].forEach(([dx, delai]) => {
-    const d = `M${cx + dx} 436 c-10 -12 10 -24 0 -36 c-10 -12 10 -24 0 -36`;
-    dessiner(bac, `
-      <g class="vapor" style="animation-delay: ${delai}s">
-        <path d="${d}" stroke="#c9d24e" stroke-width="16" fill="none" opacity=".28" stroke-linecap="round"/>
-        <path d="${d}" stroke="#dfe47a" stroke-width="6" fill="none" opacity=".45" stroke-linecap="round"/>
-      </g>`);
-  });
 }
 
 CONFIG.groups.forEach((grp, i) => {
@@ -265,12 +239,13 @@ function startPumps() {
     plusTard(400, () => dire("GEO-10", "Du chlore ! Débranche, vite !"));
     plusTard(2600, () => { const t = resetSwitches(); plusTard(t + 500, () => $("cloud").classList.remove("on")); done(t + 1200); });
   } else if (r === "ok") {
+    terminer({ powered: true }); // validée tout de suite : quitter pendant l'animation ne perd rien
     motorRun();
     plusTard(250, () => sag = .95);
     plusTard(900, () => sag = 1);
     plusTard(1300, lightUp);
     plusTard(1800, () => dire("GEO-12", "La lumière. Enfin."));
-    plusTard(2200, () => { $("pumpState").textContent = "POMPES : MARCHE"; terminer({ powered: true }); });
+    plusTard(2200, () => { $("pumpState").textContent = "POMPES : MARCHE"; });
   } else if (s === 0) {
     done(300); // rien de branché : le bouton claque dans le vide
   } else {
@@ -361,12 +336,10 @@ function motorStall(sum) {
   m.o1.stop(t + 2.2); m.o2.stop(t + 2.2);
   plusTard(900, () => son.bruit({ filtre: "lowpass", frequence: 300, duree: .35, volume: .25, attaque: .02 })); // hoquet du moteur qui s'étouffe
 }
+// Moteur qui tourne : le même son que la salle des machines (sons/ambiances/moteurs.mp3), en boucle
 function motorRun() {
-  if (!son.pret) return;
-  const m = moteur(), t = son.maintenant();
-  m.regler((p, k) => { p.setValueAtTime(16 * k, t); p.linearRampToValueAtTime(62 * k, t + 1.6); p.setTargetAtTime(55 * k, t + 1.6, .4); });
-  m.volume.gain.exponentialRampToValueAtTime(.16, t + .4);
-  m.volume.gain.setTargetAtTime(.09, t + 1.6, .5);
+  const moteur = son.fichier("../sons/ambiances/moteurs.mp3", { boucle: true, volume: 0 });
+  moteur?.volume.rampTo(.5, 1.2); // le moteur monte en régime
 }
 
 /* ---------- Boucle : aiguille du voltmètre ---------- */

@@ -40,7 +40,11 @@
       <h1><img src="img/accueil/logo.svg" alt="Under Pressure" width="139" height="75"></h1>
     </div>
 
-    <button id="btn-plonger">Plonger</button>
+    <!-- Sans sauvegarde : « Plonger ». Avec une partie en cours : « Reprendre la plongée » + « Recommencer » -->
+    <div id="boutons-accueil">
+      <button id="btn-plonger">Plonger</button>
+      <button id="btn-recommencer" hidden>Recommencer</button>
+    </div>
   </main>
 
   <!-- Écran noir de fin de plongée -->
@@ -48,7 +52,7 @@
 
   <!-- Page coque : après la plongée, l'intro puis les salles s'affichent dans ce cadre.
        Cette page reste chargée pendant toute la partie et joue les sons (voir js/commun/son.js). -->
-  <iframe id="cadre-jeu" title="Sous-Pression" hidden></iframe>
+  <iframe id="cadre-jeu" title="Sous-Pression" allow="autoplay" hidden></iframe>
 
   <!-- Écran noir pendant le chargement de la 3D (voir js/commun/chargement.js) -->
   <div class="ecran-chargement" aria-hidden="true"></div>

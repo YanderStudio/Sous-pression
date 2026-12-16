@@ -10,8 +10,9 @@ import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { gsap } from "gsap";
 import { chargerSousMarin } from "./commun/sous-marin.js";
-import { reinitialiserEtat } from "./commun/etat.js";
-import { ambiance, arreterAmbiance, effet, brancherBoutonSon, precharger, arreterAmbiancesContinues } from "./commun/son.js";
+import { lireEtat, reinitialiserEtat } from "./commun/etat.js";
+import { SALLES } from "./commun/salles.js";
+import { ambiance, arreterAmbiance, effet, brancherBoutonSon, precharger, arreterAmbiancesContinues, ambiancesContinues } from "./commun/son.js";
 import { finChargement } from "./commun/chargement.js";
 import { parametres, qualite, limiterImages } from "./commun/parametres.js";
 import "./commun/panneau-parametres.js"; // panneau ouvert par l'icône ⚙
@@ -69,6 +70,17 @@ const DEPART_SONS = { plongee: 0.5, submerge: 1.5 };
 
 // Page affichée après la plongée
 const PAGE_SUIVANTE = "intro.html";
+
+// Partie sauvegardée (état du jeu dans le localStorage, voir js/commun/etat.js) :
+// le bouton devient « Reprendre la plongée » et mène directement à la dernière salle visitée,
+// sans l'intro. Une partie terminée (capsule larguée ou implosion) n'est pas reprise.
+const TEXTE_REPRISE = "Reprendre la plongée";
+// Ambiances lancées par l'intro (mêmes fichiers et volumes que SONS dans js/intro.js) :
+// on les relance nous-mêmes quand on saute l'intro
+const AMBIANCES_JEU = [
+  { fichier: "sons/ambiances/alarme.mp3", volume: 0.5 },
+  { fichier: "sons/ambiances/bruit-de-fond.mp3", volume: 0.6 },
+];
 
 // ==============================
 
@@ -299,13 +311,30 @@ renderer.setAnimationLoop((maintenant) => {
 
 const btnPlonger = document.getElementById("btn-plonger");
 
-btnPlonger.addEventListener("click", () => {
+// Dernière salle d'une partie en cours, ou null
+const reprise = (() => {
+  const etat = lireEtat();
+  return !etat.fin && SALLES.some((s) => s.id === etat.salle) ? etat.salle : null;
+})();
+const btnRecommencer = document.getElementById("btn-recommencer");
+if (reprise) {
+  btnPlonger.textContent = TEXTE_REPRISE;
+  btnRecommencer.hidden = false;
+}
+
+// « Plonger » ou « Reprendre la plongée » : reprend la partie sauvegardée s'il y en a une
+btnPlonger.addEventListener("click", () => plonger(reprise));
+// « Recommencer » : efface la progression enregistrée et repart de zéro (avec l'intro)
+btnRecommencer.addEventListener("click", () => plonger(null));
+
+// salle : salle où reprendre la partie, ou null pour une nouvelle partie
+function plonger(salle) {
   if (enPlongee) return;
   enPlongee = true;
-  btnPlonger.disabled = true;
+  btnPlonger.disabled = btnRecommencer.disabled = true;
 
-  // Nouvelle partie : on repart d'un état de jeu vierge
-  reinitialiserEtat();
+  // Nouvelle partie : on repart d'un état de jeu vierge (sinon on garde la sauvegarde)
+  if (!salle) reinitialiserEtat();
   arreterAmbiancesContinues();
   precharger(SONS.intro);
   gsap.delayedCall(DEPART_SONS.plongee, () => effet(SONS.plongee));
@@ -316,9 +345,13 @@ btnPlonger.addEventListener("click", () => {
 
   // À la fin de l'animation, l'intro s'ouvre dans le cadre de la page (voir ouvrirJeu) :
   // la page ne change pas, donc le son "submerge" continue jusqu'au bout.
-  gsap.timeline({ onComplete: () => ouvrirJeu(PAGE_SUIVANTE) })
+  gsap.timeline({ onComplete: () => {
+    if (!salle) return ouvrirJeu(PAGE_SUIVANTE);
+    ambiancesContinues(AMBIANCES_JEU);
+    ouvrirJeu(`salles/${salle}.html`);
+  } })
     // L'interface disparaît
-    .to(["#logo", "#btn-plonger", ".hud-accueil"], { autoAlpha: 0, duration: DUREE.disparitionInterface })
+    .to(["#logo", "#boutons-accueil", ".hud-accueil"], { autoAlpha: 0, duration: DUREE.disparitionInterface })
     // Le sous-marin pique du nez et coule
     .to(sousMarin.position, { y: -4, duration: DUREE.plongee, ease: "power2.in" }, "plongee")
     .to(sousMarin.rotation, { z: -0.25, duration: DUREE.plongee * 0.6, ease: "power1.inOut" }, "plongee")
@@ -338,7 +371,7 @@ btnPlonger.addEventListener("click", () => {
     .to(musique, { volume: 0, duration: DUREE.plongee }, "plongee")
     // Fondu au noir
     .to("#fondu-noir", { autoAlpha: 1, duration: DUREE.fonduNoir }, `plongee+=${DUREE.plongee - DUREE.fonduNoir / 2}`);
-});
+}
 
 // ---------- Page coque : le jeu s'affiche dans un cadre ----------
 

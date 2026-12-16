@@ -30,6 +30,7 @@ export const ENIGMES = {
   "pompes-collecteur":   { fichier: "interface-collecteur-pompes.html", titre: "Collecteur des pompes" },
   "digicode-capsule":    { fichier: "interface-digicode.html",          titre: "Digicode de la capsule" },
   "largage-capsule":     { fichier: "interface-largage.html",           titre: "Largage de la capsule" },
+  "fuite-soute":         { fichier: "interface-fuite.html",             titre: "Fuite de la conduite d'air" },
 };
 
 let ouverte = null;
@@ -61,6 +62,8 @@ export function ouvrirEnigme(id, { options = {}, quandReussie, quandMessage, qua
 
   const cadre = document.createElement("iframe");
   cadre.className = "enigme-cadre";
+  // Le joueur vient de cliquer dans la salle : l'énigme peut lancer ses sons dès l'ouverture
+  cadre.allow = "autoplay";
   cadre.title = enigme.titre;
   cadre.src = url.href;
   const focusAvant = document.activeElement;

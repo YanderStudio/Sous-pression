@@ -73,6 +73,10 @@ const PAR_DEFAUT = {
   objets: [],
   // Objets de Blender à cacher au chargement (ex. le cric une fois ramassé)
   caches: [],
+  // Objets 3D ajoutés par la salle, absents du .glb (ex. la poutre de js/salles/couloir-3.js) :
+  // fonction (racine, THREE) appelée après le chargement, avant les flèches et les objets cliquables.
+  // Ils sont pixelisés comme le reste de la scène.
+  ajouts: null,
   // Lampe torche : clic dans le vide = allumer / éteindre, elle éclaire vers la souris
   // (voir js/commun/lampe-torche.js)
   //   intensite : puissance (dépend de l'exposition : à régler à l'œil)
@@ -259,6 +263,8 @@ export async function afficherSceneSalle(conteneur, options) {
   }
   masquer(reglages.caches);
 
+  reglages.ajouts?.(gltf.scene, THREE);
+
   scene.updateMatrixWorld(true);
 
   // Flèches au sol / au mur vers les portes (cliquables)
@@ -396,5 +402,7 @@ export async function afficherSceneSalle(conteneur, options) {
   boucle();
   finChargement(); // première image dessinée : on enlève l'écran noir
 
-  return { scene, camera, renderer, racine: gltf.scene, masquer };
+  // rendre() : redessiner la scène (à appeler pendant une animation faite par la salle)
+  const rendre = () => { aRendre = true; };
+  return { scene, camera, renderer, racine: gltf.scene, masquer, rendre };
 }

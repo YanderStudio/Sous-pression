@@ -18,7 +18,7 @@
 </head>
 <body>
 <div class="wrap" id="wrap">
-<button class="close" id="close" title="Fermer">✕</button>
+<button class="close" id="close" title="Fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z"/></svg></button>
 
 <svg id="scene" viewBox="0 0 1000 640" xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -39,46 +39,24 @@
     <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
   </filter>
 
-  <linearGradient id="box" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#5f6a5d"/><stop offset=".5" stop-color="#4b5549"/><stop offset="1" stop-color="#343b33"/>
-  </linearGradient>
-  <linearGradient id="bevel" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#8c968a"/><stop offset=".5" stop-color="#4b544a"/><stop offset="1" stop-color="#22281f"/>
-  </linearGradient>
-  <linearGradient id="castV" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#6e7e68"/><stop offset=".5" stop-color="#46533f"/><stop offset="1" stop-color="#232a21"/>
-  </linearGradient>
-  <linearGradient id="rod" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#d7d9d1"/><stop offset=".4" stop-color="#8a8c84"/><stop offset="1" stop-color="#34352f"/>
-  </linearGradient>
-  <radialGradient id="cap" cx="38%" cy="30%" r="75%">
-    <stop offset="0" stop-color="#4a4440"/><stop offset=".55" stop-color="#1f1b19"/><stop offset="1" stop-color="#0a0908"/>
-  </radialGradient>
-  <radialGradient id="capRed" cx="38%" cy="30%" r="75%">
-    <stop offset="0" stop-color="#b54a3c"/><stop offset=".55" stop-color="#6e1a10"/><stop offset="1" stop-color="#2e0905"/>
-  </radialGradient>
-  <radialGradient id="capGreen" cx="38%" cy="30%" r="75%">
-    <stop offset="0" stop-color="#5e8a52"/><stop offset=".55" stop-color="#25461d"/><stop offset="1" stop-color="#0c1a09"/>
-  </radialGradient>
-  <linearGradient id="tubeGlass" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="#2b2620" stop-opacity=".9"/><stop offset=".2" stop-color="#5a4d3e" stop-opacity=".35"/>
-    <stop offset=".5" stop-color="#1a1612" stop-opacity=".2"/><stop offset=".85" stop-color="#5a4d3e" stop-opacity=".3"/><stop offset="1" stop-color="#2b2620" stop-opacity=".9"/>
-  </linearGradient>
+  <linearGradient id="box"><stop stop-color="#4a5348"/></linearGradient>
+  <linearGradient id="bevel"><stop stop-color="#535b51"/></linearGradient>
+  <linearGradient id="castV"><stop stop-color="#485443"/></linearGradient>
+  <linearGradient id="rod"><stop stop-color="#8f918a"/></linearGradient>
+  <radialGradient id="cap"><stop stop-color="#2a2622"/></radialGradient>
+  <radialGradient id="capRed"><stop stop-color="#a12a1e"/></radialGradient>
+  <radialGradient id="capGreen"><stop stop-color="#304e28"/></radialGradient>
+  <linearGradient id="tubeGlass"><stop stop-color="#3a3229" stop-opacity="0.53"/></linearGradient>
   <pattern id="mesh" width="6" height="6" patternUnits="userSpaceOnUse">
     <path d="M0 3 L3 0 L6 3 L3 6 Z" fill="none" stroke="#9a8a70" stroke-width=".5" opacity=".35"/>
   </pattern>
+  <radialGradient id="hatchDoor"><stop stop-color="#445040"/></radialGradient>
   <radialGradient id="lampLight" cx="55%" cy="-5%" r="85%">
     <stop offset="0" stop-color="#ffe3a8" stop-opacity=".26"/><stop offset=".55" stop-color="#ffd890" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
   </radialGradient>
   <radialGradient id="vignette" cx="55%" cy="45%" r="75%">
     <stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/>
   </radialGradient>
-  <radialGradient id="hatchDoor" cx="40%" cy="40%" r="70%">
-    <stop offset="0" stop-color="#5d6d58"/><stop offset="1" stop-color="#2a3228"/>
-  </radialGradient>
-  <linearGradient id="streak" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#5a2c10" stop-opacity=".75"/><stop offset="1" stop-color="#5a2c10" stop-opacity="0"/>
-  </linearGradient>
 </defs>
 
 <g clip-path="url(#sceneClip)">
@@ -94,7 +72,6 @@
   <circle cx="-500" cy="340" r="572" fill="#1c211b"/>
   <circle cx="-500" cy="340" r="564" fill="url(#hatchDoor)"/>
   <circle cx="-500" cy="340" r="564" fill="#000" filter="url(#grain)" opacity=".4"/>
-  <g id="rimBolts"></g>
   <!-- pochoir -->
   <g font-weight="900" font-size="21" fill="#d8d3c2" opacity=".65" letter-spacing="2" text-anchor="middle"><text x="862" y="140">СПАСАТЕЛЬНАЯ</text><text x="862" y="168">КАМЕРА</text></g>
 
@@ -107,7 +84,6 @@
   <!-- logement -->
   <rect x="130" y="296" width="130" height="76" rx="8" fill="url(#castV)"/>
   <rect x="130" y="296" width="130" height="76" rx="8" fill="#000" filter="url(#grain)" opacity=".4"/>
-  <g fill="#1f241e"><circle cx="143" cy="308" r="4"/><circle cx="247" cy="308" r="4"/><circle cx="143" cy="360" r="4"/><circle cx="247" cy="360" r="4"/></g>
   <text x="195" y="339" text-anchor="middle" font-weight="bold" font-size="10" fill="#d8d3c2" opacity=".8" letter-spacing="1">ЗАМОК</text>
   <text id="boltState" x="195" y="354" text-anchor="middle" font-weight="bold" font-size="9" fill="#e06a50" letter-spacing="1">ЗАКРЫТ</text>
   <!-- câble vers le boîtier -->
@@ -122,12 +98,9 @@
       <text x="100" y="37" font-size="8.5">КОД ПЕРЕДАЁТСЯ ФЛОТОМ</text>
       <text x="100" y="49" font-size="8.5">ПРИ ЭВАКУАЦИИ</text>
     </g>
-    <circle cx="9" cy="9" r="2.5" fill="#6b6b60"/><circle cx="191" cy="9" r="2.5" fill="#6b6b60"/>
-    <circle cx="9" cy="53" r="2.5" fill="#6b6b60"/><circle cx="191" cy="53" r="2.5" fill="#6b6b60"/>
   </g>
   <g transform="translate(755,372) rotate(-2)">
     <rect width="214" height="50" fill="#d9cfa6" opacity=".93"/>
-    <path d="M0 0 l4 4 -4 4 4 4 -4 4 4 4 -4 4 4 4 -4 4 4 4 -4 4 4 4 -4 4 M214 0 l-4 4 4 4 -4 4 4 4 -4 4 4 4 -4 4 4 4 -4 4 4 4 -4 4 4 4" stroke="#3a4539" stroke-width="2" fill="none"/>
     <text x="107" y="20" text-anchor="middle" class="manuscrit" font-size="11.5" fill="#1c2a5a">Verrou de sûreté : code transmis</text>
     <text x="107" y="38" text-anchor="middle" class="manuscrit" font-size="11.5" fill="#1c2a5a">par la flotte en cas d'évacuation</text>
   </g>
@@ -138,15 +111,12 @@
   <rect x="490" y="62" width="430" height="540" rx="8" fill="url(#bevel)"/>
   <rect x="504" y="76" width="402" height="512" rx="8" fill="url(#box)"/>
   <rect x="504" y="76" width="402" height="512" rx="8" fill="#000" filter="url(#grain)" opacity=".45"/>
-  <g id="boxBolts"></g>
-  <g id="streaks"></g>
 
   <!-- plaque titre -->
   <g transform="translate(705,104)">
     <rect x="-150" y="-16" width="300" height="32" rx="4" fill="#121411"/>
     <rect x="-147" y="-13" width="294" height="26" rx="4" fill="none" stroke="#3a3d36"/>
     <text x="0" y="6" text-anchor="middle" font-weight="bold" font-size="15" fill="#d9dccf" letter-spacing="3">НАБОР КОДА</text>
-    <circle cx="-140" cy="0" r="3" fill="#6d7068"/><circle cx="140" cy="0" r="3" fill="#6d7068"/>
   </g>
 
   <!-- fenêtre des tubes Nixie -->

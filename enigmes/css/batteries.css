@@ -48,29 +48,6 @@
   transition: opacity .08s;
 }
 
-/* chlore : vapeur et bulles */
-.vapor {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: rise 4.6s ease-in infinite;
-}
-
-@keyframes rise {
-  0% {
-    transform: translateY(12px) scaleX(.7);
-    opacity: 0;
-  }
-
-  25% {
-    opacity: .8;
-  }
-
-  100% {
-    transform: translateY(-70px) scaleX(1.5);
-    opacity: 0;
-  }
-}
-
 .wrap.shake {
   animation: shake .5s linear 3;
 }
@@ -100,11 +77,6 @@
 @media (prefers-reduced-motion: reduce) {
   .wrap.shake {
     animation: none;
-  }
-
-  .vapor {
-    animation: none;
-    opacity: .55;
   }
 
   .blade, #cloud, .btnCap {

@@ -16,34 +16,8 @@ const CONFIG = {
 };
 demarrerEnigme(CONFIG.taskId);
 
-// Points d'un hexagone (têtes de boulons)
-function hex(cx, cy, r) {
-  const points = [];
-  for (let i = 0; i < 6; i++) {
-    const a = Math.PI / 3 * i;
-    points.push((cx + r * Math.cos(a)).toFixed(1) + "," + (cy + r * Math.sin(a)).toFixed(1));
-  }
-  return points.join(" ");
-}
-// Hasard répétable (les coulures sont toujours les mêmes)
-let seed = 5;
-const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
 /* ---------- Décor ---------- */
-// boulons sur le bord de l'écoutille
-for (let i = -12; i <= 12; i++) {
-  const a = i * Math.PI / 60, x = -500 + 586 * Math.cos(a), y = 340 + 586 * Math.sin(a);
-  dessiner("rimBolts", `
-    <polygon points="${hex(x, y, 6)}" fill="#262d24"/>
-    <circle cx="${x - 1}" cy="${y - 1}" r="2" fill="#6d7a67"/>`);
-}
-// boulons du boîtier + coulures sous ceux du haut
-[[516, 88], [894, 88], [516, 576], [894, 576]].forEach(([x, y]) => {
-  dessiner("boxBolts", `
-    <polygon points="${hex(x, y, 7)}" fill="#2a3028"/>
-    <circle cx="${x - 1}" cy="${y - 1}" r="2.5" fill="#7c8878"/>`);
-  if (y < 100) dessiner("streaks", `<rect x="${x - 2}" y="${y + 8}" width="4" height="${40 + rnd() * 50}" fill="url(#streak)"/>`);
-});
 
 /* ---------- Tubes Nixie ---------- */
 const L = CONFIG.code.length;
@@ -161,6 +135,7 @@ function lockout() {
 
 function unlock() {
   solved = true;
+  terminer(); // validée tout de suite : quitter pendant l'animation ne perd rien
   relay();
   plusTard(250, () => { setRed(false); setGreen(true); });
   // le pêne recule
@@ -173,7 +148,6 @@ function unlock() {
       if (k < 1) return requestAnimationFrame(anim);
       $("boltState").textContent = "ОТКРЫТ"; $("boltState").setAttribute("fill", "#8fe06a");
       wrap.classList.add("done", "locked");
-      terminer();
     })(performance.now());
   });
 }

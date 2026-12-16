@@ -36,7 +36,7 @@
     <!-- Plan en coupe (étage 1 + soute) : SVG img/carte/plan-coupe.svg, inséré par carte.js -->
     <div class="carte-plan" id="plan-coupe"></div>
 
-    <button id="carte-fermer" aria-label="Fermer la carte">&times;</button>
+    <button id="carte-fermer" aria-label="Fermer la carte"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z"/></svg></button>
   </section>
 
   <main class="salle" id="salle-couloir-2" data-salle="couloir-2">
@@ -53,11 +53,14 @@
       <a class="porte" href="machines.html">Porte vers la salle des machines</a>
       <a class="porte" href="salle-vide.html">Porte vers la salle vide</a>
       <a class="porte" href="soute.html">Sas : descendre l'échelle vers la soute</a>
-      <!-- La porte de la salle inondée est condamnée : pas de lien, elle sera juste visible sur la capture. -->
+      <!-- La salle inondée n'a pas de page : la porte reste fermée et affiche un message (js/salles/couloir-2.js) -->
+      <a class="porte" href="salle-inondee.html">Porte vers la salle inondée</a>
     </nav>
   </main>
 
   <script type="module" src="../js/commun/carte.js"></script>
+  <script type="module" src="../js/commun/pression.js"></script>
+  <script type="module" src="../js/commun/quetes.js"></script>
   <script type="module" src="../js/salles/couloir-2.js"></script>
 </body>
 </html>

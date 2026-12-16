@@ -28,15 +28,6 @@ const MORSE = {
 };
 
 /* ---------- Décor ---------- */
-// clous de la table Morse punaisée
-[[14, 14], [266, 14], [14, 466]].forEach(([x, y]) => dessiner("nails", `
-  <circle cx="${x}" cy="${y}" r="5" fill="#2a2a26"/>
-  <circle cx="${x - 1}" cy="${y - 1}" r="2" fill="#8a8a80"/>
-  <path d="M${x} ${y + 5} l0 14" stroke="#6b3a14" stroke-width="2" opacity=".35"/>`));
-// vis du panneau
-[[396, 138], [924, 138], [396, 522], [924, 522]].forEach(([x, y]) => dessiner("panelScrews", `
-  <circle cx="${x}" cy="${y}" r="5" fill="url(#chrome)"/>
-  <line x1="${x - 3.5}" y1="${y - 1}" x2="${x + 3.5}" y2="${y + 1}" stroke="#222" stroke-width="1.4"/>`));
 // grille du haut-parleur
 for (let y = 162; y < 500; y += 14) dessiner("grille", `
   <rect x="416" y="${y}" width="108" height="6" rx="3" fill="#2a2522"/>
@@ -53,7 +44,6 @@ dessiner("morseTable", `<text x="140" y="82" text-anchor="middle" font-size="13"
   }
   dessiner("morseTable", `<text x="${x}" y="${y}" font-weight="bold" font-size="24" fill="#2a2620">${c}</text>${signes}`);
 });
-dessiner("morseTable", `<text x="140" y="470" text-anchor="middle" font-size="10" fill="#4a4338">·  point      —  trait</text>`);
 
 /* ---------- Grand cadran ---------- */
 const BIG = { cx: 690, cy: 282, a0: -140, a1: 140 };
@@ -66,11 +56,6 @@ for (let f = CONFIG.min; f <= CONFIG.max; f += 10) {
     const [tx, ty] = polaire(BIG.cx, BIG.cy, 78, d);
     dessiner("bigTicks", `<text x="${tx}" y="${ty + 5}" text-anchor="middle" font-weight="bold" font-size="15" fill="#1f1a10">${f}</text>`);
   }
-}
-{
-  // étiquette « Détresse » écrite à la main près du trait rouge
-  const [lx0, ly] = polaire(BIG.cx, BIG.cy, 52, fToDeg(CONFIG.target)), lx = lx0 + 8;
-  dessiner("distress", `<text x="${lx}" y="${ly + 4}" text-anchor="start" class="manuscrit" font-size="13" font-weight="bold" fill="#b3170c" transform="rotate(-4 ${lx} ${ly})">Détresse</text>`);
 }
 
 /* ---------- Petit indicateur (force du signal) ---------- */
@@ -198,13 +183,27 @@ document.addEventListener("keydown", (e) => {
 });
 
 /* ---------- Sons (Tone.js, voir js/commun.js) : parasites + signal Morse ---------- */
-let parasites, porteuse;
+// Points et traits du Morse : fichiers audio (sons/effets/), joués plus aigus ou plus graves
+// selon l'accord, comme le sifflement d'une vraie radio mal réglée
+const MORSE_POINT = new URL("../../sons/effets/morse-point.wav", import.meta.url).href;
+const MORSE_TRAIT = new URL("../../sons/effets/morse-trait.wav", import.meta.url).href;
+let parasites, morseVolume, morsePoint, morseTrait, morseAvant = false;
 function demarrerSon() {
   if (!son.demarrer()) return;
   son.sortie.gain.value = vol;
   parasites = son.fondBruit({ filtre: "bandpass", frequence: 1600, q: .6, volume: 0 });
   son.fondNote({ frequence: 50, volume: .02 });                 // ronflement 50 Hz
-  porteuse = son.fondNote({ frequence: 700, volume: 0 });       // bip du Morse
+  morseVolume = new son.Tone.Gain(0).connect(son.sortie);
+  morsePoint = new son.Tone.Player(MORSE_POINT).connect(morseVolume);
+  morseTrait = new son.Tone.Player(MORSE_TRAIT).connect(morseVolume);
+}
+// Début d'un point ou d'un trait : on joue le fichier correspondant
+function jouerSymbole(trait, decalage) {
+  const lecteur = trait ? morseTrait : morsePoint;
+  if (!lecteur?.loaded) return;
+  // décalé de 1 kc/s = 5 % plus aigu ou plus grave (borné pour rester audible)
+  lecteur.playbackRate = Math.max(.4, Math.min(2.5, 1 + decalage / 20));
+  lecteur.start();
 }
 // petit cliquetis du bouton d'accord
 const tick = () => son.note({ forme: "square", frequence: 2400, vers: 2400, duree: .02, volume: .015 });
@@ -239,14 +238,16 @@ function loop(now) {
   rxGlow.setAttribute("opacity", lit ? .5 + .4 * clarity : 0);
 
   // son
-  if (son.pret && porteuse) {
+  if (son.pret && morseVolume) {
     const t = son.maintenant();
     son.sortie.gain.setTargetAtTime(vol, t, .05);
-    porteuse.frequence.setTargetAtTime(Math.max(250, Math.min(1800, 700 + off * 35)), t, .03);
-    porteuse.volume.setTargetAtTime(on ? .32 * Math.pow(clarity, .7) : 0, t, .006);
+    if (on && !morseAvant) jouerSymbole(seq[seqIndex(msgTime)][1] === 3, off);
+    morseVolume.gain.setTargetAtTime(on ? .9 * Math.pow(clarity, .7) : 0, t, .006);
     const crackle = Math.random() < .03 ? 2.5 : 1;
     parasites.volume.setTargetAtTime(.22 * (1 - clarity * .85) * (.75 + Math.random() * .5) * crackle, t, .02);
   }
+
+  morseAvant = on;
 
   // impression de la bande
   const idx = seqIndex(msgTime);

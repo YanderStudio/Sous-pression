@@ -23,6 +23,7 @@
 //   distance : pour `derriere`, distance devant la caméra où peindre la flèche
 //   taille   : longueur de la flèche, en mètres
 //   decalage : [x, y, z] petit déplacement final, en mètres, pour ajuster à l'œil
+//   nom      : nom affiché au survol, pour une destination absente de js/commun/salles.js
 //   verrou   : fonction appelée au clic, avant de passer la porte. Elle renvoie :
 //              rien (ou false) = la porte s'ouvre ;
 //              un texte = la porte reste fermée et le texte s'affiche (js/commun/message.js) ;
@@ -308,7 +309,7 @@ export function ajouterFleches({ scene, racine, camera, toile, portes }) {
       porte: preparerPorte(racine, config.objet),
       url: new URL(config.vers, location.href).href,
       // Nom affiché au survol : celui de la salle de destination (js/commun/salles.js)
-      nom: SALLES.find((salle) => `${salle.id}.html` === config.vers)?.nom ?? lien?.textContent.trim() ?? config.vers,
+      nom: config.nom ?? SALLES.find((salle) => `${salle.id}.html` === config.vers)?.nom ?? lien?.textContent.trim() ?? config.vers,
     });
   }
   if (!fleches.length) return null;

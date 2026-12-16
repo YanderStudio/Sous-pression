@@ -12,10 +12,11 @@ Chaque interface est une page HTML (le décor en SVG) avec son script dans `js/<
 | E2 | Poste central | `interface-radio-morse.html` | Radio | suivre 500 kc/s, noter 418 |
 | E3 | Salle des batteries | `interface-batteries.html` | Batteries | groupes 1 + 2 + 6, puis DÉMARRER |
 | E4 | Salle des machines | `interface-casier.html` | Casier du chef | 0347 → cric |
-| E5 | Salle des machines (après E3) | `interface-collecteur-pompes.html` | Pompes | refoulement + aspiration 5, puis MARCHE |
+| E5 | Salle des machines (après E3) | `interface-collecteur-pompes.html` | Pompes | refoulement + aspiration 7 (capsules), puis MARCHE |
 | E6 | Salle des capsules | digicode (fichier existant) puis `interface-largage.html` | Largage | 418, puis FERMER, PRESSION, CROCHETS, BALISE, LARGAGE |
+| Facultative | Soute | `interface-fuite.html` | Fuite d'air | fermer la vanne, poser le collier, rouvrir |
 
-Après l'E5 et avec le cric de l'E4, la poutre de la coursive se soulève dans la scène 3D : c'est géré par le jeu, sans interface.
+Avec le cric de l’E4, on clique sur la poutre en travers de la porte des capsules (couloir, côté proue) : elle se soulève et tombe sur le côté. La porte reste fermée tant que l’E5 n’a pas vidé la salle des capsules. C’est géré par le jeu (`js/salles/couloir-3.js`), sans interface.
 
 ---
 
@@ -51,7 +52,7 @@ Après l'E5 et avec le cric de l'E4, la poutre de la coursive se soulève dans l
 
 ## E3 · Batteries – `interface-batteries.html`
 **Contexte.** Les pompes ont besoin de 220 V exactement. Deux groupes de batteries ont pris l'eau et dégagent du chlore.
-**Décor.** 6 bacs (40, 60, 70, 80, 90 et 120 V). Les groupes 3 et 5 portent « CHLORE ! », une tête de mort, des vapeurs et un niveau au trop-plein. Il y a aussi les interrupteurs à couteau MARCHE/ARRÊT, le voltmètre et le bouton DÉMARRER LES POMPES.
+**Décor.** 6 bacs (40, 60, 70, 80, 90 et 120 V). Les groupes 3 et 5 portent « CHLORE ! », une tête de mort et un niveau au trop-plein. Il y a aussi les interrupteurs à couteau MARCHE/ARRÊT, le voltmètre et le gros bouton rouge des pompes.
 **Jeu.**
 - 1 + 2 + 6 = 220 V : le moteur tourne, la lumière revient (GEO-12) et le jeu reçoit `powered: true`.
 - Piège : 2 + 3 + 5 fait aussi 220 V, mais déclenche le chlore (GEO-10).
@@ -69,15 +70,15 @@ Après l'E5 et avec le cric de l'E4, la poutre de la coursive se soulève dans l
 **Réglages.** `code` (le nombre de molettes suit sa longueur), `item`.
 
 ## E5 · Collecteur de pompes – `interface-collecteur-pompes.html`
-**Contexte.** Selon le plan d'avarie lu au poste central, le compartiment 5 est inondé mais étanche, et le 6 est inondé et ouvert à la mer. Il faut vider le 5 pour passer.
-**Décor.** 4 aspirations (compartiments 3 à 6), chacune avec sa vanne et son cadran de niveau. Il y a aussi la vanne rouge REFOULEMENT À LA MER, le cadran de débit, la pompe, l'interrupteur MARCHE/ARRÊT et le voyant COURANT.
+**Contexte.** La salle des capsules (compartiment 7) est inondée mais étanche : seule cette pompe peut la vider. Le compartiment 6 est inondé et ouvert à la mer.
+**Décor.** 4 aspirations (compartiments 4 à 7), chacune avec sa vanne et son cadran de niveau. Il y a aussi la vanne rouge REFOULEMENT À LA MER, le cadran de débit, la pompe, l'interrupteur MARCHE/ARRÊT et le voyant COURANT.
 **Jeu.**
-- Refoulement + aspiration 5 seule : le 5 se vide en 6 s (GEO-18) et le jeu reçoit `drained: [5]`.
+- Refoulement + aspiration 7 seule : la salle des capsules se vide en 6 s (GEO-18) et le jeu reçoit `drained: [7]`.
 - Pas de courant : GEO-13.
 - Refoulement fermé : coups de bélier (GEO-16).
 - Aspiration 6 : l'eau revient sans cesse (GEO-17).
-- Compartiments 3 ou 4, ou aucune aspiration : la pompe tourne à sec.
-**Indice.** « d'abord vers la mer ! »
+- Compartiments 4 ou 5, ou aucune aspiration : la pompe tourne à sec.
+**Indice.** Aucun (énigme assez simple).
 **Branchement.** `powered: true` par défaut pour pouvoir tester seul. Dans le jeu, envoyer `{ type: "setPower", on: false }` tant que l'E3 n'est pas faite, ou ouvrir l'iframe avec `?power=0`.
 **Réglages.** `powered`, `drainTime`, `compartiments`.
 
@@ -90,6 +91,18 @@ Après l'E5 et avec le cric de l'E4, la poutre de la coursive se soulève dans l
 - Mauvais ordre : GEO-21, et tout se remet à zéro.
 **Indice.** « écoutille en 1er, largage à la fin »
 **Réglages.** `order`.
+
+---
+
+## Facultative · Fuite de la conduite d'air – `interface-fuite.html`
+**Contexte.** Dans la soute, la conduite d'air comprimé est fissurée. Pendant toute la partie, le sous-marin coule et la jauge de pression monte (`js/commun/pression.js`). Le sous-marin implose au bout de 7 minutes ; réparer la fuite rend 3 minutes (10 minutes au total) (`BONUS_FUITE` dans `js/salles/soute.js`).
+**Décor.** Vanne d'arrêt à volant rouge, manomètre, conduite bleue avec la fissure qui souffle, collier de réparation sur une caisse.
+**Jeu.**
+- Tourner le volant de 2 tours dans le sens des aiguilles d'une montre (glisser, molette ou flèches du clavier) : la pression tombe et le jet faiblit. GEO-24 « L'air est coupé, la pression retombe. Je peux poser le collier. »
+- Poser le collier vanne ouverte : le jet le repousse, GEO-23 « Ça souffle trop fort, impossible de poser le collier. Il faut couper l'air. »
+- Collier posé : GEO-25 « Le collier tient. Il reste à rouvrir la vanne. » Il suffit de rouvrir la vanne.
+- Réussite : GEO-26 « Plus un sifflement. Ça nous laisse un peu de temps. »
+**Réglages.** `tours`, `pression`, `seuilCollier`.
 
 ---
 
@@ -114,7 +127,7 @@ window.addEventListener("message", (e) => {
 
 Les mêmes événements sont aussi envoyés sur la page elle-même (`window.addEventListener("taskComplete", …)`).
 
-Identifiants : `panneau-portes`, `porte-etanche`, `radio-poste-central`, `batteries`, `casier-chef`, `pompes-collecteur`, `largage-capsule`.
+Identifiants : `panneau-portes`, `porte-etanche`, `radio-poste-central`, `batteries`, `casier-chef`, `pompes-collecteur`, `largage-capsule`, `fuite-soute`.
 
 ---
 

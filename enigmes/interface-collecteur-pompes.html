@@ -18,24 +18,18 @@
 </head>
 <body>
 <div class="wrap" id="wrap">
-<button class="close" id="close" title="Fermer" aria-label="Fermer">✕</button>
+<button class="close" id="close" title="Fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z"/></svg></button>
 
 <svg id="scene" viewBox="0 0 1000 640" xmlns="http://www.w3.org/2000/svg">
 <defs>
   <!-- Filtres et dégradés communs (grain, taches, chrome…) : ajoutés par js/commun.js -->
-  <linearGradient id="bakelite" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#2a2522"/><stop offset=".5" stop-color="#1b1816"/><stop offset="1" stop-color="#0e0c0b"/>
-  </linearGradient>
+  <linearGradient id="bakelite"><stop stop-color="#2a2622"/></linearGradient>
+  <!-- fonte vert-gris : tuyaux verticaux / horizontaux -->
+  <linearGradient id="pipeV"><stop stop-color="#5d7686"/></linearGradient>
+  <linearGradient id="pipeH"><stop stop-color="#5d7686"/></linearGradient>
   <radialGradient id="lampLight" cx="45%" cy="-5%" r="85%">
     <stop offset="0" stop-color="#ffe3a8" stop-opacity=".26"/><stop offset=".55" stop-color="#ffd890" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
   </radialGradient>
-  <!-- fonte vert-gris : tuyaux verticaux / horizontaux -->
-  <linearGradient id="pipeV" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="#1f271f"/><stop offset=".35" stop-color="#6f7c6b"/><stop offset=".6" stop-color="#46523f"/><stop offset="1" stop-color="#161c16"/>
-  </linearGradient>
-  <linearGradient id="pipeH" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#1f271f"/><stop offset=".3" stop-color="#76836f"/><stop offset=".6" stop-color="#46523f"/><stop offset="1" stop-color="#141a14"/>
-  </linearGradient>
 </defs>
 
 <g clip-path="url(#sceneClip)">
@@ -52,22 +46,11 @@
   <!-- jauges de niveau à cadran (sans verre) -->
   <g id="levels"></g>
 
-  <!-- panneau ATTENTION -->
-  <g transform="translate(30,548) rotate(-1.5)">
-    <rect x="4" y="5" width="150" height="78" fill="#000" opacity=".45" filter="url(#soft)"/>
-    <rect width="150" height="78" fill="#ece7da"/>
-    <rect width="150" height="78" fill="#000" filter="url(#paperStain)" opacity=".5"/>
-    <rect x="5" y="5" width="140" height="68" fill="none" stroke="#b3170c" stroke-width="3"/>
-    <text x="75" y="30" text-anchor="middle" font-weight="bold" font-size="16" fill="#b3170c">ATTENTION !</text>
-    <text x="75" y="49" text-anchor="middle" font-weight="bold" font-size="9.5" fill="#2a2620">NE PAS FAIRE TOURNER</text>
-    <text x="75" y="63" text-anchor="middle" font-weight="bold" font-size="9.5" fill="#2a2620">LA POMPE À SEC</text>
-  </g>
-
   <!-- ========== TUYAUTERIE (tremble en cas de coup de bélier) ========== -->
   <g id="pipes">
     <!-- refoulement : sortie de pompe vers le haut puis à la mer -->
     <rect x="686" y="194" width="28" height="246" fill="url(#pipeV)"/>
-    <path d="M686 200 Q686 166 720 166 L720 194 Q714 194 714 200 Z" fill="#3a4636"/>
+    <path d="M686 200 Q686 166 720 166 L720 194 Q714 194 714 200 Z" fill="#5d7686"/>
     <rect x="714" y="166" width="290" height="28" fill="url(#pipeH)"/>
     <rect x="980" y="156" width="14" height="48" fill="url(#pipeV)"/>
     <text x="925" y="185" text-anchor="middle" font-weight="bold" font-size="12" fill="#e8e2d0" opacity=".85" letter-spacing="1">À LA MER →</text>
@@ -75,9 +58,6 @@
     <rect x="680" y="248" width="40" height="84" rx="4" fill="#b08d3e"/>
     <circle cx="700" cy="290" r="17" fill="url(#dialFace)" stroke="#5a4416" stroke-width="1.5"/>
     <g id="flowDial"></g>
-    <g id="sightBolts"></g>
-    <rect x="626" y="281" width="50" height="18" rx="4" fill="#e4ddc8"/>
-    <text x="651" y="294" text-anchor="middle" font-weight="bold" font-size="10" fill="#2a2620" letter-spacing="1">DÉBIT</text>
     <!-- prise de manomètre -->
     <path d="M714 380 L780 380 Q800 380 820 370 L846 372" stroke="#8c6d2c" stroke-width="3" fill="none"/>
 
@@ -115,7 +95,6 @@
   <rect x="188" y="527" width="280" height="40" rx="4" fill="#000" filter="url(#grain)" opacity=".25"/>
   <text x="328" y="545" text-anchor="middle" font-weight="bold" font-size="12" fill="#2a1e08" letter-spacing="1">COLLECTEUR D'ASSÈCHEMENT</text>
   <text x="328" y="560" text-anchor="middle" font-size="9" fill="#2a1e08" letter-spacing="1">ЗАВОД № 112 · 1933</text>
-  <circle cx="196" cy="547" r="3" fill="#5a4416"/><circle cx="460" cy="547" r="3" fill="#5a4416"/>
 
   <!-- manomètre & ampèremètre -->
   <g id="gauges"></g>
@@ -129,13 +108,6 @@
   <circle id="pwrLamp" cx="950" cy="590" r="9" fill="#3a2108"/>
   <text x="950" y="614" text-anchor="middle" font-weight="bold" font-size="8" fill="#cfc5b2" letter-spacing="1">COURANT</text>
   <text id="pwrText" x="950" y="627" text-anchor="middle" font-weight="bold" font-size="9" fill="#cfc5b2">NON</text>
-
-  <!-- ruban adhésif : indice -->
-  <g transform="translate(836,92) rotate(-3)">
-    <rect width="150" height="30" fill="#d9cfa6" opacity=".93"/>
-    <path d="M0 0 l4 4 -4 4 4 4 -4 4 4 4 -4 4 4 4 M150 0 l-4 4 4 4 -4 4 4 4 -4 4 4 4 -4 4" stroke="#3a4539" stroke-width="2" fill="none"/>
-    <text x="75" y="20" text-anchor="middle" class="manuscrit" font-size="13" fill="#1c2a5a">d'abord vers la mer !</text>
-  </g>
 
   <!-- ========== ÉCLAIRAGE & SALETÉ ========== -->
   <!-- Éclairage et saleté (taches, grain, lampe, vignette) : ajoutés par js/commun.js -->

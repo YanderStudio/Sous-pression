@@ -12,6 +12,7 @@
 // Le son est fabriqué en direct avec la librairie Tone.js (https://tonejs.github.io,
 // licence MIT) : aucun fichier audio. Voir l'objet `son` plus bas.
 import * as Tone from "tone";
+import { ecrireTexte } from "../../js/commun/machine-a-ecrire.js"; // texte lettre par lettre, comme l'intro
 
 // ==================== Réglages venus du jeu ====================
 // ?son=0 : son coupé · ?reduit=1 : mouvements réduits (voir js/commun/enigmes.js)
@@ -46,10 +47,6 @@ const DEFS_COMMUNES = `
     <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="4"/>
     <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.6 0 0 0 -.62"/>
   </filter>
-  <filter id="stains" x="0" y="0" width="100%" height="100%">
-    <feTurbulence type="fractalNoise" baseFrequency=".012 .03" numOctaves="4" seed="23"/>
-    <feColorMatrix values="0 0 0 0 .12  0 0 0 0 .08  0 0 0 0 .04  2.4 0 0 0 -1.2"/>
-  </filter>
   <filter id="paperStain" x="0" y="0" width="100%" height="100%">
     <feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="8"/>
     <feColorMatrix values="0 0 0 0 .45  0 0 0 0 .33  0 0 0 0 .12  2 0 0 0 -1.05"/>
@@ -60,15 +57,9 @@ const DEFS_COMMUNES = `
   <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#4d5a4b"/><stop offset=".75" stop-color="#3a4539"/><stop offset="1" stop-color="#2b332a"/>
   </linearGradient>
-  <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#e4e5df"/><stop offset=".35" stop-color="#8c8e86"/><stop offset=".6" stop-color="#c9cbc3"/><stop offset="1" stop-color="#3a3b37"/>
-  </linearGradient>
-  <radialGradient id="dialFace" cx="50%" cy="45%" r="60%">
-    <stop offset="0" stop-color="#fff4d6"/><stop offset=".7" stop-color="#efdfb5"/><stop offset="1" stop-color="#c7b27f"/>
-  </radialGradient>
-  <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#ece6d4"/><stop offset="1" stop-color="#d3c9ad"/>
-  </linearGradient>
+  <linearGradient id="chrome"><stop stop-color="#8f918a"/></linearGradient>
+  <radialGradient id="dialFace"><stop stop-color="#e7d7ae"/></radialGradient>
+  <linearGradient id="paper"><stop stop-color="#e0d8c1"/></linearGradient>
   <radialGradient id="lampLight" cx="50%" cy="-5%" r="85%">
     <stop offset="0" stop-color="#ffe3a8" stop-opacity=".26"/><stop offset=".55" stop-color="#ffd890" stop-opacity=".03"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
   </radialGradient>
@@ -78,9 +69,8 @@ const DEFS_COMMUNES = `
   <clipPath id="sceneClip"><rect width="1000" height="640" rx="8"/></clipPath>
 `;
 
-// Calques posés par-dessus toute la scène, dans <g id="eclairage">
+// Calques posés par-dessus toute la scène, dans <g id="eclairage"> (grain léger, lampe, vignettage)
 const ECLAIRAGE = `
-  <rect width="1000" height="640" fill="#000" filter="url(#stains)" opacity=".25"/>
   <rect width="1000" height="640" fill="#000" filter="url(#grain)" opacity=".2"/>
   <rect width="1000" height="640" fill="url(#lampLight)"/>
   <rect width="1000" height="640" fill="url(#vignette)"/>
@@ -150,14 +140,33 @@ $("close")?.addEventListener("click", () => {
   envoyer({ type: "taskClose", id: idEnigme });
 });
 
-// Sous-titre (réplique de Geoffrey) en bas de l'écran
-let minuteurSousTitre;
-export function dire(idReplique, texte, { duree = 3500 } = {}) {
-  const sousTitre = $("subtitle");
-  sousTitre.textContent = texte;
-  sousTitre.classList.add("show");
+// Réplique de Geoffrey : boîte de dialogue façon visual novel en bas de l'énigme (comme l'intro).
+// Le texte s'écrit lettre par lettre ; la boîte reste `duree` ms une fois le texte écrit.
+const NOM_REPLIQUES = "GEOFFREY"; // étiquette au-dessus de la boîte
+let minuteurSousTitre, ecritureSousTitre, boiteSousTitre;
+function preparerSousTitre() {
+  const boite = $("subtitle");
+  boite.innerHTML = `
+    <span class="subtitle-nom">${NOM_REPLIQUES}</span>
+    <span class="subtitle-texte" aria-hidden="true"></span>
+    <span class="subtitle-lu"></span>
+    <span class="subtitle-suite" aria-hidden="true">▼</span>`;
+  return boite;
+}
+export function dire(idReplique, texte, { duree = 3000 } = {}) {
+  boiteSousTitre ??= preparerSousTitre();
+  const boite = boiteSousTitre;
   clearTimeout(minuteurSousTitre);
-  minuteurSousTitre = plusTard(duree, () => sousTitre.classList.remove("show"));
+  ecritureSousTitre?.arreter();
+  boite.querySelector(".subtitle-lu").textContent = texte; // texte entier pour les lecteurs d'écran
+  boite.classList.remove("fini");
+  boite.classList.add("show");
+  ecritureSousTitre = ecrireTexte(boite.querySelector(".subtitle-texte"), texte, {
+    quandFini: () => {
+      boite.classList.add("fini");
+      minuteurSousTitre = plusTard(duree, () => boite.classList.remove("show"));
+    },
+  });
   envoyer({ type: "taskLine", id: idEnigme, line: idReplique });
 }
 
@@ -181,12 +190,26 @@ export function secouer(duree = 1600) {
 // Toutes les fonctions acceptent `dans` : délai en secondes avant le son.
 // Formes : "sine", "square", "triangle", "sawtooth" ; filtres : "lowpass", "highpass", "bandpass".
 let sortie = null; // volume général des sons de l'énigme
+// Fichiers audio déjà chargés (un seul téléchargement par fichier)
+const tampons = new Map();
+function tampon(src) {
+  const adresse = new URL(src, location.href).href;
+  if (!tampons.has(adresse)) {
+    tampons.set(adresse, new Promise((ok, erreur) => {
+      const audio = new Tone.ToneAudioBuffer(adresse, () => ok(audio), erreur);
+    }));
+  }
+  return tampons.get(adresse);
+}
 
 export const son = {
-  // Renvoie true au tout premier démarrage : l'énigme peut alors lancer ses sons de fond
+  // Renvoie true au tout premier démarrage : l'énigme peut alors lancer ses sons de fond.
+  // Appelé à l'ouverture, le son peut rester bloqué par le navigateur : chaque appel suivant
+  // (au premier clic) le débloque.
   demarrer() {
-    if (!SON_ACTIF || sortie) return false;
-    Tone.start();
+    if (!SON_ACTIF) return false;
+    if (Tone.getContext().state !== "running") Tone.start();
+    if (sortie) return false;
     Tone.getContext().lookAhead = 0; // les sons partent tout de suite
     sortie = new Tone.Gain(0.8).toDestination();
     return true;
@@ -260,6 +283,34 @@ export const son = {
     for (let i = 0; i < 18; i++) {
       this.note({ frequence: 180 + Math.random() * 150, vers: 500 + Math.random() * 500, duree: 0.06, volume: 0.12, dans: Math.random() * 2.3 });
     }
+  },
+
+  // Fichier audio (sons/…) : chemin depuis enigmes/, ex. son.fichier("../sons/effets/porte-metal.mp3").
+  // debut / duree (secondes) : ne jouer qu'un morceau du fichier ; boucle : répéter sans fin ;
+  // vitesse : 1 = normal, 0.8 = plus lent et plus grave. Renvoie { volume, arreter(fondu) }.
+  fichier(src, { volume = 0.5, debut = 0, duree, boucle = false, vitesse = 1, dans = 0 } = {}) {
+    if (!sortie) return null;
+    const niveau = new Tone.Gain(volume).connect(sortie);
+    let lecteur = null, arrete = false;
+    tampon(src).then((audio) => {
+      if (arrete) return;
+      lecteur = new Tone.Player({ url: audio, loop: boucle, playbackRate: vitesse }).connect(niveau);
+      const t = Tone.immediate() + dans;
+      lecteur.start(t, debut, boucle ? undefined : duree);
+      if (duree && !boucle) { // petit fondu de fin pour ne pas couper net
+        niveau.gain.setValueAtTime(volume, t + duree * 0.7);
+        niveau.gain.linearRampToValueAtTime(0, t + duree);
+      }
+      if (!boucle) lecteur.onstop = () => { lecteur.dispose(); niveau.dispose(); };
+    }).catch(() => console.warn("Son introuvable :", src));
+    return {
+      volume: niveau.gain,
+      arreter(fondu = 0.3) {
+        arrete = true;
+        niveau.gain.rampTo(0, fondu);
+        plusTard(fondu * 1000 + 50, () => lecteur?.stop());
+      },
+    };
   },
 
   // Note continue (ronflement, moteur…). Renvoie { volume, frequence, arreter() }.

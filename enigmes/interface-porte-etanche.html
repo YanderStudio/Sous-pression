@@ -19,31 +19,20 @@
 </head>
 <body>
 <div class="wrap" id="wrap">
-<button class="close" id="close" title="Fermer">✕</button>
+<button class="close" id="close" title="Fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z"/></svg></button>
 
 <svg id="scene" viewBox="0 0 1000 640" xmlns="http://www.w3.org/2000/svg">
 <defs>
   <!-- Filtres et dégradés communs (grain, taches, chrome…) : ajoutés par js/commun.js -->
+  <!-- ajouts propres à cette interface -->
+  <linearGradient id="plate"><stop stop-color="#9a9d8b"/></linearGradient>
+  <linearGradient id="redWheel"><stop stop-color="#a12a1e"/></linearGradient>
+  <radialGradient id="mushroom"><stop stop-color="#a12a1e"/></radialGradient>
+  <linearGradient id="door"><stop stop-color="#44503f"/></linearGradient>
+  <clipPath id="sasClip"><rect x="617" y="292" width="116" height="76"/></clipPath>
   <radialGradient id="lampLight" cx="50%" cy="-5%" r="85%">
     <stop offset="0" stop-color="#ffe3a8" stop-opacity=".26"/><stop offset=".55" stop-color="#ffd890" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
   </radialGradient>
-  <!-- ajouts propres à cette interface -->
-  <linearGradient id="plate" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#b3b5a3"/><stop offset=".6" stop-color="#9c9f8c"/><stop offset="1" stop-color="#7f8371"/>
-  </linearGradient>
-  <linearGradient id="redWheel" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#e2513a"/><stop offset=".6" stop-color="#a5251a"/><stop offset="1" stop-color="#6e140c"/>
-  </linearGradient>
-  <radialGradient id="mushroom" cx="38%" cy="32%" r="70%">
-    <stop offset="0" stop-color="#f06a50"/><stop offset=".55" stop-color="#b3261a"/><stop offset="1" stop-color="#5a0f08"/>
-  </radialGradient>
-  <linearGradient id="door" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="#55634f"/><stop offset=".5" stop-color="#46523f"/><stop offset="1" stop-color="#323b2f"/>
-  </linearGradient>
-  <linearGradient id="rust" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#7a3a12" stop-opacity=".8"/><stop offset="1" stop-color="#7a3a12" stop-opacity="0"/>
-  </linearGradient>
-  <clipPath id="sasClip"><rect x="617" y="292" width="116" height="76"/></clipPath>
 </defs>
 
 <g clip-path="url(#sceneClip)">
@@ -58,7 +47,6 @@
   <g transform="translate(30,80)">
     <rect x="5" y="8" width="202" height="360" rx="8" fill="#000" opacity=".55" filter="url(#soft)"/>
     <rect width="202" height="360" rx="8" fill="#b08d3e"/>
-    <rect width="202" height="360" rx="8" fill="#000" filter="url(#paperStain)" opacity=".55"/>
     <rect width="202" height="360" rx="8" fill="#000" filter="url(#grain)" opacity=".2"/>
     <rect x="7" y="7" width="188" height="346" rx="8" fill="none" stroke="#4a3a12" stroke-width="2"/>
     <text x="101" y="34" text-anchor="middle" font-weight="bold" font-size="14" fill="#2a1f08" letter-spacing="2">TABLEAU</text>
@@ -68,12 +56,12 @@
   </g>
 
   <!-- ========== HORLOGE DE BORD CASSÉE (décor, arrêtée à 3 h 47) ========== -->
-  <g id="clock">
+  <!-- agrandie : 45 % plus grande, recentrée dans le coin bas gauche -->
+  <g id="clock" transform="translate(120 516) scale(1.45) translate(-133 -514)">
     <circle cx="133" cy="514" r="54" fill="#000" opacity=".55" filter="url(#soft)" transform="translate(4,6)"/>
     <circle cx="133" cy="514" r="52" fill="#9a9c94"/>
     <circle cx="133" cy="514" r="45" fill="#121310"/>
     <circle cx="133" cy="514" r="42" fill="url(#dialFace)"/>
-    <circle cx="133" cy="514" r="42" fill="#000" filter="url(#paperStain)" opacity=".5"/>
     <g id="clockFace"></g>
     <text x="133" y="534" text-anchor="middle" font-size="6" fill="#3a2a10" letter-spacing="1">ЧАСЫ МОРСК. 1931</text>
     <!-- cadran abîmé (pas de verre) : émail écaillé + bosse ; l'aiguille des minutes est tordue (voir script) -->
@@ -87,7 +75,6 @@
   <!-- ========== SCHÉMA MNÉMONIQUE PEINT SUR TÔLE ========== -->
   <rect x="261" y="64" width="495" height="490" rx="8" fill="#000" opacity=".55" filter="url(#soft)"/>
   <rect x="255" y="58" width="495" height="490" rx="8" fill="url(#plate)"/>
-  <rect x="255" y="58" width="495" height="490" rx="8" fill="#000" filter="url(#paperStain)" opacity=".45"/>
   <rect x="255" y="58" width="495" height="490" rx="8" fill="#000" filter="url(#grain)" opacity=".22"/>
   <rect x="263" y="66" width="479" height="474" rx="8" fill="none" stroke="#1e201c" stroke-width="2"/>
   <text x="502" y="90" text-anchor="middle" font-weight="bold" font-size="18" fill="#1e201c" letter-spacing="2">SCHÉMA DE PURGE DU COULOIR</text>
@@ -121,7 +108,6 @@
   <!-- ruban adhésif : indice -->
   <g transform="translate(512,574) rotate(-2)">
     <rect width="220" height="32" fill="#d9cfa6" opacity=".93"/>
-    <path d="M0 0 l4 4 -4 4 4 4 -4 4 4 4 -4 4 4 4 M220 0 l-4 4 4 4 -4 4 4 4 -4 4 4 4 -4 4" stroke="#3a4539" stroke-width="2" fill="none"/>
     <text x="110" y="21" text-anchor="middle" class="manuscrit" font-size="13" fill="#1c2a5a">l'air chasse l'eau</text>
   </g>
 
@@ -132,7 +118,6 @@
   <circle cx="870" cy="162" r="72" fill="url(#chrome)"/>
   <circle cx="870" cy="162" r="65" fill="#121310"/>
   <circle cx="870" cy="162" r="61" fill="url(#dialFace)"/>
-  <circle cx="870" cy="162" r="61" fill="#000" filter="url(#paperStain)" opacity=".45"/>
   <g id="gaugeTicks"></g>
   <text x="870" y="198" text-anchor="middle" font-style="italic" font-size="11" fill="#3a2a10">kgf/cm²</text>
   <text x="870" y="212" text-anchor="middle" font-weight="bold" font-size="8" fill="#3a2a10" letter-spacing="1">1932</text>
@@ -143,7 +128,6 @@
   <rect x="796" y="270" width="168" height="336" rx="60" fill="#000" opacity=".55" filter="url(#soft)"/>
   <rect x="784" y="262" width="172" height="340" rx="62" fill="#262c24"/>
   <rect x="792" y="270" width="156" height="324" rx="56" fill="url(#door)"/>
-  <rect x="792" y="270" width="156" height="324" rx="56" fill="#000" filter="url(#stains)" opacity=".35"/>
   <rect x="792" y="270" width="156" height="324" rx="56" fill="#000" filter="url(#grain)" opacity=".25"/>
   <rect x="800" y="278" width="140" height="308" rx="50" fill="none" stroke="#1d221b" stroke-width="2"/>
   <g id="doorDogs"></g>

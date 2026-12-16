@@ -18,37 +18,20 @@
 </head>
 <body>
 <div class="wrap" id="wrap">
-<button class="close" id="close" title="Fermer">✕</button>
+<button class="close" id="close" title="Fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z"/></svg></button>
 
 <svg id="scene" viewBox="0 0 1000 640" xmlns="http://www.w3.org/2000/svg">
 <defs>
   <!-- Filtres et dégradés communs (grain, taches, chrome…) : ajoutés par js/commun.js -->
-  <linearGradient id="locker" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#5c6a5d"/><stop offset=".5" stop-color="#4a574b"/><stop offset="1" stop-color="#343e35"/>
-  </linearGradient>
-  <linearGradient id="cavity" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#151a16"/><stop offset=".6" stop-color="#20271f"/><stop offset="1" stop-color="#0b0e0b"/>
-  </linearGradient>
-  <linearGradient id="drum" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="#5a3f14"/><stop offset=".3" stop-color="#d6b46c"/><stop offset=".55" stop-color="#ead08e"/><stop offset="1" stop-color="#6b4b1a"/>
-  </linearGradient>
-  <linearGradient id="drumShade" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#000" stop-opacity=".9"/><stop offset=".35" stop-color="#000" stop-opacity="0"/>
-    <stop offset=".65" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".9"/>
-  </linearGradient>
-  <linearGradient id="castRed" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="#4a0d07"/><stop offset=".35" stop-color="#b3281a"/><stop offset=".55" stop-color="#c94030"/><stop offset="1" stop-color="#3d0a05"/>
-  </linearGradient>
-  <linearGradient id="rust" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#7a3a12" stop-opacity=".85"/><stop offset="1" stop-color="#7a3a12" stop-opacity="0"/>
-  </linearGradient>
+  <linearGradient id="locker"><stop stop-color="#49554a"/></linearGradient>
+  <linearGradient id="cavity"><stop stop-color="#151a15"/></linearGradient>
+  <linearGradient id="drum"><stop stop-color="#a1844a"/></linearGradient>
+  <linearGradient id="castRed"><stop stop-color="#a12a1e"/></linearGradient>
+  <linearGradient id="oldPaper"><stop stop-color="#ceba82"/></linearGradient>
+  <clipPath id="cavityClip"><rect x="104" y="66" width="652" height="600"/></clipPath>
   <radialGradient id="lampLight" cx="60%" cy="-5%" r="85%">
     <stop offset="0" stop-color="#ffe3a8" stop-opacity=".26"/><stop offset=".55" stop-color="#ffd890" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
   </radialGradient>
-  <linearGradient id="oldPaper" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#e3d29a"/><stop offset="1" stop-color="#b9a26a"/>
-  </linearGradient>
-  <clipPath id="cavityClip"><rect x="104" y="66" width="652" height="600"/></clipPath>
 </defs>
 
 <g clip-path="url(#sceneClip)">
@@ -56,7 +39,6 @@
   <rect width="1000" height="640" fill="url(#wall)"/>
   <rect x="0" y="40" width="1000" height="5" fill="#252c24"/>
   <rect x="0" y="45" width="1000" height="2" fill="#5d6a5a" opacity=".5"/>
-  <g id="welds"></g>
   <text x="920" y="140" text-anchor="middle" font-weight="bold" font-size="30" fill="#d8d4c4" opacity=".5" letter-spacing="2">ОТСЕК</text>
   <text x="920" y="176" text-anchor="middle" font-weight="bold" font-size="30" fill="#d8d4c4" opacity=".5">№ 6</text>
 
@@ -69,7 +51,6 @@
   <!-- intérieur (révélé à l'ouverture) -->
   <g clip-path="url(#cavityClip)">
     <rect x="104" y="66" width="652" height="600" fill="url(#cavity)"/>
-    <rect x="104" y="66" width="652" height="600" fill="#000" filter="url(#stains)" opacity=".18"/>
     <rect x="104" y="112" width="652" height="10" fill="#2e372f"/><rect x="104" y="122" width="652" height="4" fill="#070907"/>
     <rect x="104" y="146" width="652" height="5" rx="2" fill="url(#chrome)" opacity=".7"/>
     <!-- vareuse -->
@@ -82,25 +63,31 @@
     <line x1="330" y1="250" x2="330" y2="524" stroke="#0f141c" stroke-width="2"/>
     <g fill="#c9a15a"><circle cx="314" cy="320" r="5"/><circle cx="346" cy="320" r="5"/><circle cx="314" cy="370" r="5"/><circle cx="346" cy="370" r="5"/><circle cx="314" cy="420" r="5"/><circle cx="346" cy="420" r="5"/></g>
     <rect x="236" y="300" width="40" height="5" fill="#c9a15a" opacity=".8"/><rect x="236" y="308" width="40" height="5" fill="#c9a15a" opacity=".8"/>
-    <!-- cric de levage -->
-    <ellipse cx="560" cy="632" rx="110" ry="10" fill="#000" opacity=".6" filter="url(#soft)"/>
-    <path d="M468 630 L652 630 L630 598 L490 598 Z" fill="url(#castRed)"/>
-    <path d="M504 600 L516 470 L604 470 L616 600 Z" fill="url(#castRed)"/>
-    <path d="M504 600 L516 470 L604 470 L616 600 Z" fill="#000" filter="url(#grain)" opacity=".35"/>
-    <rect x="500" y="454" width="120" height="20" rx="4" fill="url(#castRed)"/>
-    <rect x="546" y="402" width="28" height="54" fill="url(#chrome)"/>
+    <!-- cric de levage (cric bouteille) : couleurs sombres, comme le fond du casier -->
+    <ellipse cx="560" cy="632" rx="104" ry="9" fill="#000" opacity=".6" filter="url(#soft)"/>
+    <!-- semelle -->
+    <path d="M476 630 L644 630 L630 606 L490 606 Z" fill="#3a1812"/>
+    <rect x="476" y="626" width="168" height="5" fill="#24100c"/>
+    <!-- corps -->
+    <rect x="508" y="486" width="104" height="122" rx="10" fill="#5a2018"/>
+    <rect x="508" y="486" width="104" height="122" rx="10" fill="#000" filter="url(#grain)" opacity=".3"/>
+    <rect x="508" y="486" width="14" height="122" fill="#47190f"/>
+    <rect x="500" y="478" width="120" height="14" rx="3" fill="#47190f"/>
+    <!-- vérin et tête -->
+    <rect x="538" y="414" width="44" height="66" fill="#4c4f49"/>
     <g id="thread"></g>
-    <rect x="530" y="390" width="60" height="14" rx="2" fill="url(#castRed)"/>
-    <circle cx="560" cy="575" r="9" fill="#1a0503"/><circle cx="560" cy="575" r="9" fill="none" stroke="#d25a46" stroke-width="1.5" opacity=".6"/>
-    <text x="560" y="522" text-anchor="middle" font-weight="bold" font-size="12" fill="#e7a593" opacity=".8" letter-spacing="1">ДОМКРАТ</text>
-    <text x="560" y="545" text-anchor="middle" font-weight="bold" font-size="13" fill="#e7a593" opacity=".8">5 т · 1931</text>
-    <rect x="626" y="590" width="110" height="9" rx="4" fill="url(#chrome)" transform="rotate(-8 626 594)"/>
+    <rect x="526" y="402" width="68" height="14" rx="3" fill="#3a3d38"/>
+    <!-- pompe et levier -->
+    <rect x="612" y="560" width="22" height="34" rx="3" fill="#47190f"/>
+    <rect x="620" y="540" width="112" height="8" rx="4" fill="#3a3d38" transform="rotate(-14 620 544)"/>
+    <circle cx="560" cy="580" r="8" fill="#1a0806"/>
+    <text x="560" y="524" text-anchor="middle" font-weight="bold" font-size="12" fill="#b9877a" opacity=".7" letter-spacing="1">ДОМКРАТ</text>
+    <text x="560" y="545" text-anchor="middle" font-weight="bold" font-size="12" fill="#b9877a" opacity=".7">5 т · 1931</text>
   </g>
 
   <!-- ========== PORTE ========== -->
   <g id="door">
     <rect x="104" y="66" width="652" height="600" fill="url(#locker)"/>
-    <rect x="104" y="66" width="652" height="600" fill="#000" filter="url(#stains)" opacity=".45"/>
     <rect x="104" y="66" width="652" height="600" fill="#000" filter="url(#grain)" opacity=".22"/>
     <rect x="104" y="66" width="652" height="600" fill="none" stroke="#222a23" stroke-width="3"/>
     <rect x="114" y="76" width="632" height="590" fill="none" stroke="#6f7d70" stroke-width="1.5" opacity=".35"/>
@@ -111,7 +98,6 @@
     <rect x="482" y="98" width="258" height="40" rx="4" fill="#000" opacity=".5" transform="translate(3,3)"/>
     <rect x="480" y="96" width="258" height="40" rx="4" fill="#b08d3e"/>
     <rect x="480" y="96" width="258" height="40" rx="4" fill="#000" filter="url(#grain)" opacity=".2"/>
-    <circle cx="490" cy="116" r="3.5" fill="#4a3412"/><circle cx="728" cy="116" r="3.5" fill="#4a3412"/>
     <text x="609" y="122" text-anchor="middle" font-weight="bold" font-size="16" fill="#2e1f08">chef mécanicien P. Lenkov</text>
     <!-- pochoir -->
     <text x="535" y="625" text-anchor="middle" font-weight="bold" font-size="64" fill="#e3decb" opacity=".35">№ 3</text>
@@ -120,7 +106,6 @@
     <g transform="translate(138,336) rotate(-2.5)">
       <path d="M6 8 L296 8 L296 276 L272 282 L250 272 L226 284 L198 274 L170 286 L140 275 L112 285 L84 273 L58 284 L30 274 L6 282 Z" fill="#000" opacity=".5" filter="url(#soft)"/>
       <path id="logShape" d="M0 0 L290 0 L290 268 L266 274 L244 264 L220 276 L192 266 L164 278 L134 267 L106 277 L78 265 L52 276 L24 266 L0 274 Z" fill="url(#paper)"/>
-      <path d="M0 0 L290 0 L290 268 L266 274 L244 264 L220 276 L192 266 L164 278 L134 267 L106 277 L78 265 L52 276 L24 266 L0 274 Z" fill="#000" filter="url(#paperStain)" opacity=".7"/>
       <text x="145" y="30" text-anchor="middle" font-weight="bold" font-size="16" fill="#2a2620" letter-spacing="2">JOURNAL DE BORD</text>
       <text x="145" y="47" text-anchor="middle" font-size="10" fill="#4a4338" letter-spacing="1">ПЛ «К-850» · 14 декабря 1935</text>
       <line x1="62" y1="56" x2="62" y2="250" stroke="#b36a5a" stroke-width="1"/>
@@ -134,12 +119,11 @@
     <g transform="translate(176,176) rotate(3)">
       <rect x="4" y="6" width="250" height="122" fill="#000" opacity=".45" filter="url(#soft)"/>
       <rect width="250" height="122" fill="url(#oldPaper)"/>
-      <rect width="250" height="122" fill="#000" filter="url(#paperStain)" opacity=".8"/>
       <rect width="250" height="122" fill="#000" filter="url(#grain)" opacity=".2"/>
-      <path d="M0 40 L250 44 M0 82 L250 80" stroke="#8a7a50" stroke-width=".8" opacity=".5"/>
-      <text x="18" y="40" class="manuscrit" font-size="16" fill="#4b4a47" transform="rotate(-1 18 40)">Mon code : l'heure à laquelle</text>
-      <text x="18" y="72" class="manuscrit" font-size="16" fill="#4b4a47" transform="rotate(-1 18 72)">tout s'est arrêté.</text>
-      <text x="232" y="106" text-anchor="end" class="manuscrit" font-size="16" fill="#4b4a47">— P.L.</text>
+      <text x="18" y="32" class="manuscrit" font-size="15" fill="#4b4a47">Mon code : l'heure à</text>
+      <text x="18" y="56" class="manuscrit" font-size="15" fill="#4b4a47">laquelle tout s'est</text>
+      <text x="18" y="80" class="manuscrit" font-size="15" fill="#4b4a47">arrêté.</text>
+      <text x="232" y="108" text-anchor="end" class="manuscrit" font-size="15" fill="#4b4a47">— P.L.</text>
     </g>
     <!-- lèvre de la fente, par-dessus le haut de la note -->
     <rect x="150" y="181" width="300" height="5" rx="2" fill="#5f6d60"/>
@@ -147,17 +131,14 @@
     <!-- ruban adhésif : indice -->
     <g transform="translate(450,236) rotate(-4)">
       <rect width="250" height="32" fill="#d9cfa6" opacity=".93"/>
-      <path d="M0 0 l4 4 -4 4 4 4 -4 4 4 4 -4 4 4 4 M250 0 l-4 4 4 4 -4 4 4 4 -4 4 4 4 -4 4" stroke="#3a4539" stroke-width="2" fill="none"/>
       <text x="125" y="21" text-anchor="middle" class="manuscrit" font-size="13" fill="#1c2a5a">à quelle heure tout a cessé ?</text>
     </g>
 
     <!-- moraillon : charnière sur la porte + patte -->
     <rect x="690" y="180" width="52" height="40" rx="4" fill="url(#chrome)" opacity=".85"/>
-    <circle cx="702" cy="190" r="3.5" fill="#333"/><circle cx="702" cy="210" r="3.5" fill="#333"/><circle cx="728" cy="190" r="3.5" fill="#333"/><circle cx="728" cy="210" r="3.5" fill="#333"/>
     <rect x="740" y="178" width="8" height="44" rx="4" fill="#6c6e66"/>
     <rect x="748" y="182" width="70" height="36" rx="4" fill="url(#chrome)"/>
     <rect x="785" y="187" width="20" height="26" rx="4" fill="#0d0f0d"/>
-    <path d="M700 222 q3 30 -2 70" stroke="url(#rust)" stroke-width="4" fill="none"/>
     <rect id="doorShade" x="104" y="66" width="652" height="600" fill="#000" opacity="0" pointer-events="none"/>
   </g>
 

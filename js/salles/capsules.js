@@ -1,9 +1,10 @@
 // Salle : La salle des capsules de sauvetage
-import { enigmeReussie } from "../commun/etat.js";
+import { enigmeReussie, lireEtat, sauvegarderEtat } from "../commun/etat.js";
 import { ouvrirEnigme, fermerEnigme } from "../commun/enigmes.js";
 import { afficherSceneSalle } from "../commun/scene-salle.js";
 import { ECLAIRAGE_SECOURS } from "../commun/eclairage-secours.js";
-import { reprendreAmbiances } from "../commun/son.js";
+import { reprendreAmbiances, arreterAmbianceContinue } from "../commun/son.js";
+import { tempsRestant } from "../commun/pression.js";
 
 // ===== SCÈNE 3D =====
 // Réglages communs à toutes les salles (lumières, alarme, pixelisation…) :
@@ -40,8 +41,10 @@ reprendreAmbiances();
 // Le pupitre est verrouillé par un code (418, donné par la radio du poste central), puis il faut
 // larguer dans l'ordre du manuel : FERMER, PRESSION, CROCHETS, BALISE, LARGAGE.
 // Interfaces : enigmes/interface-digicode.html puis enigmes/interface-largage.html
-const ENCHAINEMENT = 1.2; // secondes entre le digicode ouvert et le pupitre de largage
-const AVANT_FIN = 2.5;    // secondes entre le largage réussi et l'écran de fin
+// Les énigmes se valident dès que la réussite est acquise, puis jouent leur animation :
+// ces délais laissent l'animation se finir (si le joueur ferme l'énigme avant, rien n'est perdu).
+const ENCHAINEMENT = 2;   // secondes entre le digicode ouvert et le pupitre de largage
+const AVANT_FIN = 4.5;    // secondes entre le largage réussi et l'écran de fin
 
 function pupitre() {
   if (!enigmeReussie("digicode-capsule")) {
@@ -59,12 +62,22 @@ function largage() {
     return;
   }
   ouvrirEnigme("largage-capsule", {
-    quandReussie: () => setTimeout(() => { fermerEnigme(); afficherFin(); }, AVANT_FIN * 1000),
+    // L'écran de fin s'affiche d'un coup par-dessus l'énigme, puis on la ferme :
+    // on ne revoit pas l'intérieur du sous-marin alors qu'on est dans la capsule
+    quandReussie: () => setTimeout(() => { afficherFin({ direct: true }); fermerEnigme(); }, AVANT_FIN * 1000),
   });
 }
 
 // ===== FIN DU JEU =====
-function afficherFin() {
+function afficherFin({ direct = false } = {}) {
+  // Dans la capsule, l'alarme du sous-marin se tait
+  arreterAmbianceContinue("alarme.mp3");
+  // Partie gagnée : la jauge de pression s'arrête (js/commun/pression.js)
+  const etat = lireEtat();
+  etat.fin = "sauve";
+  sauvegarderEtat(etat);
+  const minutes = Math.floor(tempsRestant() / 60), secondes = Math.floor(tempsRestant() % 60);
+
   const fin = document.createElement("section");
   fin.className = "fin-jeu";
   fin.setAttribute("role", "dialog");
@@ -72,12 +85,14 @@ function afficherFin() {
   fin.innerHTML = `
     <h2 id="titre-fin">Adieu, K-850.</h2>
     <p>La capsule remonte vers la surface. Derrière Geoffrey, le sous-marin disparaît dans le noir.</p>
+    <p>La coque aurait cédé ${minutes} min ${String(secondes).padStart(2, "0")} plus tard.</p>
     <button type="button" class="porte">Retour à l'accueil</button>`;
   // Retour à l'accueil : la page d'accueil (qui contient le jeu) est rechargée
   fin.querySelector("button").addEventListener("click", () => {
     window.top.location.href = new URL("../index.html", location.href).href;
   });
+  if (direct) fin.classList.add("visible", "direct"); // sans fondu
   document.body.append(fin);
-  requestAnimationFrame(() => requestAnimationFrame(() => fin.classList.add("visible")));
+  if (!direct) requestAnimationFrame(() => requestAnimationFrame(() => fin.classList.add("visible")));
   fin.querySelector("button").focus();
 }

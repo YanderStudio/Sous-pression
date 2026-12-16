@@ -4,7 +4,7 @@
    Sommaire :
    1. Réglages (couleurs, tailles, arrondis)
    2. Page et cadre de l'énigme
-   3. Bouton fermer (×)
+   3. Bouton fermer
    4. Sous-titres de Geoffrey
    5. Textes du dessin (polices)
    6. Mouvements réduits */
@@ -22,6 +22,7 @@
   --bord-cadre: #0c0d0c;                 /* liseré sombre autour du cadre */
   --bord-cadre-clair: #2d322d;           /* liseré clair autour du cadre */
   --texte-clair: #efe6cf;                /* texte des sous-titres et du bouton fermer */
+  --gris-metal: #5a5f57;                 /* gris uni des pièces métalliques (boutons, molettes, bagues…) */
 }
 
 
@@ -69,9 +70,9 @@ svg {
 }
 
 
-/* ---------- 3. Bouton fermer (×) ---------- */
+/* ---------- 3. Bouton fermer ---------- */
 
-/* Rond métallique posé sur le coin haut gauche du cadre */
+/* Rond gris posé sur le coin haut gauche du cadre, croix Pixelarticons (close) */
 .close {
   position: absolute;
   top: -20px;
@@ -82,13 +83,19 @@ svg {
   justify-content: center;
   width: 46px;
   height: 46px;
+  padding: 0;
   border: 3px solid #0d0d0d;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #9aa197, #4e554c 60%, #2a2e29);
+  background: var(--gris-metal);
   box-shadow: 0 3px 10px rgba(0, 0, 0, .7);
   color: var(--texte-clair);
-  font: bold 24px/1 var(--police-enigme);
   cursor: pointer;
+}
+
+.close svg {
+  width: 24px;
+  height: 24px;
+  border-radius: 0;
 }
 
 .close:hover {
@@ -96,22 +103,25 @@ svg {
 }
 
 
-/* ---------- 4. Sous-titres de Geoffrey ---------- */
+/* ---------- 4. Répliques de Geoffrey ---------- */
 
-/* Bandeau en bas du cadre, affiché avec la classe .show */
+/* Boîte de dialogue façon visual novel, comme l'intro (css/intro.css) et les salles
+   (.message-jeu, css/salle.css). Affichée avec la classe .show ; .fini quand le texte est écrit. */
 #subtitle {
   position: absolute;
   left: 50%;
   bottom: 4%;
   z-index: 4;
   transform: translateX(-50%);
-  max-width: 80%;
-  padding: .45em 1.1em;
+  width: min(86%, 760px);
+  min-height: 4.6em;
+  padding: 1em 1.5em 1.1em;
+  border: 2px solid rgba(230, 241, 245, .35);
   border-radius: var(--arrondi-petit);
-  background: rgba(0, 0, 0, .7);
+  background: rgba(6, 14, 20, .92);
+  box-shadow: 0 0 0 4px #000, 0 0 30px rgba(255, 59, 48, .12);
   color: var(--texte-clair);
-  font: 500 clamp(14px, 1.9vw, 20px)/1.35 var(--police-dialogue);
-  text-align: center;
+  font: 500 clamp(14px, 1.7vw, 18px)/1.6 var(--police-dialogue);
   pointer-events: none;
   opacity: 0;
   transition: opacity .3s;
@@ -119,6 +129,46 @@ svg {
 
 #subtitle.show {
   opacity: 1;
+}
+
+/* Étiquette du nom au-dessus de la boîte */
+.subtitle-nom {
+  position: absolute;
+  top: 0;
+  left: 1.2em;
+  translate: 0 -55%;
+  padding: .15em .8em;
+  background: #000;
+  border: 2px solid rgba(230, 241, 245, .35);
+  font-size: .75em;
+  font-weight: 700;
+  letter-spacing: .15em;
+  color: #ff3b30;
+}
+
+/* Texte entier pour les lecteurs d'écran (le texte qui s'écrit leur est caché) */
+.subtitle-lu {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Petit triangle qui rebondit une fois le texte écrit */
+.subtitle-suite {
+  position: absolute;
+  right: 1em;
+  bottom: .5em;
+  font-size: .7em;
+  opacity: 0;
+}
+#subtitle.fini .subtitle-suite {
+  opacity: .8;
+  animation: subtitle-rebond .8s ease-in-out infinite;
+}
+@keyframes subtitle-rebond {
+  50% { translate: 0 4px; }
 }
 
 
@@ -151,5 +201,9 @@ svg text.chiffres {
 
   #subtitle {
     transition: none;
+  }
+
+  #subtitle.fini .subtitle-suite {
+    animation: none;
   }
 }

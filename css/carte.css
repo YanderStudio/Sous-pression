@@ -10,7 +10,6 @@
   width: 260px;
   height: 150px;
   z-index: 200;
-  border: 1px solid var(--bord);
   border-radius: var(--arrondi);
   overflow: hidden;
 }
@@ -96,14 +95,15 @@
   right: 10px;
   width: 40px;
   height: 40px;
+  display: grid;
+  place-items: center;
   padding: 0;
-  font-size: 1.6rem;
-  line-height: 1;
   border-radius: 50%;
   background: var(--fond-bouton);
   opacity: 0;
   visibility: hidden;
 }
+#carte-fermer svg { width: 24px; height: 24px; }
 
 /* Fond derrière la carte en grand : flou + voile noir */
 #carte-fond {

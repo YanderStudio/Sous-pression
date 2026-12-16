@@ -256,6 +256,16 @@ function _arreterAmbiancesContinues() {
   sessionStorage.removeItem(CLE_AMBIANCES);
 }
 
+// Arrête une seule ambiance continue, reconnue par la fin de son nom de fichier (ex. "alarme.mp3")
+function _arreterAmbianceContinue(nomFichier) {
+  for (const [fichier, piste] of continues) {
+    if (!fichier.endsWith(nomFichier)) continue;
+    piste.arreter();
+    ambiances.delete(piste);
+    continues.delete(fichier);
+  }
+}
+
 addEventListener("pagehide", () => {
   if (!continues.size) return;
   sessionStorage.setItem(CLE_AMBIANCES, JSON.stringify({
@@ -278,6 +288,7 @@ if (!coque) {
     ambiancesContinues: _ambiancesContinues,
     reprendreAmbiances: _reprendreAmbiances,
     arreterAmbiancesContinues: _arreterAmbiancesContinues,
+    arreterAmbianceContinue: _arreterAmbianceContinue,
     definirSon: _definirSon,
     sonActif: () => actif,
     relancer: _relancer,
@@ -362,6 +373,11 @@ export function reprendreAmbiances() {
 // Arrête les ambiances continues (ex. nouvelle partie)
 export function arreterAmbiancesContinues() {
   lecteur.arreterAmbiancesContinues();
+}
+
+// Arrête une seule ambiance continue : arreterAmbianceContinue("alarme.mp3")
+export function arreterAmbianceContinue(nomFichier) {
+  lecteur.arreterAmbianceContinue(nomFichier);
 }
 
 // Télécharge des sons à l'avance (ex. ceux de la page suivante) pour qu'ils

@@ -16,6 +16,13 @@
 
 #lock {
   cursor: grab;
+  transition: opacity .6s;
+}
+
+/* Bon code : le cadenas disparaît en fondu */
+#lock.disparu {
+  opacity: 0;
+  pointer-events: none;
 }
 
 body.dragging, body.dragging #lock {
