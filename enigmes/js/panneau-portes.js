@@ -23,12 +23,12 @@ const CONFIG = {
   taskId: "panneau-portes",
   doors: [
     { key: "commandes",     num: "1", name: "COMMANDES" },
-    { key: "poste-central", num: "2", name: "POSTE CENTRAL" },
+    { key: "poste-central", num: "2", name: "SALLE DES RADIOS" },
     { key: "batteries",     num: "3", name: "BATTERIES" },
     { key: "machines",      num: "4", name: "MACHINES" },
     { key: "capsules",      num: "5", name: "CAPSULES" },
-    { key: "comp6",         num: "6", name: "COMPARTIMENT 6" },
-    { key: "comp7",         num: "7", name: "COMPARTIMENT 7" },
+    { key: "comp6",         num: "6", name: "DORTOIRS" },
+    { key: "comp7",         num: "7", name: "DÉBARRAS" },
     { key: "sas",           num: "S", name: "SAS DE LA SOUTE" },
   ],
   leak: "comp6",
@@ -173,7 +173,7 @@ async function toggle(key) {
       drawCorridor();
       sndGargle();
       secouer(1400);
-      dire("TXT-05", "Non ! L'eau de la salle inondée envahit de nouveau le couloir…", { duree: 3800 });
+      dire("TXT-05", "Non ! L'eau des dortoirs envahit de nouveau le couloir…", { duree: 3800 });
     }
   }
   busy.delete(key);

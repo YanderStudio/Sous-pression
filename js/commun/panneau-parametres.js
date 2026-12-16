@@ -23,7 +23,7 @@ const PANNEAU = `
     <label class="reglage">
       <span class="reglage-texte">
         <strong>Mouvements réduits</strong>
-        <small>Pas de lumières qui clignotent ni de caméra qui bouge toute seule.</small>
+        <small>Pas de clignotement ni de mouvement de caméra.</small>
       </span>
       <input type="checkbox" class="interrupteur" name="mouvementsReduits">
     </label>
@@ -31,7 +31,7 @@ const PANNEAU = `
     <fieldset class="reglage">
       <legend class="reglage-texte">
         <strong>Qualité graphique</strong>
-        <small>Basse : pour les ordinateurs et téléphones peu puissants.</small>
+        <small>Basse : pour les ordinateurs peu puissants.</small>
       </legend>
       <div class="choix">
         <label><input type="radio" name="qualite" value="basse"><span>Basse</span></label>

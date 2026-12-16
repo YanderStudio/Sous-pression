@@ -39,10 +39,10 @@ reprendreAmbiances();
 // Interface : enigmes/interface-batteries.html (voir enigmes/LISEZ-MOI.md)
 function tableau() {
   if (enigmeReussie("batteries")) {
-    afficherMessage("Les batteries tournent : les pompes ont du courant.");
+    afficherMessage("Les batteries tournent : les pompes ont enfin du courant.");
     return;
   }
   ouvrirEnigme("batteries", {
-    quandReussie: () => afficherMessage("Le courant revient : les pompes de la salle des machines peuvent démarrer."),
+    quandReussie: () => afficherMessage("Le courant revient : les pompes de la salle des machines peuvent démarrer !"),
   });
 }

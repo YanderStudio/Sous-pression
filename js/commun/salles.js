@@ -8,9 +8,9 @@
 export const SALLES = [
   { id: "batteries",     nom: "La salle des batteries",             zone: "S1",      cam: "CAM_1" },
   { id: "commande",      nom: "La salle des commandes",             zone: "S2",      cam: "CAM_2" },
-  { id: "poste-central", nom: "Le poste central",                   zone: "S7",      cam: "CAM_3" },
+  { id: "poste-central", nom: "La salle des radios",                zone: "S7",      cam: "CAM_3" },
   { id: "machines",      nom: "La salle des machines",              zone: "S6",      cam: "CAM_5" },
-  { id: "salle-vide",    nom: "La salle vide",                      zone: "S4",      cam: "CAM_6" },
+  { id: "salle-vide",    nom: "Le débarras",                       zone: "S4",      cam: "CAM_6" },
   { id: "capsules",      nom: "La salle des capsules de sauvetage", zone: "S5",      cam: "CAM_7" },
   { id: "couloir-1",     nom: "Le couloir, côté poupe",             zone: "Couloir", cam: "CAM_8" },
   { id: "couloir-2",     nom: "Le couloir, au milieu",              zone: "Couloir", cam: "CAM_9" },
@@ -22,7 +22,7 @@ export const SALLES = [
 // Une zone listée ici affiche ce nom (prioritaire) ; sinon, le nom de la salle
 // de SALLES qui occupe la zone. Le couloir a trois pages : on affiche juste « Le couloir ».
 export const NOMS_ZONES = {
-  S3: "La salle inondée",
+  S3: "Les dortoirs inondés",
   Couloir: "Le couloir",
   Escalier: "Sas : échelle vers la soute",
   E1: "Étage 1",

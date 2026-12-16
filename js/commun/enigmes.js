@@ -25,13 +25,13 @@ const DOSSIER = new URL("../../enigmes/", import.meta.url);
 export const ENIGMES = {
   "porte-etanche":       { fichier: "interface-porte-etanche.html",     titre: "Vannes de purge du couloir" },
   "panneau-portes":      { fichier: "interface-panneau-portes.html",    titre: "Panneau de commande des portes" },
-  "radio-poste-central": { fichier: "interface-radio-morse.html",       titre: "Radio du poste central" },
+  "radio-poste-central": { fichier: "interface-radio-morse.html",       titre: "Radio de la salle des radios" },
   "batteries":           { fichier: "interface-batteries.html",         titre: "Tableau des batteries" },
   "casier-chef":         { fichier: "interface-casier.html",            titre: "Casier du chef mécanicien" },
   "pompes-collecteur":   { fichier: "interface-collecteur-pompes.html", titre: "Collecteur des pompes" },
   "digicode-capsule":    { fichier: "interface-digicode.html",          titre: "Digicode de la capsule" },
   "largage-capsule":     { fichier: "interface-largage.html",           titre: "Largage de la capsule" },
-  "fuite-soute":         { fichier: "interface-fuite.html",             titre: "Fuite de la conduite d'air" },
+  "fuite-soute":         { fichier: "interface-fuite.html",             titre: "Conduite d'air" },
 };
 
 let ouverte = null;

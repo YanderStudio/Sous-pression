@@ -29,7 +29,7 @@ export const PRESSION = {
   // [seuil de 0 à 1, texte, voix enregistrée (sons/voix/, facultatif)]
   alertes: [
     [0.5, "La coque grince… On continue de couler."],
-    [0.75, "Les rivets claquent. Il faut se dépêcher."],
+    [0.75, "Les rivets grincent. Il faut se dépêcher."],
     [(180 - 80) / (200 - 80), "Cent quatre-vingts. Dix minutes, pas plus.", "GEO-23"], // à 180 m
   ],
   // Relance (GEO-25) quand le joueur n'avance plus : secondes de jeu sans énigme réussie
@@ -175,7 +175,7 @@ function ecranImplosion() {
   fin.setAttribute("role", "dialog");
   fin.setAttribute("aria-labelledby", "titre-implosion");
   fin.innerHTML = `
-    <h2 id="titre-implosion">La coque a cédé.</h2>
+    <h2 id="titre-implosion">Le sous-marin a implosé.</h2>
     <p>À ${PRESSION.profondeurEcrasement} mètres, l'eau a écrasé le K-850 en une fraction de seconde.
        Personne à bord n'a eu le temps de comprendre.</p>
     <button type="button" class="porte">Recommencer</button>`;

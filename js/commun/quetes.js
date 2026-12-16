@@ -23,7 +23,7 @@ import { parametres } from "./parametres.js";
 export const QUETES = [
   {
     id: "isoler",
-    titre: "Isoler la salle inondée",
+    titre: "Fermer à distance les dortoirs inondés",
     aide: "Salle des commandes : le panneau de commande des portes.",
     faite: (e) => e.portesFermees.includes("comp6") || Boolean(e.enigmes["porte-etanche"]),
   },
@@ -36,8 +36,8 @@ export const QUETES = [
   },
   {
     id: "radio",
-    titre: "Capter l'appel de détresse",
-    aide: "Poste central : la radio. Retiens bien le message.",
+    titre: "Capter le signal d'urgence",
+    aide: "Salle des radios : la radio. Retiens bien le message.",
     apres: ["couloir"],
     faite: (e) => Boolean(e.enigmes["radio-poste-central"]),
   },
@@ -51,7 +51,7 @@ export const QUETES = [
   {
     id: "casier",
     titre: "Ouvrir le casier du chef mécanicien",
-    aide: "Salle des machines. Son code : l'heure où tout s'est arrêté.",
+    aide: "Salle des machines. Son code : l'heure de l'impact.",
     apres: ["couloir"],
     faite: (e) => Boolean(e.enigmes["casier-chef"]),
   },
@@ -72,7 +72,7 @@ export const QUETES = [
   {
     id: "largage",
     titre: "Larguer une capsule de sauvetage",
-    aide: "Salle des capsules : le pupitre de largage. Le code vient de la radio.",
+    aide: "Salle des capsules : le tableau de largage. Le code vient de la radio.",
     apres: ["poutre", "pompes", "radio"],
     faite: (e) => Boolean(e.enigmes["largage-capsule"]),
   },

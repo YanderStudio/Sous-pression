@@ -69,7 +69,7 @@ function cric() {
 
 function casier() {
   if (enigmeReussie("casier-chef")) {
-    afficherMessage("Le casier est vide : j'ai le cric.");
+    afficherMessage("Le casier est vide : tu as déjà le cric.");
     return;
   }
   ouvrirEnigme("casier-chef", {
@@ -87,11 +87,11 @@ function casier() {
 // Interface : enigmes/interface-collecteur-pompes.html (voir enigmes/LISEZ-MOI.md)
 function collecteur() {
   if (enigmeReussie("pompes-collecteur")) {
-    afficherMessage("La salle des capsules est vidée.");
+    afficherMessage("La salle des capsules est vidée, il n'y a plus d'eau à l'intérieur.");
     return;
   }
   ouvrirEnigme("pompes-collecteur", {
     options: { power: enigmeReussie("batteries") ? 1 : 0 },
-    quandReussie: () => afficherMessage("La salle des capsules est vidée."),
+    quandReussie: () => afficherMessage("La salle des capsules est vidée, il n'y a plus d'eau à l'intérieur."),
   });
 }

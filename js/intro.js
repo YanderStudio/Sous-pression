@@ -13,9 +13,9 @@ import "./commun/panneau-parametres.js"; // bouton ⚙ ; classe "mouvements-redu
 const ECRANS = [
   { nom: "SYSTÈME", lignes: ["⚠ ALERTE — ALERTE ⚠"] },
   { nom: "SYSTÈME", lignes: ["Collision détectée.", "Dommages importants sur la coque."] },
-  { nom: "SYSTÈME", lignes: ["Infiltration d'eau en cours.", "Procédure d'évacuation d'urgence activée."] },
+  { nom: "SYSTÈME", lignes: ["Infiltration d'eau en cours dans les dortoirs.", "Procédure d'évacuation d'urgence activée."] },
   { nom: "SYSTÈME", lignes: ["Capsules de sauvetage larguées.", "Équipage évacué : 11 sur 12."] },
-  { nom: "SYSTÈME", lignes: ["Recherches interrompues."] },
+  { nom: "SYSTÈME", lignes: ["Corps du dernier membre de l'équipage introuvable.", "Recherches interrompues."] },
   { nom: "SYSTÈME", lignes: ["Systèmes principaux hors service.", "Passage en alimentation de secours."] },
   { nom: "SYSTÈME", lignes: ["⚠ ALERTE — ALERTE ⚠"] },
 ];

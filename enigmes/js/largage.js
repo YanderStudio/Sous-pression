@@ -81,7 +81,7 @@ dessiner("drips", `<ellipse cx="940" cy="270" rx="60" ry="22" fill="#000" opacit
     <text x="131" y="92" text-anchor="middle" font-style="italic" font-size="13" fill="#4a4338">de la capsule de sauvetage</text>
     <line x1="24" y1="104" x2="238" y2="104" stroke="${INK}" stroke-width="1.2"/>`);
   // consignes numérotées (une consigne peut tenir sur plusieurs lignes)
-  [["1.", "Fermer d'abord l'écoutille."],
+  [["1.", "Fermer l'écoutille."],
    ["2.", "Égaliser la pression avant", "de libérer les crochets."],
    ["3.", "La balise en quatrième."],
    ["4.", "Le largage en dernier."]].reduce((y, [n, ...lignes]) => {

@@ -115,7 +115,7 @@ function panneauPortes() {
       }
     },
     quandFermee: () => {
-      if (renoye) afficherMessage("L'eau de la salle inondée a de nouveau envahi le couloir : la porte est bloquée.");
+      if (renoye) afficherMessage("L'eau des dortoirs inondés a de nouveau envahi le couloir : la porte est bloquée.");
     },
   });
 }

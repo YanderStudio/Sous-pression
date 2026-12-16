@@ -22,7 +22,7 @@ const SCENE = {
     { objet: "Couloir_cloison2_porte", vers: "couloir-3.html" },
     { derriere: true, vers: "couloir-1.html" }, // retour vers la poupe, dans le dos de la caméra
     // Salle inondée : elle n'a pas de page, la porte reste fermée et affiche pourquoi
-    { objet: "Porte_comp6", vers: "salle-inondee.html", nom: "La salle inondée",
+    { objet: "Porte_comp6", vers: "salle-inondee.html", nom: "Les dortoirs inondés",
       verrou: () => "Salle condamnée : elle est envahie par l'eau. Impossible d'ouvrir cette porte." },
   ],
 };

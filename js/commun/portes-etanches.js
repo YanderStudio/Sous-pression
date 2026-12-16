@@ -19,7 +19,7 @@ const PORTE_DE_LA_SALLE = {
 };
 
 export const MESSAGE_PORTE_FERMEE =
-  "La porte est verrouillée. Elle a été fermée depuis le panneau de commande des portes.";
+  "La porte est verrouillée. Elle a été fermée depuis le panneau de commande.";
 
 export function portesFermees() {
   return lireEtat().portesFermees;

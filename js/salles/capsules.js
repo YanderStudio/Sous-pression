@@ -85,8 +85,8 @@ function afficherFin({ direct = false } = {}) {
   fin.setAttribute("aria-labelledby", "titre-fin");
   fin.innerHTML = `
     <h2 id="titre-fin">Adieu, K-850.</h2>
-    <p>La capsule remonte vers la surface. Derrière Geoffrey, le sous-marin disparaît dans le noir.</p>
-    <p>La coque aurait cédé ${minutes} min ${String(secondes).padStart(2, "0")} plus tard.</p>
+    <p>La capsule remonte. Derrière Geoffrey, le sous-marin disparaît dans le noir.</p>
+    <p>Le sous-marin aurait implosé ${minutes} min ${String(secondes).padStart(2, "0")} plus tard.</p>
     <button type="button" class="porte">Retour à l'accueil</button>`;
   // Retour à l'accueil : la page d'accueil (qui contient le jeu) est rechargée
   fin.querySelector("button").addEventListener("click", () => {

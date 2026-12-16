@@ -104,9 +104,9 @@ function creerPoutre(racine, THREE) {
 }
 
 function porteBloquee() {
-  if (!estUtilise("cric")) return "Une poutre effondrée bloque la porte des capsules.";
+  if (!estUtilise("cric")) return "Une poutre effondrée bloque la porte de la salle des capsules.";
   if (!enigmeReussie("pompes-collecteur")) {
-    return "La salle des capsules est inondée : impossible d'ouvrir. Il faudrait la vider avec les pompes de la salle des machines.";
+    return "La salle des capsules est inondée : impossible d'ouvrir. Il faudrait la vider avec les pompes principales de la salle des machines.";
   }
   return false; // poutre dégagée et salle vidée : la porte s'ouvre
 }
@@ -121,7 +121,7 @@ function souleverPoutre() {
   document.dispatchEvent(new Event("objets-change")); // la poutre n'est plus cliquable
   // Geoffrey force sur le cric (voix GEO-19), puis le récit
   direVoix("GEO-19", "Encore un peu… Passé.", { duree: 1.5 });
-  afficherMessage("Tu cales le cric sous la poutre et tu la soulèves : elle bascule sur le côté.", { duree: 3, aLaSuite: true });
+  afficherMessage("Tu cales le cric sous la poutre et la soulèves : elle bascule sur le côté.", { duree: 3, aLaSuite: true });
 
   vue.then(({ rendre }) => {
     const [x, y, z] = POUTRE.auSol.position, [rx, ry, rz] = POUTRE.auSol.rotation.map(rad);
