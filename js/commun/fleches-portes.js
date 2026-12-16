@@ -1,4 +1,5 @@
 // Flèches peintes au sol ou au mur qui pointent vers les portes de la salle.
+// Au repos : halo léger qui « respire », pour montrer qu'on peut passer par là.
 // Au survol : halo lumineux et nom de la salle de destination ; au clic : bruit de porte, fondu au
 // noir et bruits de pas, puis la salle derrière la porte.
 //
@@ -21,6 +22,10 @@
 //   distance : pour `derriere`, distance devant la caméra où peindre la flèche
 //   taille   : longueur de la flèche, en mètres
 //   decalage : [x, y, z] petit déplacement final, en mètres, pour ajuster à l'œil
+//   verrou   : fonction appelée au clic, avant de passer la porte. Elle renvoie :
+//              rien (ou false) = la porte s'ouvre ;
+//              un texte = la porte reste fermée et le texte s'affiche (js/commun/message.js) ;
+//              true = la porte reste fermée, la fonction s'occupe de tout (ex. js/salles/couloir-3.js)
 //
 // Pour régler les positions : ajouter ?fleches à l'adresse de la page (ex. couloir-2.html?fleches),
 // toutes les flèches sont alors allumées comme au survol et visibles même derrière un mur.
@@ -31,6 +36,8 @@ import * as THREE from "three";
 import { allerVers } from "./chargement.js";
 import { SALLES } from "./salles.js";
 import { parametres } from "./parametres.js";
+import { afficherMessage } from "./message.js";
+import { verrouPanneau } from "./portes-etanches.js";
 
 // ===== RÉGLAGES =====
 const STYLE = {
@@ -41,6 +48,8 @@ const STYLE = {
   eclatSurvol: 4,           // luminosité au survol
   halo: "#ffd27a",          // couleur du halo
   forceHalo: 0.9,           // intensité du halo au survol (0 à 1)
+  repos: 0.35,              // intensité du halo au repos, sans survol (0 = aucun)
+  vitesseRepos: 2.2,        // vitesse de la « respiration » du halo au repos
   tailleHalo: 2.2,          // taille du halo par rapport à la flèche
   vitesse: 8,               // vitesse d'apparition du halo
   taille: 0.8,              // longueur d'une flèche au sol, en mètres
@@ -204,6 +213,14 @@ function placer(config, racine, camera) {
   return visible(sol.position, camera) ? sol : auMur();
 }
 
+// Vrai si la porte est verrouillée (et affiche pourquoi) : d'abord le panneau de commande des portes
+// (porte fermée à distance, js/commun/portes-etanches.js), puis le verrou propre à la salle
+function fermee(config) {
+  const verrou = verrouPanneau(config.vers) || config.verrou?.();
+  if (typeof verrou === "string") afficherMessage(verrou);
+  return Boolean(verrou);
+}
+
 export function ajouterFleches({ scene, racine, camera, toile, portes }) {
   if (!portes?.length) return null;
   const geometrie = formeFleche();
@@ -257,10 +274,18 @@ export function ajouterFleches({ scene, racine, camera, toile, portes }) {
     // Lien de la page correspondant (pour le cacher et récupérer son texte)
     const lien = [...document.querySelectorAll("a.porte")]
       .find((a) => a.getAttribute("href") === config.vers);
-    if (lien) lien.dataset.fleche = "";
+    if (lien) {
+      lien.dataset.fleche = "";
+      // Porte verrouillée : le bouton clavier est bloqué comme la flèche
+      lien.addEventListener("click", (e) => {
+        if (!fermee(config)) return;
+        e.preventDefault();
+        e.stopPropagation(); // pas de passage (js/commun/chargement.js)
+      });
+    }
 
     fleches.push({
-      zone, peinture, lueur, niveau: 0,
+      config, zone, peinture, lueur, niveau: 0,
       url: new URL(config.vers, location.href).href,
       // Nom affiché au survol : celui de la salle de destination (js/commun/salles.js)
       nom: SALLES.find((salle) => `${salle.id}.html` === config.vers)?.nom ?? lien?.textContent.trim() ?? config.vers,
@@ -309,6 +334,7 @@ export function ajouterFleches({ scene, racine, camera, toile, portes }) {
     const f = chercher(e);
     if (!f) return;
     e.preventDefault(); // clic pris : n'allume pas la lampe torche (js/commun/lampe-torche.js)
+    if (fermee(f.config)) return;
     allerVers(f.url, { passage: true }); // bruit de porte + pas (js/commun/chargement.js)
   });
 
@@ -323,13 +349,15 @@ export function ajouterFleches({ scene, racine, camera, toile, portes }) {
     const dt = Math.min(0.1, t - avant);
     avant = t;
     let change = false;
+    const reduits = parametres().mouvementsReduits;
+    // Halo au repos : respire lentement (fixe en mouvements réduits)
+    const repos = STYLE.repos * (reduits ? 0.75 : 0.5 + 0.5 * Math.sin(t * STYLE.vitesseRepos));
     for (const f of fleches) {
       const but = f === survolee || toutAllumer ? 1 : 0;
-      if (but === 0 && f.niveau < 0.001) continue;
       f.niveau += (but - f.niveau) * Math.min(1, dt * STYLE.vitesse);
-      // Le halo « respire » doucement (sauf en mouvements réduits)
-      const pulsation = parametres().mouvementsReduits ? 1 : 0.85 + 0.15 * Math.sin(t * 5);
-      f.lueur.material.opacity = f.niveau * STYLE.forceHalo * pulsation;
+      // Au survol, le halo « respire » aussi, plus vite (sauf en mouvements réduits)
+      const pulsation = reduits ? 1 : 0.85 + 0.15 * Math.sin(t * 5);
+      f.lueur.material.opacity = f.niveau * STYLE.forceHalo * pulsation + (1 - f.niveau) * repos;
       f.peinture.color.copy(couleurBase).lerp(couleurSurvol, f.niveau);
       change = true;
     }

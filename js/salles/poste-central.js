@@ -1,5 +1,7 @@
 // Salle : Le poste central
-import { lireEtat, sauvegarderEtat } from "../commun/etat.js";
+import { lireEtat, enigmeReussie } from "../commun/etat.js";
+import { ouvrirEnigme } from "../commun/enigmes.js";
+import { afficherMessage } from "../commun/message.js";
 import { afficherSceneSalle } from "../commun/scene-salle.js";
 import { ECLAIRAGE_SECOURS } from "../commun/eclairage-secours.js";
 import { reprendreAmbiances } from "../commun/son.js";
@@ -18,6 +20,10 @@ const SCENE = {
   portes: [
     { objet: "Porte_central", vers: "couloir-1.html", sur: "porte" },
   ],
+  // Objets cliquables (voir js/commun/objets-cliquables.js)
+  objets: [
+    { objet: "S2_poste_radio", nom: "Poste radio", action: radio },
+  ],
 };
 
 // ====================
@@ -27,4 +33,14 @@ afficherSceneSalle(document.querySelector(".salle-vue"), SCENE);
 // Sons d'ambiance (alarme, bruit de fond) : ils continuent d'une salle à l'autre
 reprendreAmbiances();
 
-// À faire : objets cliquables, énigme, déblocage de la salle suivante
+// ===== ÉNIGME 2 : RADIO =====
+// Suivre la fréquence de détresse (500 kc/s) et décoder le Morse : le code de la capsule (418).
+// Interface : enigmes/interface-radio-morse.html (voir enigmes/LISEZ-MOI.md)
+function radio() {
+  if (enigmeReussie("radio-poste-central")) {
+    const { code } = lireEtat().enigmes["radio-poste-central"];
+    afficherMessage(`La flotte répète toujours le même message : ${code}.`);
+    return;
+  }
+  ouvrirEnigme("radio-poste-central");
+}

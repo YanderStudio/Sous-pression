@@ -1,5 +1,7 @@
 // Salle : La salle des batteries
-import { lireEtat, sauvegarderEtat } from "../commun/etat.js";
+import { enigmeReussie } from "../commun/etat.js";
+import { ouvrirEnigme } from "../commun/enigmes.js";
+import { afficherMessage } from "../commun/message.js";
 import { afficherSceneSalle } from "../commun/scene-salle.js";
 import { ECLAIRAGE_SECOURS } from "../commun/eclairage-secours.js";
 import { reprendreAmbiances } from "../commun/son.js";
@@ -18,6 +20,10 @@ const SCENE = {
   portes: [
     { objet: "Porte_batteries", vers: "couloir-1.html", sur: "porte" },
   ],
+  // Objets cliquables (voir js/commun/objets-cliquables.js)
+  objets: [
+    { objet: "S3_tableau_couplage", nom: "Tableau de couplage des batteries", action: tableau },
+  ],
 };
 
 // ====================
@@ -27,4 +33,16 @@ afficherSceneSalle(document.querySelector(".salle-vue"), SCENE);
 // Sons d'ambiance (alarme, bruit de fond) : ils continuent d'une salle à l'autre
 reprendreAmbiances();
 
-// À faire : objets cliquables, énigme, déblocage de la salle suivante
+// ===== ÉNIGME 3 : BATTERIES =====
+// Coupler des groupes pour obtenir 220 V pile, sans les bacs qui dégagent du chlore (1 + 2 + 6).
+// Réussie : les pompes de la salle des machines ont du courant (énigme 5).
+// Interface : enigmes/interface-batteries.html (voir enigmes/LISEZ-MOI.md)
+function tableau() {
+  if (enigmeReussie("batteries")) {
+    afficherMessage("Les batteries tournent : les pompes ont du courant.");
+    return;
+  }
+  ouvrirEnigme("batteries", {
+    quandReussie: () => afficherMessage("Le courant revient : les pompes de la salle des machines peuvent démarrer."),
+  });
+}

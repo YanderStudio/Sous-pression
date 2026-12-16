@@ -112,3 +112,60 @@
   transition: opacity .12s;
 }
 .fleche-bulle.visible { opacity: 1; }
+
+/* Message en bas de l'écran : porte verrouillée, objet trouvé… (js/commun/message.js) */
+.message-jeu {
+  font-family: var(--police-dialogue);
+  position: fixed;
+  left: 50%;
+  bottom: 4.5rem;
+  z-index: 60;
+  translate: -50% 0;
+  max-width: min(90vw, 640px);
+  padding: .6em 1em;
+  border: 1px solid rgba(230, 241, 245, .35);
+  border-radius: 6px;
+  background: rgba(11, 26, 36, .9);
+  color: #fff;
+  text-align: center;
+  line-height: 1.4;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .3s;
+}
+.message-jeu.visible { opacity: 1; }
+.message-jeu:empty { display: none; }
+
+/* Énigme ouverte par-dessus la scène (js/commun/enigmes.js) :
+   au-dessus de la carte, sous les boutons son / paramètres */
+.enigme-cadre {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+}
+.enigme-ouverte .message-jeu { z-index: 260; bottom: 1rem; }
+
+/* Fin du jeu (js/salles/capsules.js) */
+.fin-jeu {
+  position: fixed;
+  inset: 0;
+  z-index: 280;
+  display: grid;
+  place-content: center;
+  gap: 1.2rem;
+  padding: 2rem;
+  background: #000;
+  color: var(--texte);
+  text-align: center;
+  opacity: 0;
+  transition: opacity 2s;
+}
+.fin-jeu.visible { opacity: 1; }
+.fin-jeu h2 { font-size: clamp(1.6rem, 4vw, 2.6rem); }
+.fin-jeu p { max-width: 36em; line-height: 1.5; }
+.fin-jeu .porte { justify-self: center; cursor: pointer; font: inherit; }
+.mouvements-reduits .fin-jeu { transition: none; }

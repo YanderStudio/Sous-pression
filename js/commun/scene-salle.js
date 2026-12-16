@@ -26,6 +26,7 @@ import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { finChargement } from "./chargement.js";
 import { ajouterFleches } from "./fleches-portes.js";
+import { ajouterObjets } from "./objets-cliquables.js";
 import { ajouterLampeTorche } from "./lampe-torche.js";
 import { parametres, qualite, limiterImages } from "./parametres.js";
 
@@ -68,6 +69,10 @@ const PAR_DEFAUT = {
   clignotements: [],
   // Flèches vers les portes (voir js/commun/fleches-portes.js et js/salles/couloir-2.js)
   portes: [],
+  // Objets cliquables (énigmes…) : voir js/commun/objets-cliquables.js et js/salles/machines.js
+  objets: [],
+  // Objets de Blender à cacher au chargement (ex. le cric une fois ramassé)
+  caches: [],
   // Lampe torche : clic dans le vide = allumer / éteindre, elle éclaire vers la souris
   // (voir js/commun/lampe-torche.js)
   //   intensite : puissance (dépend de l'exposition : à régler à l'œil)
@@ -195,6 +200,9 @@ export async function afficherSceneSalle(conteneur, options) {
     lampeTorche: { ...PAR_DEFAUT.lampeTorche, ...options.lampeTorche },
   };
 
+  // On ne redessine que si quelque chose a bougé (économise la batterie)
+  let aRendre = true;
+
   // ---------- Rendu ----------
 
   // Paramètres du joueur : relus quand il les change en cours de partie (voir plus bas)
@@ -240,11 +248,28 @@ export async function afficherSceneSalle(conteneur, options) {
     camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.05, 1000);
     scene.add(camera);
   }
+  // Objets cachés (ramassés…)
+  function masquer(noms) {
+    for (const nom of [].concat(noms)) {
+      const objet = gltf.scene.getObjectByName(nom);
+      if (objet) objet.visible = false;
+      else console.warn(`Objet à cacher « ${nom} » introuvable dans le modèle`);
+    }
+    aRendre = true;
+  }
+  masquer(reglages.caches);
+
   scene.updateMatrixWorld(true);
 
   // Flèches au sol / au mur vers les portes (cliquables)
   const animerFleches = ajouterFleches({
     scene, racine: gltf.scene, camera, toile: renderer.domElement, portes: reglages.portes,
+  });
+
+  // Objets cliquables (après les flèches et avant la lampe : un clic pris par une flèche
+  // n'est pas pour eux, et un clic pris par eux n'allume pas la lampe)
+  const animerObjets = ajouterObjets({
+    racine: gltf.scene, camera, toile: renderer.domElement, objets: reglages.objets,
   });
 
   // Lampe torche du joueur (clic dans le vide)
@@ -275,8 +300,6 @@ export async function afficherSceneSalle(conteneur, options) {
   // Après OutputPass (couleurs finales) : sinon le tone mapping « écrase » l'assombrissement
   if (reglages.vignettage.active) composer.addPass(new ShaderPass(shaderVignettage(reglages.vignettage)));
 
-  // On ne redessine que si quelque chose a bougé (économise la batterie)
-  let aRendre = true;
 
   // ---------- Taille de l'écran ----------
 
@@ -337,6 +360,7 @@ export async function afficherSceneSalle(conteneur, options) {
     const t = performance.now() / 1000;
     if (animerFleches?.(t)) aRendre = true;
     if (animerLampe?.(t)) aRendre = true;
+    if (animerObjets?.(t)) aRendre = true;
 
     // Lampes qui clignotent : on redessine à chaque image
     if (clignotements.length && (!reduit || lampesAFixer)) {
@@ -372,5 +396,5 @@ export async function afficherSceneSalle(conteneur, options) {
   boucle();
   finChargement(); // première image dessinée : on enlève l'écran noir
 
-  return { scene, camera, renderer };
+  return { scene, camera, renderer, racine: gltf.scene, masquer };
 }

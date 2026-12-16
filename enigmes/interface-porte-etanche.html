@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Under Pressure – Porte étanche (salle des commandes)</title>
+<link rel="stylesheet" href="../css/polices.css">
+<style>
+  /* Polices : voir css/polices.css */
+  svg text{font-family:var(--police-enigme)}
+  svg text.manuscrit{font-family:var(--police-dialogue);font-style:italic}
+  svg text.chiffres{font-family:var(--police-dialogue)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:rgba(3,6,8,.82);
+    display:flex;align-items:center;justify-content:center;
+    user-select:none;-webkit-user-select:none;overflow:hidden;touch-action:none;
+  }
+  .wrap{
+    position:relative;
+    width:min(96vw,1100px,calc(90vh * 1.5625));
+    border-radius:10px;
+    box-shadow:0 0 0 5px #0c0d0c,0 0 0 9px #2d322d,0 30px 80px rgba(0,0,0,.85);
+  }
+  svg{display:block;width:100%;height:auto;border-radius:10px}
+  .close{
+    position:absolute;top:-20px;left:-20px;z-index:5;width:46px;height:46px;border-radius:50%;
+    border:3px solid #0d0d0d;
+    background:radial-gradient(circle at 35% 30%,#9aa197,#4e554c 60%,#2a2e29);
+    color:#e9e4d6;font:bold 24px/1 var(--police-enigme);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.7);
+  }
+  .close:hover{filter:brightness(1.2)}
+
+  .hot{cursor:pointer}
+  [tabindex]:focus{outline:none}
+  .ring{opacity:0;fill:none;stroke:#ffe3a8;stroke-width:3;stroke-dasharray:7 5}
+  [tabindex]:focus-visible .ring{opacity:1}
+
+  /* flux dans les tuyaux : eau = traits longs épais, air = petites bulles rondes (forme ≠ couleur seule) */
+  .flow{fill:none;stroke-linecap:round;stroke-linejoin:round;animation:flowMove .6s linear infinite}
+  .flow.water{stroke:#2d6f8e;stroke-width:8;stroke-dasharray:16 6;stroke-linecap:butt}
+  .flow.air{stroke:#eef7ff;stroke-width:5;stroke-dasharray:1 11;opacity:.95}
+  .flow.still{animation:none}
+  @keyframes flowMove{to{stroke-dashoffset:-44}}
+
+  .shake{animation:shake .45s linear 3}
+  @keyframes shake{
+    0%,100%{transform:translate(0,0)}25%{transform:translate(-3px,1px)}
+    50%{transform:translate(2px,-2px)}75%{transform:translate(-1px,2px)}
+  }
+
+  #subtitle{
+    position:absolute;left:50%;bottom:4%;transform:translateX(-50%);
+    max-width:80%;padding:.45em 1.1em;border-radius:4px;
+    background:rgba(0,0,0,.7);color:#efe6cf;text-align:center;
+    font:500 clamp(14px,1.9vw,20px)/1.35 var(--police-dialogue);
+    opacity:0;transition:opacity .25s;pointer-events:none;z-index:4;
+  }
+  #subtitle.show{opacity:1}
+
+  @media (prefers-reduced-motion: reduce){
+    .shake{animation:none}
+    .flow{animation:none}
+    #flicker{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+<button class="close" id="close" title="Fermer">✕</button>
+
+<svg id="scene" viewBox="0 0 1000 640" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="4"/>
+    <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.6 0 0 0 -.62"/>
+  </filter>
+  <filter id="stains" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".012 .03" numOctaves="4" seed="23"/>
+    <feColorMatrix values="0 0 0 0 .12  0 0 0 0 .08  0 0 0 0 .04  2.4 0 0 0 -1.2"/>
+  </filter>
+  <filter id="paperStain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="8"/>
+    <feColorMatrix values="0 0 0 0 .45  0 0 0 0 .33  0 0 0 0 .12  2 0 0 0 -1.05"/>
+  </filter>
+  <filter id="soft"><feGaussianBlur stdDeviation="4"/></filter>
+  <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="8"/></filter>
+
+  <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#4d5a4b"/><stop offset=".75" stop-color="#3a4539"/><stop offset="1" stop-color="#2b332a"/>
+  </linearGradient>
+  <radialGradient id="dialFace" cx="50%" cy="45%" r="60%">
+    <stop offset="0" stop-color="#fff4d6"/><stop offset=".7" stop-color="#efdfb5"/><stop offset="1" stop-color="#c7b27f"/>
+  </radialGradient>
+  <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#e4e5df"/><stop offset=".35" stop-color="#8c8e86"/><stop offset=".6" stop-color="#c9cbc3"/><stop offset="1" stop-color="#3a3b37"/>
+  </linearGradient>
+  <radialGradient id="lampLight" cx="50%" cy="-5%" r="85%">
+    <stop offset="0" stop-color="#ffe3a8" stop-opacity=".26"/><stop offset=".55" stop-color="#ffd890" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="vignette" cx="50%" cy="45%" r="75%">
+    <stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/>
+  </radialGradient>
+  <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ece6d4"/><stop offset="1" stop-color="#d3c9ad"/>
+  </linearGradient>
+  <!-- ajouts propres à cette interface -->
+  <linearGradient id="plate" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#b3b5a3"/><stop offset=".6" stop-color="#9c9f8c"/><stop offset="1" stop-color="#7f8371"/>
+  </linearGradient>
+  <linearGradient id="redWheel" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#e2513a"/><stop offset=".6" stop-color="#a5251a"/><stop offset="1" stop-color="#6e140c"/>
+  </linearGradient>
+  <radialGradient id="mushroom" cx="38%" cy="32%" r="70%">
+    <stop offset="0" stop-color="#f06a50"/><stop offset=".55" stop-color="#b3261a"/><stop offset="1" stop-color="#5a0f08"/>
+  </radialGradient>
+  <linearGradient id="door" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#55634f"/><stop offset=".5" stop-color="#46523f"/><stop offset="1" stop-color="#323b2f"/>
+  </linearGradient>
+  <linearGradient id="rust" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#7a3a12" stop-opacity=".8"/><stop offset="1" stop-color="#7a3a12" stop-opacity="0"/>
+  </linearGradient>
+  <clipPath id="sceneClip"><rect width="1000" height="640" rx="8"/></clipPath>
+  <clipPath id="sasClip"><rect x="617" y="292" width="116" height="76"/></clipPath>
+</defs>
+
+<g clip-path="url(#sceneClip)">
+  <!-- ========== CLOISON ========== -->
+  <rect width="1000" height="640" fill="url(#wall)"/>
+  <rect x="0" y="40" width="1000" height="5" fill="#252c24"/>
+  <rect x="0" y="45" width="1000" height="2" fill="#5d6a5a" opacity=".5"/>
+  <rect x="0" y="560" width="1000" height="80" fill="#151a14" opacity=".45"/>
+  <text x="40" y="626" font-weight="900" font-size="20" fill="#e9e4d6" opacity=".35" letter-spacing="4">ОТСЕК № 2</text>
+
+  <!-- ========== PLAQUE « ARRIVÉES D'EAU » ========== -->
+  <g transform="translate(30,80)">
+    <rect x="5" y="8" width="202" height="360" rx="8" fill="#000" opacity=".55" filter="url(#soft)"/>
+    <rect width="202" height="360" rx="8" fill="#b08d3e"/>
+    <rect width="202" height="360" rx="8" fill="#000" filter="url(#paperStain)" opacity=".55"/>
+    <rect width="202" height="360" rx="8" fill="#000" filter="url(#grain)" opacity=".2"/>
+    <rect x="7" y="7" width="188" height="346" rx="8" fill="none" stroke="#4a3a12" stroke-width="2"/>
+    <text x="101" y="34" text-anchor="middle" font-weight="bold" font-size="14" fill="#2a1f08" letter-spacing="2">TABLEAU</text>
+    <text x="101" y="53" text-anchor="middle" font-weight="bold" font-size="12" fill="#2a1f08" letter-spacing="1">ARRIVÉES D'EAU</text>
+    <line x1="20" y1="66" x2="182" y2="66" stroke="#2a1f08" stroke-width="1.5"/>
+    <g id="waterTable"></g>
+  </g>
+
+  <!-- ========== HORLOGE DE BORD CASSÉE (décor, arrêtée à 3 h 47) ========== -->
+  <g id="clock">
+    <circle cx="133" cy="514" r="54" fill="#000" opacity=".55" filter="url(#soft)" transform="translate(4,6)"/>
+    <circle cx="133" cy="514" r="52" fill="#9a9c94"/>
+    <circle cx="133" cy="514" r="45" fill="#121310"/>
+    <circle cx="133" cy="514" r="42" fill="url(#dialFace)"/>
+    <circle cx="133" cy="514" r="42" fill="#000" filter="url(#paperStain)" opacity=".5"/>
+    <g id="clockFace"></g>
+    <text x="133" y="534" text-anchor="middle" font-size="6" fill="#3a2a10" letter-spacing="1">ЧАСЫ МОРСК. 1931</text>
+    <!-- cadran abîmé (pas de verre) : émail écaillé + bosse ; l'aiguille des minutes est tordue (voir script) -->
+    <path d="M146 489 l7 -5 l6 3 l4 -2 l3 6 l-3 5 l2 5 l-6 3 l-5 -4 l-6 1 z" fill="#4d3f22" opacity=".85"/>
+    <path d="M150 492 l5 -3 l4 3 l1 5 l-4 3 l-5 -2 z" fill="#2a2620"/>
+    <path d="M100 520 q6 -3 10 2 q4 5 10 1" stroke="#3a2a10" stroke-width=".8" fill="none" opacity=".6"/>
+    <g id="clockHands"></g>
+    <circle cx="133" cy="514" r="3.5" fill="#1c1a18"/>
+  </g>
+
+  <!-- ========== SCHÉMA MNÉMONIQUE PEINT SUR TÔLE ========== -->
+  <rect x="261" y="64" width="495" height="490" rx="8" fill="#000" opacity=".55" filter="url(#soft)"/>
+  <rect x="255" y="58" width="495" height="490" rx="8" fill="url(#plate)"/>
+  <rect x="255" y="58" width="495" height="490" rx="8" fill="#000" filter="url(#paperStain)" opacity=".45"/>
+  <rect x="255" y="58" width="495" height="490" rx="8" fill="#000" filter="url(#grain)" opacity=".22"/>
+  <rect x="263" y="66" width="479" height="474" rx="8" fill="none" stroke="#1e201c" stroke-width="2"/>
+  <text x="502" y="90" text-anchor="middle" font-weight="bold" font-size="18" fill="#1e201c" letter-spacing="2">SCHÉMA DE PURGE DU COULOIR</text>
+  <text x="735" y="533" text-anchor="end" font-size="9" fill="#2a2c26" letter-spacing="1">ЧЕРТ. № 7-Ш · 1933 г.</text>
+  <g id="pipes"></g>
+  <g id="nodes"></g>
+  <g id="sasWater" clip-path="url(#sasClip)">
+    <rect id="sasFill" x="617" y="312" width="116" height="56" fill="#2d6f8e" opacity=".85"/>
+    <rect id="sasAir" x="617" y="292" width="116" height="76" fill="#eef7ff" opacity="0"/>
+  </g>
+  <g id="nodeLabels"></g>
+  <g id="flow"></g>
+  <g id="valves"></g>
+
+  <!-- ========== BOUTON « PURGER » ========== -->
+  <g id="purge" class="hot" tabindex="0" role="button" aria-label="Purger le couloir : PURGER" data-act="purge">
+    <rect x="286" y="556" width="194" height="76" fill="transparent"/>
+    <rect class="ring" x="288" y="558" width="190" height="72" rx="10"/>
+    <circle cx="330" cy="596" r="34" fill="#000" opacity=".55" filter="url(#soft)"/>
+    <circle cx="330" cy="594" r="32" fill="#b08d3e"/>
+    <circle cx="330" cy="594" r="32" fill="none" stroke="#3a2a08" stroke-width="2"/>
+    <g id="purgeCap">
+      <circle cx="330" cy="596" r="24" fill="#2a0805"/>
+      <circle cx="330" cy="592" r="24" fill="url(#mushroom)"/>
+    </g>
+    <rect x="372" y="578" width="100" height="32" rx="4" fill="#b08d3e"/>
+    <rect x="372" y="578" width="100" height="32" rx="4" fill="none" stroke="#3a2a08" stroke-width="1.5"/>
+    <text x="422" y="600" text-anchor="middle" font-weight="bold" font-size="15" fill="#2a1f08" letter-spacing="1.5">PURGER</text>
+  </g>
+
+  <!-- ruban adhésif : indice -->
+  <g transform="translate(512,574) rotate(-2)">
+    <rect width="220" height="32" fill="#d9cfa6" opacity=".93"/>
+    <path d="M0 0 l4 4 -4 4 4 4 -4 4 4 4 -4 4 4 4 M220 0 l-4 4 4 4 -4 4 4 4 -4 4 4 4 -4 4" stroke="#3a4539" stroke-width="2" fill="none"/>
+    <text x="110" y="21" text-anchor="middle" class="manuscrit" font-size="13" fill="#1c2a5a">l'air chasse l'eau</text>
+  </g>
+
+  <!-- ========== MANOMÈTRE DU SAS ========== -->
+  <rect x="864" y="226" width="12" height="40" fill="#2a2c28"/>
+  <rect x="866" y="226" width="3" height="40" fill="#6a6f66" opacity=".6"/>
+  <circle cx="874" cy="168" r="74" fill="#000" opacity=".55" filter="url(#soft)"/>
+  <circle cx="870" cy="162" r="72" fill="url(#chrome)"/>
+  <circle cx="870" cy="162" r="65" fill="#121310"/>
+  <circle cx="870" cy="162" r="61" fill="url(#dialFace)"/>
+  <circle cx="870" cy="162" r="61" fill="#000" filter="url(#paperStain)" opacity=".45"/>
+  <g id="gaugeTicks"></g>
+  <text x="870" y="198" text-anchor="middle" font-style="italic" font-size="11" fill="#3a2a10">kgf/cm²</text>
+  <text x="870" y="212" text-anchor="middle" font-weight="bold" font-size="8" fill="#3a2a10" letter-spacing="1">1932</text>
+  <g id="gaugeNeedle"><path d="M867 166 L870 112 L873 166 Z" fill="#141414"/></g>
+  <circle cx="870" cy="162" r="7" fill="#1c1a18"/><circle cx="868" cy="160" r="2.5" fill="#888"/>
+
+  <!-- ========== PORTE ÉTANCHE ========== -->
+  <rect x="796" y="270" width="168" height="336" rx="60" fill="#000" opacity=".55" filter="url(#soft)"/>
+  <rect x="784" y="262" width="172" height="340" rx="62" fill="#262c24"/>
+  <rect x="792" y="270" width="156" height="324" rx="56" fill="url(#door)"/>
+  <rect x="792" y="270" width="156" height="324" rx="56" fill="#000" filter="url(#stains)" opacity=".35"/>
+  <rect x="792" y="270" width="156" height="324" rx="56" fill="#000" filter="url(#grain)" opacity=".25"/>
+  <rect x="800" y="278" width="140" height="308" rx="50" fill="none" stroke="#1d221b" stroke-width="2"/>
+  <g id="doorDogs"></g>
+  <g id="doorWheel" class="hot" tabindex="0" role="button" aria-label="Volant de la porte étanche" data-act="door">
+    <circle cx="870" cy="444" r="74" fill="transparent"/>
+    <circle class="ring" cx="870" cy="444" r="76"/>
+    <circle cx="874" cy="450" r="66" fill="#000" opacity=".5" filter="url(#soft)"/>
+    <g id="doorRot"></g>
+  </g>
+
+  <!-- ========== ÉCLAIRAGE & SALETÉ ========== -->
+  <rect width="1000" height="640" fill="#000" filter="url(#stains)" opacity=".25" pointer-events="none"/>
+  <rect width="1000" height="640" fill="#000" filter="url(#grain)" opacity=".2" pointer-events="none"/>
+  <rect width="1000" height="640" fill="url(#lampLight)" pointer-events="none"/>
+  <rect width="1000" height="640" fill="url(#vignette)" pointer-events="none"/>
+  <rect id="flicker" width="1000" height="640" fill="#000" opacity="0" pointer-events="none"/>
+</g>
+</svg>
+<div id="subtitle" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+/* =========================================================
+   CONFIGURATION
+   taskId  : identifiant envoyé au jeu (taskComplete / taskClose / taskLine)
+   flooded : compartiments inondés → pilote la plaque « ARRIVÉES D'EAU »
+             (voyant allumé + « EAU ≈ » ; sinon voyant éteint + « SEC »)
+   sound   : sons Web Audio on/off
+
+   SOLUTION : В1 + В2 ouvertes, В3 В4 В5 fermées.
+     air = (В1 && В2) || (В4 && В5)
+     eau = (В3 && В1 && В2) || В5
+       – В3 ouverte : le ballast 2 (inondé) remonte vers А quand А→sas est ouvert
+       – В5 ouverte : l'eau de la cale (inondée) passe par Б vers le sas
+     Piège : passer par В4+В5 (côté cale), ou laisser В3 ouverte.
+   ========================================================= */
+const CONFIG = {
+  taskId: "porte-etanche",
+  compartments: ["BALLAST 1", "BALLAST 2", "CALE", "COULOIR"],
+  flooded: ["BALLAST 2", "CALE", "COULOIR"],
+  startPressure: 5.2,   // kgf/cm² dans le sas à l'ouverture (au-delà du trait rouge)
+  redLine: 4,           // trait rouge du manomètre
+  donePressure: 1,      // pression une fois le sas équilibré
+  // Porte de la salle inondée (compartiment 6) fermée depuis le panneau de commande des portes ?
+  // Si elle est ouverte, la purge marche… puis l'eau revient aussitôt par cette salle.
+  sealed: true,
+  sound: true
+};
+// Réglages du jeu (Sous-Pression) : ?son=0 coupe le son de l'interface,
+// ?etanche=0 / ?etanche=1 : salle inondée ouverte / fermée
+{
+  const q = new URLSearchParams(location.search);
+  if (q.get("son") === "0") CONFIG.sound = false;
+  if (q.get("etanche") === "0" || q.get("etanche") === "1") CONFIG.sealed = q.get("etanche") === "1";
+}
+
+const NS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function txt(parent, s, attrs) { const t = el("text", attrs, parent); t.textContent = s; return t; }
+function polar(cx, cy, r, deg) { const a = (deg - 90) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }
+const REDUCE = (new URLSearchParams(location.search).get("reduit") === "1" || matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+/* ---------- Logique (fonction pure) ---------- */
+// v = [В1, В2, В3, В4, В5] (true = ouverte) → "water" | "none" | "air"
+function evaluate(v) {
+  const [v1, v2, v3, v4, v5] = v;
+  if ((v3 && v1 && v2) || v5) return "water";
+  if ((v1 && v2) || (v4 && v5)) return "air";
+  return "none";
+}
+
+/* ---------- Décor : cloison ---------- */
+
+
+/* ---------- Plaque des voies d'eau ---------- */
+const wt = $("waterTable");
+CONFIG.compartments.forEach((name, i) => {
+  const y = 104 + i * 64, wet = CONFIG.flooded.includes(name);
+  txt(wt, name, { x: 20, y, "font-weight": "bold", "font-size": 14, fill: "#2a1f08" });
+  txt(wt, wet ? "EAU ≈" : "SEC", { x: 20, y: y + 22, "font-weight": "bold", "font-size": 13, fill: wet ? "#0e2f40" : "#4a3a12", "letter-spacing": 2 });
+  // voyant : allumé + vagues = eau ; éteint + trait = sec
+  el("circle", { cx: 160, cy: y + 4, r: 17, fill: "url(#chrome)" }, wt);
+  el("circle", { cx: 160, cy: y + 4, r: 12, fill: wet ? "#7fd8ef" : "#2a2e2a" }, wt);
+  if (wet) {
+    el("path", { d: `M151 ${y + 1} q2.25 -3 4.5 0 t4.5 0 t4.5 0 t4.5 0 M151 ${y + 7} q2.25 -3 4.5 0 t4.5 0 t4.5 0 t4.5 0`, stroke: "#0e2f40", "stroke-width": 1.8, fill: "none" }, wt);
+  } else {
+    el("line", { x1: 153, y1: y + 4, x2: 167, y2: y + 4, stroke: "#8a8a80", "stroke-width": 2.4, "stroke-linecap": "round" }, wt);
+  }
+  if (i < CONFIG.compartments.length - 1) el("line", { x1: 20, y1: y + 36, x2: 182, y2: y + 36, stroke: "#4a3a12", "stroke-width": .8, opacity: .6 }, wt);
+});
+
+/* ---------- Horloge cassée ---------- */
+const cf = $("clockFace");
+for (let i = 0; i < 60; i++) {
+  const [x1, y1] = polar(133, 514, 40, i * 6), [x2, y2] = polar(133, 514, i % 5 ? 37.5 : 34, i * 6);
+  el("line", { x1, y1, x2, y2, stroke: "#1f1a10", "stroke-width": i % 5 ? .7 : 1.8 }, cf);
+}
+[[12, 0], [3, 90], [6, 180], [9, 270]].forEach(([n, d]) => {
+  const [x, y] = polar(133, 514, 27, d);
+  txt(cf, n, { x, y: y + 4.5, "text-anchor": "middle", "font-weight": "bold", "font-size": 12, fill: "#1f1a10" });
+});
+{ const ch = $("clockHands");
+  el("path", { d: "M131 518 L133 492 L135 518 Z", fill: "#141414", transform: `rotate(${(3 + 47 / 60) * 30} 133 514)` }, ch);
+  el("path", { d: "M132 519 L132.6 494 L138 482 L133.6 494 L134 519 Z", fill: "#141414", transform: `rotate(${47 * 6} 133 514)` }, ch); }
+
+/* ---------- Schéma : tuyaux, nœuds ---------- */
+// segments orientés de la source vers la destination (sens du flux animé)
+const SEG = {
+  s1: "M335 290 V245 H500",   // salle → В1 → А
+  s2: "M500 245 H675 V290",   // А → В2 → sas
+  s3: "M500 148 V245",        // ballast 2 → В3 → А
+  s4: "M335 370 V415 H500",   // salle → В4 → Б
+  s5: "M500 415 H675 V370",   // Б → В5 → sas
+  s6: "M500 470 V415"         // cale → Б (sans vanne)
+};
+const pipes = $("pipes");
+Object.values(SEG).forEach(d => {
+  el("path", { d, stroke: "#1e201c", "stroke-width": 12, fill: "none", "stroke-linejoin": "round" }, pipes);
+  el("path", { d, stroke: "#4a4d45", "stroke-width": 4, fill: "none", "stroke-linejoin": "round", opacity: .7, transform: "translate(-1,-1.5)" }, pipes);
+});
+[[500, 245, "A", 516, 268], [500, 415, "B", 516, 404]].forEach(([x, y, l, lx, ly]) => {
+  el("circle", { cx: x, cy: y, r: 11, fill: "#1e201c" }, pipes);
+  el("circle", { cx: x, cy: y, r: 5, fill: "#d8d2bc" }, pipes);
+  txt(pipes, l, { x: lx, y: ly, "font-weight": "bold", "font-size": 17, fill: "#1e201c" });
+});
+const nodes = $("nodes"), nodeLabels = $("nodeLabels");
+/* Eau dans la case COULOIR : le couloir est inondé au départ (EAU_COULOIR), plein = 76, vide = 0 */
+const EAU_COULOIR = 56;
+function eauCouloir(h) { const f = $("sasFill"); f.setAttribute("y", 368 - h); f.setAttribute("height", h); }
+function nodeBox(x, y, w, h, lines, sizes) {
+  el("rect", { x, y, width: w, height: h, rx: 3, fill: "#d8d2bc", stroke: "#1e201c", "stroke-width": 3 }, nodes);
+  const cy = y + h / 2 - (lines.length - 1) * 8;
+  lines.forEach((s, i) => txt(nodeLabels, s, { x: x + w / 2, y: cy + i * 16 + 5, "text-anchor": "middle", "font-weight": "bold", "font-size": sizes[i], fill: "#1e201c", "letter-spacing": 1 }));
+}
+nodeBox(275, 290, 120, 80, ["RÉSERVE", "AIR HP"], [15, 15]);
+nodeBox(615, 290, 120, 80, ["COULOIR"], [17]);
+nodeBox(440, 106, 120, 42, ["BALLAST 2"], [15]);
+nodeBox(440, 470, 120, 40, ["CALE"], [15]);
+
+/* ---------- Vannes à volant ---------- */
+const VALVES = [ // [x, y, tuyau vertical ?]
+  [418, 245, false], [590, 245, false], [500, 196, true], [418, 415, false], [590, 415, false]
+];
+const open = [false, false, false, false, false], valveAng = [0, 0, 0, 0, 0], valveRot = [], valveState = [], valveNode = [];
+VALVES.forEach(([x, y, vert], i) => {
+  const g = el("g", { class: "hot", tabindex: 0, role: "button", "data-act": "v" + i }, $("valves"));
+  el("circle", { cx: x, cy: y, r: 36, fill: "transparent" }, g);
+  el("circle", { class: "ring", cx: x, cy: y, r: 38 }, g);
+  el("rect", { x: x - 15, y: y - 15, width: 30, height: 30, rx: 4, fill: "#2a2c28", stroke: "#111" }, g);
+  // repères peints : F en haut (fermé), O à droite (ouvert) — la poignée blanche pointe vers l'un ou l'autre
+  txt(g, "F", { x, y: y - 29, "text-anchor": "middle", "font-weight": "bold", "font-size": 10, fill: "#1e201c" });
+  txt(g, "O", { x: x + 34, y: y + 4, "text-anchor": "middle", "font-weight": "bold", "font-size": 10, fill: "#1e201c" });
+  el("circle", { cx: x + 2, cy: y + 3, r: 24, fill: "#000", opacity: .45, filter: "url(#soft)" }, g);
+  const rot = el("g", {}, g);
+  el("circle", { cx: x, cy: y, r: 21, fill: "none", stroke: "#4a0c06", "stroke-width": 9 }, rot);
+  el("circle", { cx: x, cy: y, r: 21, fill: "none", stroke: "url(#redWheel)", "stroke-width": 6 }, rot);
+  [60, 180, 300].forEach(d => { const [sx, sy] = polar(x, y, 19, d); el("line", { x1: x, y1: y, x2: sx, y2: sy, stroke: "#8e1c12", "stroke-width": 4, "stroke-linecap": "round" }, rot); });
+  el("circle", { cx: x, cy: y, r: 6.5, fill: "#6e140c", stroke: "#2a0805" }, rot);
+  el("circle", { cx: x - 1.5, cy: y - 1.5, r: 2, fill: "#f08a70", opacity: .6 }, rot);
+  txt(g, "V" + (i + 1), vert
+    ? { x: x - 30, y: y + 6, "text-anchor": "end", "font-weight": "bold", "font-size": 17, fill: "#1e201c" }
+    : { x: x - 30, y: y - 14, "text-anchor": "end", "font-weight": "bold", "font-size": 17, fill: "#1e201c" });
+  const sx = vert ? x + 44 : x - 28, sy = vert ? y - 9 : y + 31;
+  const box = el("rect", { x: sx, y: sy, width: 56, height: 17, rx: 4 }, g);
+  const t = txt(g, "", { x: sx + 28, y: sy + 12.5, "text-anchor": "middle", "font-weight": "bold", "font-size": 10, "letter-spacing": .5 });
+  valveRot.push(rot); valveState.push([box, t]); valveNode.push(g);
+  drawValve(i);
+});
+function drawValve(i) {
+  const [x, y] = VALVES[i];
+  valveRot[i].setAttribute("transform", `rotate(${valveAng[i]} ${x} ${y})`);
+  const [box, t] = valveState[i];
+  box.setAttribute("fill", open[i] ? "#ece6d4" : "#1e201c");
+  box.setAttribute("stroke", "#1e201c");
+  t.setAttribute("fill", open[i] ? "#1e201c" : "#ece6d4");
+  t.textContent = open[i] ? "OUVERT" : "FERMÉ";
+  valveNode[i].setAttribute("aria-label", `Vanne V${i + 1} : ${open[i] ? "ouverte" : "fermée"}`);
+}
+
+/* ---------- Manomètre ---------- */
+const G = { cx: 870, cy: 162, a0: -135, a1: 135, max: 6 };
+const pToDeg = p => G.a0 + (G.a1 - G.a0) * p / G.max;
+const gt = $("gaugeTicks");
+{ // arc rouge au-delà du trait
+  const [ax, ay] = polar(G.cx, G.cy, 52, pToDeg(CONFIG.redLine)), [bx, by] = polar(G.cx, G.cy, 52, G.a1);
+  el("path", { d: `M${ax} ${ay} A52 52 0 0 1 ${bx} ${by}`, stroke: "#b3170c", "stroke-width": 5, fill: "none", opacity: .8 }, gt);
+}
+for (let p = 0; p <= G.max; p += .5) {
+  const d = pToDeg(p), major = p % 1 === 0;
+  const [x1, y1] = polar(G.cx, G.cy, 56, d), [x2, y2] = polar(G.cx, G.cy, major ? 46 : 51, d);
+  el("line", { x1, y1, x2, y2, stroke: "#1f1a10", "stroke-width": major ? 2.2 : 1 }, gt);
+  if (major) { const [tx, ty] = polar(G.cx, G.cy, 37, d); txt(gt, p, { x: tx, y: ty + 4.5, "text-anchor": "middle", "font-weight": "bold", "font-size": 13, fill: "#1f1a10" }); }
+}
+{ // trait rouge peint
+  const [x1, y1] = polar(G.cx, G.cy, 60, pToDeg(CONFIG.redLine)), [x2, y2] = polar(G.cx, G.cy, 42, pToDeg(CONFIG.redLine));
+  el("line", { x1, y1, x2, y2, stroke: "#c4150a", "stroke-width": 4, "stroke-linecap": "round" }, gt);
+}
+
+/* ---------- Porte : verrous + volant ---------- */
+const dogs = $("doorDogs");
+[[788, 330], [788, 530], [952, 330], [952, 530]].forEach(([x, y]) => {
+  el("rect", { x: x - 10, y: y - 14, width: 20, height: 28, rx: 4, fill: "#2a2c28", stroke: "#111" }, dogs);
+  el("rect", { x: x - 4, y: y - 20, width: 8, height: 40, rx: 3, fill: "url(#chrome)", opacity: .7 }, dogs);
+});
+const dr = $("doorRot");
+el("circle", { cx: 870, cy: 444, r: 60, fill: "none", stroke: "#1a1c18", "stroke-width": 14 }, dr);
+el("circle", { cx: 870, cy: 444, r: 60, fill: "none", stroke: "#9a9c94", "stroke-width": 9 }, dr);
+for (let d = 0; d < 360; d += 60) {
+  const [x, y] = polar(870, 444, 56, d);
+  el("line", { x1: 870, y1: 444, x2: x, y2: y, stroke: "#1a1c18", "stroke-width": 9, "stroke-linecap": "round" }, dr);
+  el("line", { x1: 870, y1: 444, x2: x, y2: y, stroke: "#7c7f76", "stroke-width": 4, "stroke-linecap": "round" }, dr);
+  const [kx, ky] = polar(870, 444, 60, d + 30);
+  el("circle", { cx: kx, cy: ky, r: 4, fill: "#2a2c28" }, dr);
+}
+el("circle", { cx: 870, cy: 444, r: 16, fill: "#9a9c94", stroke: "#111", "stroke-width": 2 }, dr);
+el("circle", { cx: 870, cy: 444, r: 6, fill: "#2a2c28" }, dr);
+
+/* ---------- Sous-titres & messages ---------- */
+function post(msg) {
+  window.dispatchEvent(new CustomEvent(msg.type, { detail: msg }));
+  if (window.parent !== window) window.parent.postMessage(msg, "*");
+}
+let subTimer;
+function say(id, text) {
+  const s = $("subtitle");
+  s.textContent = text; s.classList.add("show");
+  clearTimeout(subTimer); subTimer = setTimeout(() => s.classList.remove("show"), 3500);
+  post({ type: "taskLine", id: CONFIG.taskId, line: id });
+}
+let completed = false;
+function complete() {
+  if (completed) return;
+  completed = true;
+  post({ type: "taskComplete", id: CONFIG.taskId, valves: open.slice() });
+}
+$("close").addEventListener("click", () => {
+  stopAudio();
+  post({ type: "taskClose", id: CONFIG.taskId });
+});
+
+/* ---------- Audio (Web Audio, aucun fichier) ---------- */
+let ac, master, noiseBuf;
+function startAudio() {
+  if (!CONFIG.sound || ac) return;
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  master = ac.createGain(); master.gain.value = .8; master.connect(ac.destination);
+  const len = ac.sampleRate * 2; noiseBuf = ac.createBuffer(1, len, ac.sampleRate);
+  const d = noiseBuf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  // ambiance : ronflement 50 Hz + grondement sourd de la coque
+  const hum = ac.createOscillator(), hg = ac.createGain(); hum.frequency.value = 50; hg.gain.value = .015;
+  hum.connect(hg).connect(master); hum.start();
+  const rb = noise(1e6, "lowpass", 140, .7); rb.g.gain.value = .07;
+}
+function stopAudio() { if (ac) { ac.close(); ac = null; } }
+function noise(dur, type, freq, q, t = ac.currentTime) {
+  const src = ac.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+  const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+  const g = ac.createGain(); g.gain.value = 0;
+  src.connect(f).connect(g).connect(master); src.start(t); src.stop(t + dur);
+  return { src, f, g };
+}
+function tone(type, f0, f1, dur, vol, t = ac.currentTime) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+  o.connect(g).connect(master); o.start(t); o.stop(t + dur + .02);
+  return { o, g };
+}
+function sndValve() {           // grincement court + toc métallique
+  if (!ac) return; const t = ac.currentTime;
+  const n = noise(.3, "bandpass", 900 + Math.random() * 500, 4, t);
+  n.g.gain.setValueAtTime(.0001, t); n.g.gain.linearRampToValueAtTime(.35, t + .05); n.g.gain.exponentialRampToValueAtTime(.001, t + .28);
+  tone("square", 90, 60, .12, .12, t + .2);
+}
+function sndClunk() {           // coup sourd (bouton, verrou)
+  if (!ac) return; const t = ac.currentTime;
+  const n = noise(.25, "bandpass", 300, 1.2, t);
+  n.g.gain.setValueAtTime(.6, t); n.g.gain.exponentialRampToValueAtTime(.001, t + .22);
+  tone("square", 70, 40, .2, .2, t);
+}
+function sndGargle() {          // gargouillis : bruit grave modulé + bulles
+  if (!ac) return; const t = ac.currentTime;
+  const n = noise(2.6, "lowpass", 520, 2, t);
+  const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 7; lg.gain.value = .22;
+  lfo.connect(lg).connect(n.g.gain); lfo.start(t); lfo.stop(t + 2.6);
+  n.g.gain.setValueAtTime(.25, t); n.g.gain.linearRampToValueAtTime(.3, t + 2); n.g.gain.linearRampToValueAtTime(0, t + 2.6);
+  for (let i = 0; i < 18; i++) tone("sine", 180 + Math.random() * 150, 500 + Math.random() * 500, .06, .12, t + Math.random() * 2.3);
+}
+function sndHissDie() {         // sifflement qui s'éteint
+  if (!ac) return; const t = ac.currentTime;
+  const n = noise(1.8, "highpass", 3000, .7, t);
+  n.g.gain.setValueAtTime(.22, t); n.g.gain.exponentialRampToValueAtTime(.001, t + 1.7);
+  n.f.frequency.setValueAtTime(3000, t); n.f.frequency.exponentialRampToValueAtTime(1200, t + 1.7);
+}
+function sndPressure() {        // gros sifflement de pression qui retombe
+  if (!ac) return; const t = ac.currentTime;
+  const n = noise(2.4, "highpass", 2200, .6, t);
+  n.g.gain.setValueAtTime(.0001, t); n.g.gain.linearRampToValueAtTime(.32, t + .1); n.g.gain.setValueAtTime(.32, t + .9); n.g.gain.exponentialRampToValueAtTime(.001, t + 2.3);
+}
+function sndCreak() {           // grincement du volant bloqué
+  if (!ac) return; const t = ac.currentTime;
+  const o = ac.createOscillator(), lfo = ac.createOscillator(), lg = ac.createGain(), bp = ac.createBiquadFilter(), g = ac.createGain();
+  o.type = "sawtooth"; o.frequency.value = 120; lfo.frequency.value = 11; lg.gain.value = 30;
+  lfo.connect(lg).connect(o.frequency);
+  bp.type = "bandpass"; bp.frequency.value = 800; bp.Q.value = 5;
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.3, t + .1); g.gain.exponentialRampToValueAtTime(.001, t + .8);
+  o.connect(bp).connect(g).connect(master); o.start(t); lfo.start(t); o.stop(t + .85); lfo.stop(t + .85);
+  tone("square", 60, 45, .15, .15, t + .65);
+}
+document.addEventListener("pointerdown", startAudio);
+document.addEventListener("keydown", startAudio);
+
+/* ---------- Animation ---------- */
+function tween(ms, fn) {
+  return new Promise(res => {
+    const t0 = performance.now();
+    (function f(n) { const k = Math.min(1, (n - t0) / ms); fn(k); k < 1 ? requestAnimationFrame(f) : res(); })(t0);
+  });
+}
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+function showFlow(ids, kind) { ids.forEach(id => el("path", { d: SEG[id], class: "flow " + kind }, $("flow"))); }
+function clearFlow() { $("flow").replaceChildren(); }
+
+/* ---------- État & interactions ---------- */
+let busy = false, pressure = CONFIG.startPressure, doorAng = 0;
+
+function toggleValve(i) {
+  if (busy || completed) return;
+  open[i] = !open[i];
+  const from = valveAng[i], to = open[i] ? 90 : 0;
+  sndValve();
+  drawValve(i);
+  tween(260, k => { valveAng[i] = from + (to - from) * ease(k); drawValve(i); });
+}
+function resetValves() {
+  open.fill(false);
+  const from = valveAng.slice();
+  if (from.some(a => a)) sndValve();
+  return tween(400, k => { from.forEach((a, i) => { valveAng[i] = a * (1 - ease(k)); drawValve(i); }); });
+}
+
+async function purge() {
+  if (busy || completed) return;
+  busy = true;
+  sndClunk();
+  const cap = $("purgeCap");
+  cap.setAttribute("transform", "translate(0,3)"); setTimeout(() => cap.removeAttribute("transform"), 180);
+  const result = evaluate(open);
+
+  if (result === "water") {
+    const w = [];
+    if (open[2] && open[0] && open[1]) w.push("s3", "s2");
+    if (open[4]) w.push("s6", "s5");
+    showFlow(w, "water");
+    sndGargle();
+    $("scene").classList.add("shake");
+    say("GEO-04", "De l'eau ! Pas par là… Il faut de l'air pour chasser l'eau.");
+    await tween(2200, k => eauCouloir(EAU_COULOIR + (76 - EAU_COULOIR) * ease(k)));
+    await wait(500);
+    $("scene").classList.remove("shake");
+    clearFlow();
+    await Promise.all([resetValves(), tween(600, k => eauCouloir(76 - (76 - EAU_COULOIR) * k))]);
+    busy = false;
+
+  } else if (result === "none") {
+    const a = [];
+    if (open[0]) a.push("s1");
+    if (open[3]) a.push("s4");
+    showFlow(a, "air");
+    sndHissDie();
+    say("GEO-05", "Rien ne passe. Il faut un chemin jusqu'au couloir.");
+    await tween(1600, k => $("flow").setAttribute("opacity", 1 - k));
+    clearFlow(); $("flow").removeAttribute("opacity");
+    await resetValves();
+    busy = false;
+
+  } else if (!CONFIG.sealed) { // air sans eau… mais la salle inondée est ouverte : l'eau revient
+    showFlow(open[0] && open[1] ? ["s1", "s2"] : ["s4", "s5"], "air");
+    sndPressure();
+    const air = $("sasAir");
+    await tween(700, k => air.setAttribute("opacity", .35 * k));
+    say("GEO-06", "L'aiguille retombe… Ça tourne !");
+    const p0 = pressure;
+    await tween(1400, k => { pressure = p0 + (2.4 - p0) * ease(k); eauCouloir(EAU_COULOIR * (1 - ease(k))); });
+    // L'eau de la salle inondée (porte restée ouverte) envahit de nouveau le couloir
+    clearFlow();
+    showFlow(["s2", "s5"], "water");
+    sndGargle();
+    $("scene").classList.add("shake");
+    say("GEO-08", "Non… l'eau revient ! Elle arrive par la salle inondée, sa porte est restée ouverte.");
+    const p1 = pressure;
+    await tween(2200, k => {
+      eauCouloir(76 * ease(k));
+      air.setAttribute("opacity", .35 * (1 - k));
+      pressure = p1 + (CONFIG.startPressure - p1) * ease(k);
+    });
+    await wait(1200);
+    $("scene").classList.remove("shake");
+    clearFlow();
+    await Promise.all([resetValves(), tween(600, k => eauCouloir(76 - (76 - EAU_COULOIR) * k))]);
+    busy = false;
+
+  } else { // air sans eau : réussite (busy reste vrai → interface figée)
+    showFlow(open[0] && open[1] ? ["s1", "s2"] : ["s4", "s5"], "air");
+    sndPressure();
+    const air = $("sasAir");
+    await tween(700, k => air.setAttribute("opacity", .35 * k));
+    say("GEO-06", "L'aiguille retombe… Ça tourne !");
+    const p0 = pressure;
+    await tween(1800, k => { pressure = p0 + (CONFIG.donePressure - p0) * ease(k); eauCouloir(EAU_COULOIR * (1 - ease(k))); });
+    sndClunk();
+    await tween(2000, k => { doorAng = 540 * ease(k); $("doorRot").setAttribute("transform", `rotate(${doorAng} 870 444)`); });
+    sndClunk();
+    document.querySelectorAll(".flow").forEach(f => f.classList.add("still"));
+    complete();
+  }
+}
+
+async function doorClick() {
+  if (busy || completed) return;
+  busy = true;
+  sndCreak();
+  say("GEO-03", "Il ne bouge pas. L'eau du couloir pousse dessus.");
+  const r = $("doorRot");
+  await tween(700, k => r.setAttribute("transform", `rotate(${Math.sin(k * Math.PI * 3) * 5 * (1 - k)} 870 444)`));
+  r.removeAttribute("transform");
+  busy = false;
+}
+
+function act(name) {
+  if (name === "purge") purge();
+  else if (name === "door") doorClick();
+  else if (name && name[0] === "v") toggleValve(+name.slice(1));
+}
+document.querySelectorAll("[data-act]").forEach(n => n.addEventListener("click", () => { startAudio(); act(n.getAttribute("data-act")); }));
+const focusables = [...valveNode, $("purge"), $("doorWheel")];
+document.addEventListener("keydown", e => {
+  if (e.key >= "1" && e.key <= "5") { toggleValve(+e.key - 1); return; }
+  const cur = document.activeElement;
+  if ((e.key === "Enter" || e.key === " ") && cur && cur.getAttribute && cur.getAttribute("data-act")) {
+    e.preventDefault(); act(cur.getAttribute("data-act")); return;
+  }
+  const dir = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+  if (dir) {
+    e.preventDefault();
+    const i = focusables.indexOf(cur);
+    focusables[(i < 0 ? 0 : i + dir + focusables.length) % focusables.length].focus();
+  }
+});
+
+/* ---------- Boucle : aiguille + grésillement ---------- */
+const needle = $("gaugeNeedle"), flick = $("flicker");
+let nextFlicker = 3000;
+function loop(now) {
+  const jitter = (REDUCE || completed) ? 0 : (Math.sin(now / 90) + Math.sin(now / 37)) * .03 * pressure / CONFIG.startPressure;
+  needle.setAttribute("transform", `rotate(${pToDeg(pressure + jitter)} ${G.cx} ${G.cy})`);
+  if (!REDUCE && now > nextFlicker) {
+    flick.setAttribute("opacity", .35);
+    setTimeout(() => flick.setAttribute("opacity", 0), 60);
+    setTimeout(() => flick.setAttribute("opacity", .2), 110);
+    setTimeout(() => flick.setAttribute("opacity", 0), 160);
+    nextFlicker = now + 4000 + Math.random() * 7000;
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ---------- Auto-vérification de la logique (sans effet visible) ---------- */
+console.assert(evaluate([true, true, false, false, false]) === "air", "solution В1+В2");
+console.assert(evaluate([false, false, false, true, true]) === "water", "piège В4+В5 (cale)");
+console.assert(evaluate([true, true, true, false, false]) === "water", "piège В3 laissée ouverte");
+console.assert(evaluate([false, false, false, false, false]) === "none", "tout fermé");
+console.assert(evaluate([true, false, true, true, false]) === "none", "pas de chemin");
+console.assert(evaluate([false, false, false, false, true]) === "water", "В5 seule");
+</script>
+</body>
+</html>

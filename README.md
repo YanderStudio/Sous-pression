@@ -38,9 +38,13 @@ js/
   commun/carte.js     carte du sous-marin (Three.js)
   commun/sous-marin.js chargement du modèle 3D (carte + accueil)
   commun/son.js       son activé/coupé, ambiances, bruitages
+  commun/enigmes.js   ouverture des énigmes par-dessus la scène, sauvegarde des réussites
+  commun/objets-cliquables.js objets 3D cliquables (survol, clic)
+  commun/message.js   court message en bas de l'écran (porte verrouillée…)
   accueil.js / intro.js
   salles/<nom>.js     code propre à chaque salle
   lib/                librairies téléchargées
+enigmes/              interfaces des énigmes (mini-jeux 2D autonomes) + LISEZ-MOI.md
 img/accueil/, img/carte/, img/salles/
 sons/ambiances/, sons/effets/
 models/               modèles 3D .glb (ex. sous-marin.glb)

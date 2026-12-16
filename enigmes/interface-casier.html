@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Under Pressure – Casier du chef mécanicien</title>
+<link rel="stylesheet" href="../css/polices.css">
+<style>
+  /* Polices : voir css/polices.css */
+  svg text{font-family:var(--police-enigme)}
+  svg text.manuscrit{font-family:var(--police-dialogue);font-style:italic}
+  svg text.chiffres{font-family:var(--police-dialogue)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:rgba(3,6,8,.82);
+    display:flex;align-items:center;justify-content:center;
+    user-select:none;-webkit-user-select:none;overflow:hidden;touch-action:none;
+  }
+  .wrap{
+    position:relative;
+    width:min(96vw,1100px,calc(90vh * 1.5625));
+    border-radius:10px;
+    box-shadow:0 0 0 5px #0c0d0c,0 0 0 9px #2d322d,0 30px 80px rgba(0,0,0,.85);
+  }
+  svg{display:block;width:100%;height:auto;border-radius:10px}
+  .wheel{cursor:ns-resize}
+  .arrow{cursor:pointer}
+  .arrow:hover circle{filter:brightness(1.25)}
+  #lock{cursor:grab}
+  body.dragging,body.dragging #lock{cursor:grabbing}
+  svg g:focus{outline:none}
+  .close{
+    position:absolute;top:-20px;left:-20px;z-index:5;width:46px;height:46px;border-radius:50%;
+    border:3px solid #0d0d0d;
+    background:radial-gradient(circle at 35% 30%,#9aa197,#4e554c 60%,#2a2e29);
+    color:#e9e4d6;font:bold 24px/1 var(--police-enigme);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.7);
+  }
+  .close:hover{filter:brightness(1.2)}
+  #subtitle{
+    position:absolute;left:50%;bottom:4%;transform:translateX(-50%);z-index:4;
+    max-width:80%;padding:.45em 1.1em;border-radius:4px;
+    background:rgba(0,0,0,.7);color:#efe6cf;font:500 clamp(14px,1.9vw,20px)/1.35 var(--police-dialogue);text-align:center;
+    opacity:0;transition:opacity .25s;pointer-events:none;
+  }
+  #subtitle.show{opacity:1}
+  @media (prefers-reduced-motion: reduce){
+    #flicker{display:none}
+    #subtitle{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+<button class="close" id="close" title="Fermer">✕</button>
+
+<svg id="scene" viewBox="0 0 1000 640" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="4"/>
+    <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.6 0 0 0 -.62"/>
+  </filter>
+  <filter id="stains" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".012 .03" numOctaves="4" seed="23"/>
+    <feColorMatrix values="0 0 0 0 .12  0 0 0 0 .08  0 0 0 0 .04  2.4 0 0 0 -1.2"/>
+  </filter>
+  <filter id="paperStain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="8"/>
+    <feColorMatrix values="0 0 0 0 .45  0 0 0 0 .33  0 0 0 0 .12  2 0 0 0 -1.05"/>
+  </filter>
+  <filter id="soft"><feGaussianBlur stdDeviation="4"/></filter>
+  <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="8"/></filter>
+
+  <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#4d5a4b"/><stop offset=".75" stop-color="#3a4539"/><stop offset="1" stop-color="#2b332a"/>
+  </linearGradient>
+  <linearGradient id="locker" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#5c6a5d"/><stop offset=".5" stop-color="#4a574b"/><stop offset="1" stop-color="#343e35"/>
+  </linearGradient>
+  <linearGradient id="cavity" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#151a16"/><stop offset=".6" stop-color="#20271f"/><stop offset="1" stop-color="#0b0e0b"/>
+  </linearGradient>
+  <linearGradient id="drum" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#5a3f14"/><stop offset=".3" stop-color="#d6b46c"/><stop offset=".55" stop-color="#ead08e"/><stop offset="1" stop-color="#6b4b1a"/>
+  </linearGradient>
+  <linearGradient id="drumShade" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#000" stop-opacity=".9"/><stop offset=".35" stop-color="#000" stop-opacity="0"/>
+    <stop offset=".65" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".9"/>
+  </linearGradient>
+  <linearGradient id="castRed" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#4a0d07"/><stop offset=".35" stop-color="#b3281a"/><stop offset=".55" stop-color="#c94030"/><stop offset="1" stop-color="#3d0a05"/>
+  </linearGradient>
+  <linearGradient id="rust" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#7a3a12" stop-opacity=".85"/><stop offset="1" stop-color="#7a3a12" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="dialFace" cx="50%" cy="45%" r="60%">
+    <stop offset="0" stop-color="#fff4d6"/><stop offset=".7" stop-color="#efdfb5"/><stop offset="1" stop-color="#c7b27f"/>
+  </radialGradient>
+  <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#e4e5df"/><stop offset=".35" stop-color="#8c8e86"/><stop offset=".6" stop-color="#c9cbc3"/><stop offset="1" stop-color="#3a3b37"/>
+  </linearGradient>
+  <radialGradient id="lampLight" cx="60%" cy="-5%" r="85%">
+    <stop offset="0" stop-color="#ffe3a8" stop-opacity=".26"/><stop offset=".55" stop-color="#ffd890" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="vignette" cx="50%" cy="45%" r="75%">
+    <stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/>
+  </radialGradient>
+  <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ece6d4"/><stop offset="1" stop-color="#d3c9ad"/>
+  </linearGradient>
+  <linearGradient id="oldPaper" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#e3d29a"/><stop offset="1" stop-color="#b9a26a"/>
+  </linearGradient>
+  <clipPath id="sceneClip"><rect width="1000" height="640" rx="8"/></clipPath>
+  <clipPath id="cavityClip"><rect x="104" y="66" width="652" height="600"/></clipPath>
+</defs>
+
+<g clip-path="url(#sceneClip)">
+  <!-- ========== CLOISON ========== -->
+  <rect width="1000" height="640" fill="url(#wall)"/>
+  <rect x="0" y="40" width="1000" height="5" fill="#252c24"/>
+  <rect x="0" y="45" width="1000" height="2" fill="#5d6a5a" opacity=".5"/>
+  <g id="welds"></g>
+  <text x="920" y="140" text-anchor="middle" font-weight="bold" font-size="30" fill="#d8d4c4" opacity=".5" letter-spacing="2">ОТСЕК</text>
+  <text x="920" y="176" text-anchor="middle" font-weight="bold" font-size="30" fill="#d8d4c4" opacity=".5">№ 6</text>
+
+  <!-- ========== CASIER : bâti ========== -->
+  <rect x="96" y="60" width="744" height="600" fill="#000" opacity=".55" filter="url(#soft)" transform="translate(8,6)"/>
+  <rect x="90" y="54" width="744" height="606" fill="#3b463c"/>
+  <rect x="90" y="54" width="744" height="606" fill="#000" filter="url(#grain)" opacity=".2"/>
+  <rect x="90" y="54" width="744" height="6" fill="#6a776a" opacity=".6"/>
+
+  <!-- intérieur (révélé à l'ouverture) -->
+  <g clip-path="url(#cavityClip)">
+    <rect x="104" y="66" width="652" height="600" fill="url(#cavity)"/>
+    <rect x="104" y="66" width="652" height="600" fill="#000" filter="url(#stains)" opacity=".18"/>
+    <rect x="104" y="112" width="652" height="10" fill="#2e372f"/><rect x="104" y="122" width="652" height="4" fill="#070907"/>
+    <rect x="104" y="146" width="652" height="5" rx="2" fill="url(#chrome)" opacity=".7"/>
+    <!-- vareuse -->
+    <path d="M300 170 L330 146 L360 170" stroke="#9a9a90" stroke-width="3" fill="none"/>
+    <path d="M330 146 q0 -10 8 -6" stroke="#9a9a90" stroke-width="3" fill="none"/>
+    <path d="M276 172 L384 172 L432 202 L456 444 L412 452 L402 268 L404 524 L256 524 L258 268 L248 452 L204 444 L228 202 Z" fill="#1d2532"/>
+    <path d="M276 172 L384 172 L432 202 L456 444 L412 452 L402 268 L404 524 L256 524 L258 268 L248 452 L204 444 L228 202 Z" fill="#000" filter="url(#grain)" opacity=".35"/>
+    <path d="M300 172 L330 250 L360 172" fill="#121822" stroke="#2c3646" stroke-width="2"/>
+    <path d="M300 172 L284 230 L318 300 M360 172 L376 230 L342 300" stroke="#2f3a4c" stroke-width="3" fill="none"/>
+    <line x1="330" y1="250" x2="330" y2="524" stroke="#0f141c" stroke-width="2"/>
+    <g fill="#c9a15a"><circle cx="314" cy="320" r="5"/><circle cx="346" cy="320" r="5"/><circle cx="314" cy="370" r="5"/><circle cx="346" cy="370" r="5"/><circle cx="314" cy="420" r="5"/><circle cx="346" cy="420" r="5"/></g>
+    <rect x="236" y="300" width="40" height="5" fill="#c9a15a" opacity=".8"/><rect x="236" y="308" width="40" height="5" fill="#c9a15a" opacity=".8"/>
+    <!-- cric de levage -->
+    <ellipse cx="560" cy="632" rx="110" ry="10" fill="#000" opacity=".6" filter="url(#soft)"/>
+    <path d="M468 630 L652 630 L630 598 L490 598 Z" fill="url(#castRed)"/>
+    <path d="M504 600 L516 470 L604 470 L616 600 Z" fill="url(#castRed)"/>
+    <path d="M504 600 L516 470 L604 470 L616 600 Z" fill="#000" filter="url(#grain)" opacity=".35"/>
+    <rect x="500" y="454" width="120" height="20" rx="4" fill="url(#castRed)"/>
+    <rect x="546" y="402" width="28" height="54" fill="url(#chrome)"/>
+    <g id="thread"></g>
+    <rect x="530" y="390" width="60" height="14" rx="2" fill="url(#castRed)"/>
+    <circle cx="560" cy="575" r="9" fill="#1a0503"/><circle cx="560" cy="575" r="9" fill="none" stroke="#d25a46" stroke-width="1.5" opacity=".6"/>
+    <text x="560" y="522" text-anchor="middle" font-weight="bold" font-size="12" fill="#e7a593" opacity=".8" letter-spacing="1">ДОМКРАТ</text>
+    <text x="560" y="545" text-anchor="middle" font-weight="bold" font-size="13" fill="#e7a593" opacity=".8">5 т · 1931</text>
+    <rect x="626" y="590" width="110" height="9" rx="4" fill="url(#chrome)" transform="rotate(-8 626 594)"/>
+  </g>
+
+  <!-- ========== PORTE ========== -->
+  <g id="door">
+    <rect x="104" y="66" width="652" height="600" fill="url(#locker)"/>
+    <rect x="104" y="66" width="652" height="600" fill="#000" filter="url(#stains)" opacity=".45"/>
+    <rect x="104" y="66" width="652" height="600" fill="#000" filter="url(#grain)" opacity=".22"/>
+    <rect x="104" y="66" width="652" height="600" fill="none" stroke="#222a23" stroke-width="3"/>
+    <rect x="114" y="76" width="632" height="590" fill="none" stroke="#6f7d70" stroke-width="1.5" opacity=".35"/>
+    <g id="doorDents"></g>
+    <!-- fentes d'aération -->
+    <g id="vents"></g>
+    <!-- plaque -->
+    <rect x="482" y="98" width="258" height="40" rx="4" fill="#000" opacity=".5" transform="translate(3,3)"/>
+    <rect x="480" y="96" width="258" height="40" rx="4" fill="#b08d3e"/>
+    <rect x="480" y="96" width="258" height="40" rx="4" fill="#000" filter="url(#grain)" opacity=".2"/>
+    <circle cx="490" cy="116" r="3.5" fill="#4a3412"/><circle cx="728" cy="116" r="3.5" fill="#4a3412"/>
+    <text x="609" y="122" text-anchor="middle" font-weight="bold" font-size="16" fill="#2e1f08">chef mécanicien P. Lenkov</text>
+    <!-- pochoir -->
+    <text x="535" y="625" text-anchor="middle" font-weight="bold" font-size="64" fill="#e3decb" opacity=".35">№ 3</text>
+
+    <!-- page du journal de bord -->
+    <g transform="translate(138,336) rotate(-2.5)">
+      <path d="M6 8 L296 8 L296 276 L272 282 L250 272 L226 284 L198 274 L170 286 L140 275 L112 285 L84 273 L58 284 L30 274 L6 282 Z" fill="#000" opacity=".5" filter="url(#soft)"/>
+      <path id="logShape" d="M0 0 L290 0 L290 268 L266 274 L244 264 L220 276 L192 266 L164 278 L134 267 L106 277 L78 265 L52 276 L24 266 L0 274 Z" fill="url(#paper)"/>
+      <path d="M0 0 L290 0 L290 268 L266 274 L244 264 L220 276 L192 266 L164 278 L134 267 L106 277 L78 265 L52 276 L24 266 L0 274 Z" fill="#000" filter="url(#paperStain)" opacity=".7"/>
+      <text x="145" y="30" text-anchor="middle" font-weight="bold" font-size="16" fill="#2a2620" letter-spacing="2">JOURNAL DE BORD</text>
+      <text x="145" y="47" text-anchor="middle" font-size="10" fill="#4a4338" letter-spacing="1">ПЛ «К-850» · 14 декабря 1935</text>
+      <line x1="62" y1="56" x2="62" y2="250" stroke="#b36a5a" stroke-width="1"/>
+      <g id="logLines"></g>
+      <!-- scotch -->
+      <rect x="-14" y="-10" width="56" height="20" fill="#d9cfa6" opacity=".75" transform="rotate(-25 14 0)"/>
+      <rect x="248" y="-10" width="56" height="20" fill="#d9cfa6" opacity=".75" transform="rotate(22 276 0)"/>
+    </g>
+
+    <!-- note manuscrite coincée dans une fente -->
+    <g transform="translate(176,176) rotate(3)">
+      <rect x="4" y="6" width="250" height="122" fill="#000" opacity=".45" filter="url(#soft)"/>
+      <rect width="250" height="122" fill="url(#oldPaper)"/>
+      <rect width="250" height="122" fill="#000" filter="url(#paperStain)" opacity=".8"/>
+      <rect width="250" height="122" fill="#000" filter="url(#grain)" opacity=".2"/>
+      <path d="M0 40 L250 44 M0 82 L250 80" stroke="#8a7a50" stroke-width=".8" opacity=".5"/>
+      <text x="18" y="40" class="manuscrit" font-size="16" fill="#4b4a47" transform="rotate(-1 18 40)">Mon code : l'heure à laquelle</text>
+      <text x="18" y="72" class="manuscrit" font-size="16" fill="#4b4a47" transform="rotate(-1 18 72)">tout s'est arrêté.</text>
+      <text x="232" y="106" text-anchor="end" class="manuscrit" font-size="16" fill="#4b4a47">— P.L.</text>
+    </g>
+    <!-- lèvre de la fente, par-dessus le haut de la note -->
+    <rect x="150" y="181" width="300" height="5" rx="2" fill="#5f6d60"/>
+
+    <!-- ruban adhésif : indice -->
+    <g transform="translate(450,236) rotate(-4)">
+      <rect width="250" height="32" fill="#d9cfa6" opacity=".93"/>
+      <path d="M0 0 l4 4 -4 4 4 4 -4 4 4 4 -4 4 4 4 M250 0 l-4 4 4 4 -4 4 4 4 -4 4 4 4 -4 4" stroke="#3a4539" stroke-width="2" fill="none"/>
+      <text x="125" y="21" text-anchor="middle" class="manuscrit" font-size="13" fill="#1c2a5a">à quelle heure tout a cessé ?</text>
+    </g>
+
+    <!-- moraillon : charnière sur la porte + patte -->
+    <rect x="690" y="180" width="52" height="40" rx="4" fill="url(#chrome)" opacity=".85"/>
+    <circle cx="702" cy="190" r="3.5" fill="#333"/><circle cx="702" cy="210" r="3.5" fill="#333"/><circle cx="728" cy="190" r="3.5" fill="#333"/><circle cx="728" cy="210" r="3.5" fill="#333"/>
+    <rect x="740" y="178" width="8" height="44" rx="4" fill="#6c6e66"/>
+    <rect x="748" y="182" width="70" height="36" rx="4" fill="url(#chrome)"/>
+    <rect x="785" y="187" width="20" height="26" rx="4" fill="#0d0f0d"/>
+    <path d="M700 222 q3 30 -2 70" stroke="url(#rust)" stroke-width="4" fill="none"/>
+    <rect id="doorShade" x="104" y="66" width="652" height="600" fill="#000" opacity="0" pointer-events="none"/>
+  </g>
+
+  <!-- piton (fixé au bâti) -->
+  <ellipse cx="795" cy="200" rx="7" ry="13" fill="none" stroke="#3a3b37" stroke-width="7"/>
+
+  <!-- ========== CADENAS ========== -->
+  <g id="lock" tabindex="0" role="button" aria-label="Cadenas : tirer sur l'anse pour tester la combinaison">
+    <g id="shackle">
+      <path d="M745 330 L745 250 A50 50 0 0 1 845 250 L845 330" stroke="#1c1d1b" stroke-width="26" fill="none"/>
+      <path d="M745 330 L745 250 A50 50 0 0 1 845 250 L845 330" stroke="url(#chrome)" stroke-width="20" fill="none"/>
+      <path d="M740 320 L740 252 A55 55 0 0 1 790 196" stroke="#fff" stroke-width="3" fill="none" opacity=".35"/>
+    </g>
+    <!-- devant du piton par-dessus l'anse -->
+    <path d="M788 190 q-3 10 0 20" stroke="#55574f" stroke-width="5" fill="none"/>
+    <g id="lockBody"></g>
+  </g>
+
+  <!-- ========== ÉCLAIRAGE & SALETÉ ========== -->
+  <rect width="1000" height="640" fill="#000" filter="url(#stains)" opacity=".25" pointer-events="none"/>
+  <rect width="1000" height="640" fill="#000" filter="url(#grain)" opacity=".2" pointer-events="none"/>
+  <rect width="1000" height="640" fill="url(#lampLight)" pointer-events="none"/>
+  <rect width="1000" height="640" fill="url(#vignette)" pointer-events="none"/>
+  <rect id="flicker" width="1000" height="640" fill="#000" opacity="0" pointer-events="none"/>
+</g>
+</svg>
+<div id="subtitle" aria-live="polite"></div>
+</div>
+
+<script>
+/* =========================================================
+   CONFIGURATION
+   taskId : identifiant envoyé au jeu
+   code   : combinaison du cadenas (le nombre de molettes suit sa longueur)
+   item   : objet obtenu à l'ouverture
+   sound  : sons générés (Web Audio)
+   ========================================================= */
+const CONFIG = {
+  taskId: "casier-chef",
+  code: "0347",
+  item: "cric",
+  sound: true
+};
+// Réglages du jeu (Sous-Pression) : ?son=0 coupe le son de l'interface
+if (new URLSearchParams(location.search).get("son") === "0") CONFIG.sound = false;
+
+const NS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function txt(parent, s, attrs) { const t = el("text", attrs, parent); t.textContent = s; return t; }
+function polar(cx, cy, r, deg) { const a = (deg - 90) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }
+const mod10 = n => ((n % 10) + 10) % 10;
+const reduced = (new URLSearchParams(location.search).get("reduit") === "1" || matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+/* ---------- Validation (pure) ---------- */
+function isRight(entered, code) { return entered === code; }
+
+/* ---------- Décor ---------- */
+const welds = $("welds");
+[[60, 200, 90], [884, 300, 130], [910, 52, 70], [70, 470, 110]].forEach(([x, y, h]) =>
+  el("path", { d: `M${x} ${y} q2 ${h / 2} -1 ${h}`, stroke: "url(#rust)", "stroke-width": 5, fill: "none" }, welds));
+// bosses et éclats de peinture sur la porte
+const dents = $("doorDents");
+[[230, 120, 40, 18], [610, 300, 50, 26], [520, 470, 34, 20], [180, 560, 28, 14]].forEach(([x, y, rx, ry]) => {
+  el("ellipse", { cx: x, cy: y, rx, ry, fill: "#000", opacity: .28, filter: "url(#soft)" }, dents);
+  el("ellipse", { cx: x - 4, cy: y - 5, rx: rx * .7, ry: ry * .5, fill: "#9aa596", opacity: .14, filter: "url(#soft)" }, dents);
+});
+[[470, 210], [640, 160], [130, 300], [700, 600], [460, 560], [610, 420]].forEach(([x, y], i) =>
+  el("path", { d: `M${x} ${y} l${6 + i} -3 l4 5 l-3 6 l-8 1 z`, fill: "#a7ad9c", opacity: .45 }, dents));
+[[120, 90], [740, 90], [120, 640], [740, 640]].forEach(([x, y]) => {
+  el("circle", { cx: x, cy: y, r: 4, fill: "#2a312a" }, dents);
+  el("circle", { cx: x - 1, cy: y - 1, r: 1.6, fill: "#7d897a" }, dents);
+});
+const vents = $("vents");
+for (let i = 0; i < 6; i++) {
+  const y = 92 + i * 18;
+  el("rect", { x: 150, y, width: 300, height: 9, rx: 4, fill: "#0d100d" }, vents);
+  el("rect", { x: 150, y: y + 9, width: 300, height: 3, rx: 1.5, fill: "#6d7b6e", opacity: .6 }, vents);
+}
+// journal de bord : lignes réglées + entrées
+const logL = $("logLines");
+const LOG = [["23:00", "prise de quart — Lenkov"], ["00:30", "pression normale"], ["01:15", "diesel n° 2 vérifié"],
+             ["02:20", "charge des batteries"], ["03:40", "plongée, tout est normal"]];
+LOG.forEach(([h, s], i) => {
+  const y = 82 + i * 36;
+  el("line", { x1: 10, y1: y + 6, x2: 280, y2: y + 6, stroke: "#9fb0bd", "stroke-width": .8 }, logL);
+  txt(logL, h, { x: 16, y, class: "manuscrit", "font-size": 14, fill: "#1f2a55" });
+  txt(logL, s, { x: 70, y, class: "manuscrit", "font-size": 13.5, fill: "#1f2a55" });
+});
+const thread = $("thread");
+for (let y = 406; y < 456; y += 6) el("line", { x1: 546, y1: y, x2: 574, y2: y + 3, stroke: "#3a3b37", "stroke-width": 1.5 }, thread);
+
+/* ---------- Cadenas & molettes ---------- */
+const N = CONFIG.code.length, PX = 795, STEP = 80, CY = 440, RAD = 70;
+const bodyW = N * STEP + 40, bx = PX - bodyW / 2, x0 = PX - (N - 1) * STEP / 2;
+const body = $("lockBody");
+el("rect", { x: bx + 6, y: 306, width: bodyW, height: 285, rx: 24, fill: "#000", opacity: .6, filter: "url(#soft)" }, body);
+el("rect", { x: bx, y: 300, width: bodyW, height: 285, rx: 24, fill: "#b08d3e" }, body);
+el("rect", { x: bx, y: 300, width: bodyW, height: 285, rx: 24, fill: "#000", filter: "url(#grain)", opacity: .25 }, body);
+el("rect", { x: bx, y: 300, width: bodyW, height: 285, rx: 24, fill: "#000", filter: "url(#stains)", opacity: .35 }, body);
+el("rect", { x: bx + 8, y: 308, width: bodyW - 16, height: 269, rx: 18, fill: "none", stroke: "#f3dc9c", "stroke-width": 1.5, opacity: .45 }, body);
+el("path", { d: `M${bx + 30} 304 L${bx + bodyW - 30} 304`, stroke: "#fff3c8", "stroke-width": 3, opacity: .5 }, body);
+[[bx + 16, 316], [bx + bodyW - 16, 316], [bx + 16, 569], [bx + bodyW - 16, 569]].forEach(([x, y]) => {
+  el("circle", { cx: x, cy: y, r: 5, fill: "#6b4b1a" }, body);
+  el("line", { x1: x - 3.5, y1: y - 1, x2: x + 3.5, y2: y + 1, stroke: "#2e1f08", "stroke-width": 1.4 }, body);
+});
+const defs = document.querySelector("defs");
+const wheels = [], tgt = Array(N).fill(0), pos = Array(N).fill(0);
+for (let i = 0; i < N; i++) {
+  const cx = x0 + i * STEP;
+  el("clipPath", { id: "wc" + i }, defs).appendChild(el("rect", { x: cx - 30, y: CY - 88, width: 60, height: 176, rx: 4 }));
+  const g = el("g", { class: "wheel", tabindex: 0, role: "spinbutton", "aria-label": "Molette " + (i + 1), "aria-valuemin": 0, "aria-valuemax": 9, "aria-valuenow": 0 }, body);
+  el("rect", { x: cx - 34, y: CY - 92, width: 68, height: 184, rx: 4, fill: "#1a1206" }, g);
+  const cg = el("g", { "clip-path": `url(#wc${i})` }, g);
+  el("rect", { x: cx - 30, y: CY - 88, width: 60, height: 176, fill: "url(#drum)" }, cg);
+  const digits = [];
+  for (let k = 0; k < 7; k++) digits.push(txt(cg, "0", { x: 0, y: 0, "text-anchor": "middle", "dominant-baseline": "central", "font-weight": "bold", "font-size": 44, fill: "#2a1b06" }));
+  el("rect", { x: cx - 30, y: CY - 88, width: 60, height: 176, fill: "url(#drumShade)" }, cg);
+  const up = el("g", { class: "arrow" }, body), dn = el("g", { class: "arrow" }, body);
+  el("circle", { cx, cy: CY - 112, r: 17, fill: "#4a3412", stroke: "#2e1f08", "stroke-width": 2 }, up);
+  el("path", { d: `M${cx - 9} ${CY - 107} L${cx} ${CY - 120} L${cx + 9} ${CY - 107} Z`, fill: "#f0dca6" }, up);
+  el("circle", { cx, cy: CY + 112, r: 17, fill: "#4a3412", stroke: "#2e1f08", "stroke-width": 2 }, dn);
+  el("path", { d: `M${cx - 9} ${CY + 107} L${cx} ${CY + 120} L${cx + 9} ${CY + 107} Z`, fill: "#f0dca6" }, dn);
+  wheels.push({ g, cx, digits });
+
+  // glisser verticalement sur la molette
+  let lastY = null, acc = 0;
+  g.addEventListener("pointerdown", e => {
+    e.stopPropagation(); startAudio(); sel = i;
+    g.setPointerCapture(e.pointerId); lastY = svgPoint(e).y; acc = 0;
+    document.body.classList.add("dragging");
+  });
+  g.addEventListener("pointermove", e => {
+    if (lastY === null) return;
+    const y = svgPoint(e).y; acc += y - lastY; lastY = y;
+    while (acc <= -28) { turn(i, 1); acc += 28; }
+    while (acc >= 28) { turn(i, -1); acc -= 28; }
+  });
+  const end = () => { lastY = null; document.body.classList.remove("dragging"); };
+  g.addEventListener("pointerup", end); g.addEventListener("pointercancel", end);
+  let wAcc = 0;
+  g.addEventListener("wheel", e => {
+    e.preventDefault(); e.stopPropagation(); startAudio(); sel = i;
+    wAcc += e.deltaY;
+    if (Math.abs(wAcc) >= 40) { turn(i, wAcc < 0 ? 1 : -1); wAcc = 0; }
+  }, { passive: false });
+  g.addEventListener("focus", () => { sel = i; });
+  [[up, 1], [dn, -1]].forEach(([b, d]) => b.addEventListener("pointerdown", e => { e.stopPropagation(); startAudio(); turn(i, d); }));
+}
+// cadre de lecture (métal, sans vitre)
+el("rect", { x: x0 - 40, y: CY - 28, width: (N - 1) * STEP + 80, height: 56, rx: 4, fill: "none", stroke: "#000", "stroke-width": 9, opacity: .45 }, body);
+el("rect", { x: x0 - 40, y: CY - 28, width: (N - 1) * STEP + 80, height: 56, rx: 4, fill: "none", stroke: "url(#chrome)", "stroke-width": 5 }, body);
+el("path", { d: `M${x0 - 52} ${CY - 9} L${x0 - 42} ${CY} L${x0 - 52} ${CY + 9} Z M${x0 + (N - 1) * STEP + 52} ${CY - 9} L${x0 + (N - 1) * STEP + 42} ${CY} L${x0 + (N - 1) * STEP + 52} ${CY + 9} Z`, fill: "#2e1f08" }, body);
+// repère de la molette choisie (cadre pointillé, pas seulement une couleur)
+const selFrame = el("rect", { x: 0, y: CY - 98, width: 76, height: 196, rx: 4, fill: "none", stroke: "#fff3c8", "stroke-width": 2.5, "stroke-dasharray": "7 5", opacity: .85, "pointer-events": "none" }, body);
+
+/* ---------- État ---------- */
+let sel = 0, busy = false, done = false;
+let pullY = 0, shakeT = -1, shackleY = 0, shackleTarget = 0, fallY = 0, fallV = 0, fallRot = 0, falling = false, doorT0 = -1;
+const svg = $("scene");
+function svgPoint(e) {
+  const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  return pt.matrixTransform(svg.getScreenCTM().inverse());
+}
+function turn(i, d) {
+  if (busy || done) return;
+  sel = i; tgt[i] += d; tick();
+  wheels[i].g.setAttribute("aria-valuenow", mod10(tgt[i]));
+}
+function setDigit(i, d) {
+  let diff = mod10(d - mod10(tgt[i])); if (diff > 5) diff -= 10;
+  if (diff) turn(i, diff);
+}
+const entered = () => tgt.map(mod10).join("");
+
+/* ---------- Tirer sur l'anse ---------- */
+const lock = $("lock");
+let pullStart = null;
+lock.addEventListener("pointerdown", e => {
+  if (busy || done) return;
+  startAudio(); lock.setPointerCapture(e.pointerId);
+  pullStart = svgPoint(e).y; document.body.classList.add("dragging");
+});
+lock.addEventListener("pointermove", e => {
+  if (pullStart === null) return;
+  pullY = Math.max(0, Math.min(16, (svgPoint(e).y - pullStart) * .4));
+});
+const release = () => {
+  if (pullStart === null) return;
+  pullStart = null; pullY = 0; document.body.classList.remove("dragging");
+  tryOpen();      // simple clic ou glisser vers le bas : on tire sur l'anse
+};
+lock.addEventListener("pointerup", release); lock.addEventListener("pointercancel", () => { pullStart = null; pullY = 0; document.body.classList.remove("dragging"); });
+
+function tryOpen() {
+  if (busy || done) return;
+  startAudio();
+  if (isRight(entered(), CONFIG.code)) success(); else fail();
+}
+function fail() {
+  busy = true; rattle(); shakeT = performance.now();
+  say("GEO-14", "Non. Qu'est-ce qui s'est arrêté, Pavel ?");
+  setTimeout(() => {
+    for (let i = 0; i < N; i++) { tgt[i] = Math.round(tgt[i] / 10) * 10; wheels[i].g.setAttribute("aria-valuenow", 0); }
+    [0, 70, 140, 210].forEach(t => setTimeout(tick, t));
+    sel = 0;
+    setTimeout(() => { busy = false; }, 500);
+  }, 700);
+}
+function success() {
+  done = true; busy = true; unlockSound(); shackleTarget = -30;
+  setTimeout(() => { falling = true; fallV = -3; }, 450);
+  setTimeout(thud, 950);
+  setTimeout(() => { doorT0 = performance.now(); creak(); }, 1100);
+  setTimeout(() => say("GEO-15", "Un cric. De quoi soulever une poutre."), 1700);
+  setTimeout(complete, 2600);
+}
+
+/* ---------- Clavier ---------- */
+document.addEventListener("keydown", e => {
+  if (e.target === $("close")) return;
+  const k = e.key;
+  if (k === "ArrowLeft") { sel = Math.max(0, sel - 1); startAudio(); e.preventDefault(); }
+  else if (k === "ArrowRight") { sel = Math.min(N - 1, sel + 1); startAudio(); e.preventDefault(); }
+  else if (k === "ArrowUp") { startAudio(); turn(sel, 1); e.preventDefault(); }
+  else if (k === "ArrowDown") { startAudio(); turn(sel, -1); e.preventDefault(); }
+  else if (/^[0-9]$/.test(k)) { startAudio(); if (!busy && !done) { setDigit(sel, +k); sel = Math.min(N - 1, sel + 1); } }
+  else if (k === "Enter" || k === " ") { e.preventDefault(); tryOpen(); }
+});
+
+/* ---------- Messages ---------- */
+function send(msg, name) {
+  window.dispatchEvent(new CustomEvent(name, { detail: msg }));
+  if (window.parent !== window) window.parent.postMessage(msg, "*");
+}
+let subTimer;
+function say(id, text) {
+  const s = $("subtitle"); s.textContent = text; s.classList.add("show");
+  clearTimeout(subTimer); subTimer = setTimeout(() => s.classList.remove("show"), 3500);
+  send({ type: "taskLine", id: CONFIG.taskId, line: id }, "taskLine");
+}
+let completedSent = false;
+function complete() {
+  if (completedSent) return; completedSent = true;
+  send({ type: "taskComplete", id: CONFIG.taskId, item: CONFIG.item }, "taskComplete");
+}
+$("close").addEventListener("click", () => {
+  stopAudio();
+  send({ type: "taskClose", id: CONFIG.taskId }, "taskClose");
+});
+
+/* ---------- Audio ---------- */
+let ac, master, noiseBuf;
+function startAudio() {
+  if (!CONFIG.sound || ac) return;
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  master = ac.createGain(); master.gain.value = .8; master.connect(ac.destination);
+  const len = ac.sampleRate * 2; noiseBuf = ac.createBuffer(1, len, ac.sampleRate);
+  const d = noiseBuf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  // grondement de la salle des machines
+  const src = ac.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+  const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 220;
+  const ng = ac.createGain(); ng.gain.value = .07; src.connect(lp).connect(ng).connect(master); src.start();
+  [[50, .03], [100, .012]].forEach(([f, v]) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.value = v; o.connect(g).connect(master); o.start(); });
+}
+function stopAudio() { if (ac) { ac.close(); ac = null; } }
+function burst(t, dur, freq, q, gain, type = "bandpass") {
+  const s = ac.createBufferSource(); s.buffer = noiseBuf;
+  const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+  const g = ac.createGain(); g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+  s.connect(f).connect(g).connect(master); s.start(t, Math.random()); s.stop(t + dur + .02);
+}
+function tone(t, dur, f0, f1, gain, type = "sine") {
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = type;
+  o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+  o.connect(g).connect(master); o.start(t); o.stop(t + dur + .02);
+}
+function tick() { if (!ac) return; const t = ac.currentTime; burst(t, .025, 3500, 6, .25); tone(t, .02, 2600, 2400, .02, "square"); }
+function rattle() {
+  if (!ac) return; const t = ac.currentTime;
+  for (let k = 0; k < 6; k++) burst(t + k * .055, .05, 2200 + Math.random() * 1800, 9, .35);
+  tone(t, .12, 180, 90, .25);
+}
+function unlockSound() {
+  if (!ac) return; const t = ac.currentTime;
+  burst(t, .04, 1800, 5, .5); burst(t + .09, .06, 1200, 4, .6);
+  tone(t + .09, .35, 950, 620, .08, "triangle");
+}
+function thud() { if (!ac) return; const t = ac.currentTime; tone(t, .35, 110, 38, .6); burst(t, .25, 400, 1, .4, "lowpass"); burst(t + .02, .08, 2600, 7, .2); }
+function creak() {
+  if (!ac) return; const t = ac.currentTime, dur = 1.5;
+  const o = ac.createOscillator(); o.type = "sawtooth";
+  const curve = new Float32Array(40); for (let i = 0; i < 40; i++) curve[i] = 120 + 50 * Math.sin(i * .7) + Math.random() * 40;
+  o.frequency.setValueCurveAtTime(curve, t, dur);
+  const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 900; bp.Q.value = 3;
+  const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.22, t + .15); g.gain.linearRampToValueAtTime(.12, t + 1); g.gain.linearRampToValueAtTime(0, t + dur);
+  o.connect(bp).connect(g).connect(master); o.start(t); o.stop(t + dur);
+}
+
+/* ---------- Boucle ---------- */
+const door = $("door"), doorShade = $("doorShade"), shackle = $("shackle"), flick = $("flicker");
+let last = performance.now(), nextFlicker = 3000;
+function loop(now) {
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  // molettes : tambour qui tourne
+  for (let i = 0; i < N; i++) {
+    pos[i] += (tgt[i] - pos[i]) * Math.min(1, dt * 14);
+    const base = Math.floor(pos[i]), w = wheels[i];
+    w.digits.forEach((t, k) => {
+      const n = base + k - 3, a = (n - pos[i]) * 36 * Math.PI / 180;
+      if (Math.abs(a) >= Math.PI / 2) { t.setAttribute("opacity", 0); return; }
+      t.textContent = mod10(n);
+      t.setAttribute("opacity", Math.cos(a));
+      t.setAttribute("transform", `translate(${w.cx} ${CY + RAD * Math.sin(a)}) scale(1 ${Math.max(.05, Math.cos(a))})`);
+    });
+  }
+  selFrame.setAttribute("x", x0 + sel * STEP - 38);
+  selFrame.setAttribute("visibility", busy || done ? "hidden" : "visible");
+
+  // cadenas : traction, tressautement, chute
+  let sx = 0, sy = 0;
+  if (shakeT >= 0) {
+    const e = (now - shakeT) / 500;
+    if (e >= 1) shakeT = -1;
+    else if (!reduced) { sx = Math.sin(e * 60) * 7 * (1 - e); sy = Math.abs(Math.sin(e * 45)) * -5 * (1 - e); }
+  }
+  shackleY += (shackleTarget - shackleY) * Math.min(1, dt * 18);
+  shackle.setAttribute("transform", `translate(0 ${shackleY})`);
+  if (falling) { fallV += 1600 * dt; fallY += fallV * dt; fallRot += 40 * dt; }
+  lock.setAttribute("transform", `translate(${sx} ${pullY + sy + fallY}) rotate(${fallRot} ${PX} 200)`);
+
+  // porte qui pivote sur ses gonds (à gauche)
+  if (doorT0 >= 0) {
+    const k = Math.min(1, (now - doorT0) / 1400), e = 1 - Math.pow(1 - k, 3);
+    door.setAttribute("transform", `translate(104 360) scale(${1 - .86 * e} ${1 + .08 * e}) translate(-104 -360)`);
+    doorShade.setAttribute("opacity", .55 * e);
+  }
+
+  if (now > nextFlicker && !reduced) {
+    flick.setAttribute("opacity", .35);
+    setTimeout(() => flick.setAttribute("opacity", 0), 60);
+    setTimeout(() => flick.setAttribute("opacity", .2), 110);
+    setTimeout(() => flick.setAttribute("opacity", 0), 160);
+    nextFlicker = now + 4000 + Math.random() * 7000;
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ---------- Auto-vérification ---------- */
+console.assert(isRight("0347", "0347"), "la bonne combinaison doit ouvrir");
+console.assert(!isRight("0340", "0347"), "le piège (journal) ne doit pas ouvrir");
+console.assert(!isRight("0000", "0347"), "un code faux ne doit pas ouvrir");
+console.assert(mod10(-3) === 7 && mod10(13) === 3, "rotation des molettes");
+</script>
+</body>
+</html>

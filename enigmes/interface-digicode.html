@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Under Pressure – Digicode de la capsule</title>
+<link rel="stylesheet" href="../css/polices.css">
+<style>
+  /* Polices : voir css/polices.css */
+  svg text{font-family:var(--police-enigme)}
+  svg text.manuscrit{font-family:var(--police-dialogue);font-style:italic}
+  svg text.chiffres{font-family:var(--police-dialogue)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:rgba(3,6,8,.82);
+    display:flex;align-items:center;justify-content:center;
+    user-select:none;-webkit-user-select:none;overflow:hidden;touch-action:none;
+  }
+  .wrap{
+    position:relative;
+    width:min(96vw,1100px,calc(90vh * 1.5625));
+    border-radius:10px;
+    box-shadow:0 0 0 5px #0c0d0c,0 0 0 9px #2d322d,0 30px 80px rgba(0,0,0,.85);
+  }
+  svg{display:block;width:100%;height:auto;border-radius:10px}
+  .key{cursor:pointer}
+  .key.down{transform:translate(1px,3px)}
+  .key.down .cap{filter:brightness(.7)}
+  .locked .key{cursor:not-allowed}
+  .close{
+    position:absolute;top:-20px;left:-20px;z-index:5;width:46px;height:46px;border-radius:50%;
+    border:3px solid #0d0d0d;
+    background:radial-gradient(circle at 35% 30%,#9aa197,#4e554c 60%,#2a2e29);
+    color:#e9e4d6;font:bold 24px/1 var(--police-enigme);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.7);
+  }
+  .close:hover{filter:brightness(1.2)}
+  .done{animation:ok .7s 2}
+  @keyframes ok{50%{box-shadow:0 0 0 5px #0c0d0c,0 0 0 9px #6fbf5a,0 0 60px rgba(111,191,90,.5)}}
+  .shake{animation:shake .35s}
+  @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+<button class="close" id="close" title="Fermer">✕</button>
+
+<svg id="scene" viewBox="0 0 1000 640" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="4"/>
+    <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.6 0 0 0 -.62"/>
+    <feComposite operator="in" in2="SourceGraphic"/>
+  </filter>
+  <filter id="stains" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".012 .03" numOctaves="4" seed="31"/>
+    <feColorMatrix values="0 0 0 0 .12  0 0 0 0 .08  0 0 0 0 .04  2.4 0 0 0 -1.2"/>
+  </filter>
+  <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter>
+  <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="9"/></filter>
+  <filter id="nixieGlow" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="3.5" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+
+  <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#4d5a4b"/><stop offset=".75" stop-color="#3a4539"/><stop offset="1" stop-color="#2b332a"/>
+  </linearGradient>
+  <linearGradient id="box" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#5f6a5d"/><stop offset=".5" stop-color="#4b5549"/><stop offset="1" stop-color="#343b33"/>
+  </linearGradient>
+  <linearGradient id="bevel" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#8c968a"/><stop offset=".5" stop-color="#4b544a"/><stop offset="1" stop-color="#22281f"/>
+  </linearGradient>
+  <linearGradient id="castV" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#6e7e68"/><stop offset=".5" stop-color="#46533f"/><stop offset="1" stop-color="#232a21"/>
+  </linearGradient>
+  <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#e4e5df"/><stop offset=".35" stop-color="#8c8e86"/><stop offset=".6" stop-color="#c9cbc3"/><stop offset="1" stop-color="#3a3b37"/>
+  </linearGradient>
+  <linearGradient id="rod" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#d7d9d1"/><stop offset=".4" stop-color="#8a8c84"/><stop offset="1" stop-color="#34352f"/>
+  </linearGradient>
+  <radialGradient id="cap" cx="38%" cy="30%" r="75%">
+    <stop offset="0" stop-color="#4a4440"/><stop offset=".55" stop-color="#1f1b19"/><stop offset="1" stop-color="#0a0908"/>
+  </radialGradient>
+  <radialGradient id="capRed" cx="38%" cy="30%" r="75%">
+    <stop offset="0" stop-color="#b54a3c"/><stop offset=".55" stop-color="#6e1a10"/><stop offset="1" stop-color="#2e0905"/>
+  </radialGradient>
+  <radialGradient id="capGreen" cx="38%" cy="30%" r="75%">
+    <stop offset="0" stop-color="#5e8a52"/><stop offset=".55" stop-color="#25461d"/><stop offset="1" stop-color="#0c1a09"/>
+  </radialGradient>
+  <linearGradient id="tubeGlass" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#2b2620" stop-opacity=".9"/><stop offset=".2" stop-color="#5a4d3e" stop-opacity=".35"/>
+    <stop offset=".5" stop-color="#1a1612" stop-opacity=".2"/><stop offset=".85" stop-color="#5a4d3e" stop-opacity=".3"/><stop offset="1" stop-color="#2b2620" stop-opacity=".9"/>
+  </linearGradient>
+  <pattern id="mesh" width="6" height="6" patternUnits="userSpaceOnUse">
+    <path d="M0 3 L3 0 L6 3 L3 6 Z" fill="none" stroke="#9a8a70" stroke-width=".5" opacity=".35"/>
+  </pattern>
+  <radialGradient id="lampLight" cx="55%" cy="-5%" r="85%">
+    <stop offset="0" stop-color="#ffe3a8" stop-opacity=".26"/><stop offset=".55" stop-color="#ffd890" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="vignette" cx="55%" cy="45%" r="75%">
+    <stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/>
+  </radialGradient>
+  <radialGradient id="hatchDoor" cx="40%" cy="40%" r="70%">
+    <stop offset="0" stop-color="#5d6d58"/><stop offset="1" stop-color="#2a3228"/>
+  </radialGradient>
+  <linearGradient id="streak" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#5a2c10" stop-opacity=".75"/><stop offset="1" stop-color="#5a2c10" stop-opacity="0"/>
+  </linearGradient>
+  <clipPath id="sceneClip"><rect width="1000" height="640" rx="8"/></clipPath>
+</defs>
+
+<g clip-path="url(#sceneClip)">
+  <!-- ========== CLOISON ========== -->
+  <rect width="1000" height="640" fill="url(#wall)"/>
+  <rect x="0" y="40" width="1000" height="5" fill="#252c24"/>
+  <rect x="0" y="45" width="1000" height="2" fill="#5d6a5a" opacity=".5"/>
+
+  <!-- ========== BORD DU SAS DE LA CAPSULE (on n'en voit qu'un morceau) ========== -->
+  <circle cx="-500" cy="340" r="600" fill="#000" opacity=".55" filter="url(#soft)" transform="translate(10,6)"/>
+  <circle cx="-500" cy="340" r="600" fill="url(#castV)"/>
+  <circle cx="-500" cy="340" r="600" fill="#000" filter="url(#grain)" opacity=".4"/>
+  <circle cx="-500" cy="340" r="572" fill="#1c211b"/>
+  <circle cx="-500" cy="340" r="564" fill="url(#hatchDoor)"/>
+  <circle cx="-500" cy="340" r="564" fill="#000" filter="url(#grain)" opacity=".4"/>
+  <g id="rimBolts"></g>
+  <!-- pochoir -->
+  <g font-weight="900" font-size="21" fill="#d8d3c2" opacity=".65" letter-spacing="2" text-anchor="middle"><text x="862" y="140">СПАСАТЕЛЬНАЯ</text><text x="862" y="168">КАМЕРА</text></g>
+
+  <!-- ========== PÊNE DE VERROUILLAGE ========== -->
+  <!-- tige (bouge) -->
+  <g id="bolt">
+    <rect x="62" y="318" width="128" height="32" rx="4" fill="url(#rod)"/>
+    <rect x="62" y="318" width="10" height="32" rx="3" fill="#55574f"/>
+  </g>
+  <!-- logement -->
+  <rect x="130" y="296" width="130" height="76" rx="8" fill="url(#castV)"/>
+  <rect x="130" y="296" width="130" height="76" rx="8" fill="#000" filter="url(#grain)" opacity=".4"/>
+  <g fill="#1f241e"><circle cx="143" cy="308" r="4"/><circle cx="247" cy="308" r="4"/><circle cx="143" cy="360" r="4"/><circle cx="247" cy="360" r="4"/></g>
+  <text x="195" y="339" text-anchor="middle" font-weight="bold" font-size="10" fill="#d8d3c2" opacity=".8" letter-spacing="1">ЗАМОК</text>
+  <text id="boltState" x="195" y="354" text-anchor="middle" font-weight="bold" font-size="9" fill="#e06a50" letter-spacing="1">ЗАКРЫТ</text>
+  <!-- câble vers le boîtier -->
+  <path d="M260 334 C276 334 276 360 292 360" stroke="#141813" stroke-width="9" fill="none"/>
+
+  <!-- plaque + traduction -->
+  <g transform="translate(762,300)">
+    <rect width="200" height="62" rx="2" fill="#e7e1cf"/>
+    <rect x="4" y="4" width="192" height="54" rx="4" fill="none" stroke="#222" stroke-width="1.5"/>
+    <g fill="#1c1c1c" text-anchor="middle">
+      <text x="100" y="22" font-size="11" font-weight="bold" letter-spacing="1">ЗАМОК БЕЗОПАСНОСТИ</text>
+      <text x="100" y="37" font-size="8.5">КОД ПЕРЕДАЁТСЯ ФЛОТОМ</text>
+      <text x="100" y="49" font-size="8.5">ПРИ ЭВАКУАЦИИ</text>
+    </g>
+    <circle cx="9" cy="9" r="2.5" fill="#6b6b60"/><circle cx="191" cy="9" r="2.5" fill="#6b6b60"/>
+    <circle cx="9" cy="53" r="2.5" fill="#6b6b60"/><circle cx="191" cy="53" r="2.5" fill="#6b6b60"/>
+  </g>
+  <g transform="translate(755,372) rotate(-2)">
+    <rect width="214" height="50" fill="#d9cfa6" opacity=".93"/>
+    <path d="M0 0 l4 4 -4 4 4 4 -4 4 4 4 -4 4 4 4 -4 4 4 4 -4 4 4 4 -4 4 M214 0 l-4 4 4 4 -4 4 4 4 -4 4 4 4 -4 4 4 4 -4 4 4 4 -4 4 4 4" stroke="#3a4539" stroke-width="2" fill="none"/>
+    <text x="107" y="20" text-anchor="middle" class="manuscrit" font-size="11.5" fill="#1c2a5a">Verrou de sûreté : code transmis</text>
+    <text x="107" y="38" text-anchor="middle" class="manuscrit" font-size="11.5" fill="#1c2a5a">par la flotte en cas d'évacuation</text>
+  </g>
+
+  <!-- ========== BOÎTIER DIGICODE (centré) ========== -->
+  <g transform="translate(-205 0)">
+  <rect x="490" y="62" width="430" height="540" rx="8" fill="#000" opacity=".55" filter="url(#soft)" transform="translate(7,9)"/>
+  <rect x="490" y="62" width="430" height="540" rx="8" fill="url(#bevel)"/>
+  <rect x="504" y="76" width="402" height="512" rx="8" fill="url(#box)"/>
+  <rect x="504" y="76" width="402" height="512" rx="8" fill="#000" filter="url(#grain)" opacity=".45"/>
+  <g id="boxBolts"></g>
+  <g id="streaks"></g>
+
+  <!-- plaque titre -->
+  <g transform="translate(705,104)">
+    <rect x="-150" y="-16" width="300" height="32" rx="4" fill="#121411"/>
+    <rect x="-147" y="-13" width="294" height="26" rx="4" fill="none" stroke="#3a3d36"/>
+    <text x="0" y="6" text-anchor="middle" font-weight="bold" font-size="15" fill="#d9dccf" letter-spacing="3">НАБОР КОДА</text>
+    <circle cx="-140" cy="0" r="3" fill="#6d7068"/><circle cx="140" cy="0" r="3" fill="#6d7068"/>
+  </g>
+
+  <!-- fenêtre des tubes Nixie -->
+  <rect x="560" y="132" width="290" height="116" rx="8" fill="#0b0a09"/>
+  <rect x="560" y="132" width="290" height="116" rx="8" fill="none" stroke="url(#chrome)" stroke-width="4"/>
+  <g id="nixies"></g>
+
+  <!-- voyants d'état -->
+  <g id="lampRed" transform="translate(610,282)"></g>
+  <g id="lampGreen" transform="translate(800,282)"></g>
+
+  <!-- clavier -->
+  <g id="keypad"></g>
+
+  </g>
+
+  <!-- ========== ÉCLAIRAGE & SALETÉ ========== -->
+  <rect width="1000" height="640" fill="#000" filter="url(#stains)" opacity=".25" pointer-events="none"/>
+  <rect width="1000" height="640" fill="#000" filter="url(#grain)" opacity=".2" pointer-events="none"/>
+  <rect width="1000" height="640" fill="url(#lampLight)" pointer-events="none"/>
+  <rect width="1000" height="640" fill="url(#vignette)" pointer-events="none"/>
+  <rect id="flicker" width="1000" height="640" fill="#000" opacity="0" pointer-events="none"/>
+</g>
+</svg>
+</div>
+
+<script>
+/* =========================================================
+   CONFIGURATION
+   code        : le bon code (sa longueur = nombre de tubes)
+   maxErrors   : erreurs avant blocage du clavier (0 = jamais bloqué)
+   lockSeconds : durée du blocage
+   ========================================================= */
+const CONFIG = {
+  taskId: "digicode-capsule",
+  code: "418",
+  maxErrors: 3,
+  lockSeconds: 10,
+  sound: true
+};
+// Réglages du jeu (Sous-Pression) : ?son=0 coupe le son de l'interface
+if (new URLSearchParams(location.search).get("son") === "0") CONFIG.sound = false;
+
+const NS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function txt(parent, s, attrs) { const t = el("text", attrs, parent); t.textContent = s; return t; }
+function hex(cx, cy, r) {
+  let p = [];
+  for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i; p.push((cx + r * Math.cos(a)).toFixed(1) + "," + (cy + r * Math.sin(a)).toFixed(1)); }
+  return p.join(" ");
+}
+let seed = 5;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+/* ---------- Décor ---------- */
+const rb = $("rimBolts");
+for (let i = -12; i <= 12; i++) {
+  const a = i * Math.PI / 60, x = -500 + 586 * Math.cos(a), y = 340 + 586 * Math.sin(a);
+  el("polygon", { points: hex(x, y, 6), fill: "#262d24" }, rb);
+  el("circle", { cx: x - 1, cy: y - 1, r: 2, fill: "#6d7a67" }, rb);
+}
+const bb = $("boxBolts"), streaks = $("streaks");
+[[516, 88], [894, 88], [516, 576], [894, 576]].forEach(([x, y]) => {
+  el("polygon", { points: hex(x, y, 7), fill: "#2a3028" }, bb);
+  el("circle", { cx: x - 1, cy: y - 1, r: 2.5, fill: "#7c8878" }, bb);
+  if (y < 100) el("rect", { x: x - 2, y: y + 8, width: 4, height: 40 + rnd() * 50, fill: "url(#streak)" }, streaks);
+});
+
+/* ---------- Tubes Nixie ---------- */
+const L = CONFIG.code.length;
+const nixieDigits = [];
+const tubeW = Math.min(76, 250 / L - 8);
+for (let i = 0; i < L; i++) {
+  const cx = 705 + (i - (L - 1) / 2) * (tubeW + 10);
+  const g = el("g", {}, $("nixies"));
+  el("rect", { x: cx - tubeW / 2, y: 142, width: tubeW, height: 96, rx: tubeW / 2.6, fill: "#14110e" }, g);
+  // chiffres fantômes empilés (cathodes éteintes)
+  for (let d = 0; d < 10; d++)
+    txt(g, d, { x: cx, y: 212, "text-anchor": "middle", "font-size": 62, fill: "none", stroke: "#6a5440", "stroke-width": 1, opacity: .22 });
+  const lit = txt(g, "", { x: cx, y: 212, "text-anchor": "middle", "font-size": 62, fill: "none", stroke: "#ffb04a", "stroke-width": 2.6, filter: "url(#nixieGlow)" });
+  nixieDigits.push(lit);
+  el("rect", { x: cx - tubeW / 2, y: 142, width: tubeW, height: 96, rx: tubeW / 2.6, fill: "url(#mesh)" }, g);
+  el("rect", { x: cx - tubeW / 2, y: 142, width: tubeW, height: 96, rx: tubeW / 2.6, fill: "url(#tubeGlass)" }, g);
+  el("rect", { x: cx - tubeW / 2 + 6, y: 148, width: 5, height: 70, rx: 2.5, fill: "#fff", opacity: .12 }, g);
+}
+
+/* ---------- Voyants ---------- */
+function makeLamp(g, color, label) {
+  const glow = el("circle", { r: 26, fill: color, opacity: 0, filter: "url(#glow)" }, g);
+  el("circle", { r: 19, fill: "url(#chrome)" }, g);
+  const lens = el("circle", { r: 13, fill: "#1c1512" }, g);
+  el("circle", { cx: -4, cy: -4, r: 4, fill: "#fff", opacity: .3 }, g);
+  txt(g, label, { x: 0, y: 38, "text-anchor": "middle", "font-weight": "bold", "font-size": 10, fill: "#d9dccf", "letter-spacing": 1 });
+  return (on) => { lens.setAttribute("fill", on ? color : "#1c1512"); glow.setAttribute("opacity", on ? .6 : 0); };
+}
+const setRed = makeLamp($("lampRed"), "#ff3a22", "ЗАКРЫТО");
+const setGreen = makeLamp($("lampGreen"), "#7ddc5a", "ОТКРЫТО");
+
+/* ---------- Clavier ---------- */
+const KEYS = [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"], ["СБР", "0", "ВВОД"]];
+const keyEls = {};
+KEYS.forEach((row, r) => row.forEach((k, c) => {
+  const x = 615 + c * 90, y = 365 + r * 66;
+  const g = el("g", { class: "key" }, $("keypad"));
+  const special = k.length > 1;
+  el("circle", { cx: x + 2, cy: y + 4, r: 29, fill: "#000", opacity: .55, filter: "url(#soft)" }, g);
+  el("circle", { cx: x, cy: y, r: 29, fill: "url(#chrome)" }, g);
+  el("circle", { class: "cap", cx: x, cy: y, r: 23, fill: k === "СБР" ? "url(#capRed)" : k === "ВВОД" ? "url(#capGreen)" : "url(#cap)" }, g);
+  el("ellipse", { cx: x - 7, cy: y - 9, rx: 8, ry: 4, fill: "#fff", opacity: .12, transform: `rotate(-25 ${x - 7} ${y - 9})` }, g);
+  txt(g, k, { x, y: y + (special ? 4 : 8), "text-anchor": "middle", "font-weight": "bold", "font-size": special ? 11 : 22, fill: "#e9e3d0", "pointer-events": "none" });
+  const key = k === "СБР" ? "C" : k === "ВВОД" ? "E" : k;
+  keyEls[key] = g;
+  g.addEventListener("pointerdown", () => { g.classList.add("down"); press(key); });
+  ["pointerup", "pointerleave", "pointercancel"].forEach(ev => g.addEventListener(ev, () => g.classList.remove("down")));
+}));
+document.addEventListener("keydown", e => {
+  let k = null;
+  if (/^[0-9]$/.test(e.key)) k = e.key;
+  else if (e.key === "Enter") k = "E";
+  else if (e.key === "Backspace" || e.key === "Escape" || e.key === "Delete") k = "C";
+  if (!k) return;
+  keyEls[k].classList.add("down"); setTimeout(() => keyEls[k].classList.remove("down"), 120);
+  press(k);
+});
+
+/* ---------- Logique ---------- */
+const wrap = $("wrap");
+let entry = "", errors = 0, busy = false, solved = false, lockedUntil = 0;
+
+function showDigits(s) { nixieDigits.forEach((t, i) => t.textContent = s[i] ?? ""); }
+
+function press(k) {
+  if (solved || busy) return;
+  if (Date.now() < lockedUntil) { buzz(.15); return; }
+  if (k === "C") { entry = ""; beep(700, .06); showDigits(entry); return; }
+  if (k === "E") { check(); return; }
+  if (entry.length >= L) { buzz(.1); return; }
+  entry += k; beep(1100, .05); showDigits(entry);
+  if (entry.length === L) setTimeout(check, 350);    // validation automatique quand tous les tubes sont remplis
+}
+
+function check() {
+  if (busy || solved) return;
+  if (entry.length < L) { buzz(.2); return; }
+  busy = true;
+  if (entry === CONFIG.code) return unlock();
+  // mauvais code
+  errors++;
+  buzz(.6);
+  wrap.classList.remove("shake"); void wrap.offsetWidth; wrap.classList.add("shake");
+  let n = 0;
+  const blink = setInterval(() => {
+    n++; showDigits(n % 2 ? "" : entry); setRed(n % 2 === 0);
+    if (n >= 6) {
+      clearInterval(blink); entry = ""; showDigits(""); setRed(true); busy = false;
+      if (CONFIG.maxErrors && errors >= CONFIG.maxErrors) lockout();
+    }
+  }, 150);
+}
+
+function lockout() {
+  errors = 0;
+  lockedUntil = Date.now() + CONFIG.lockSeconds * 1000;
+  alarm();
+  const t = setInterval(() => {
+    const on = Math.floor(Date.now() / 250) % 2 === 0;
+    setRed(on);
+    if (Date.now() >= lockedUntil) { clearInterval(t); setRed(true); }
+  }, 80);
+}
+
+function unlock() {
+  solved = true;
+  relay();
+  setTimeout(() => { setRed(false); setGreen(true); }, 250);
+  // le pêne recule
+  const bolt = $("bolt"), start = performance.now();
+  setTimeout(() => {
+    clunk(); hiss();
+    (function anim(now) {
+      const k = Math.min(1, (now - start - 450) / 700);
+      if (k > 0) bolt.setAttribute("transform", `translate(${(1 - Math.pow(1 - k, 3)) * 70} 0)`);
+      if (k < 1) requestAnimationFrame(anim);
+      else {
+        $("boltState").textContent = "ОТКРЫТ"; $("boltState").setAttribute("fill", "#8fe06a");
+        wrap.classList.add("done", "locked");
+        const msg = { type: "taskComplete", id: CONFIG.taskId };
+        window.dispatchEvent(new CustomEvent("taskComplete", { detail: msg }));
+        if (window.parent !== window) window.parent.postMessage(msg, "*");
+      }
+    })(performance.now());
+  }, 450);
+}
+
+$("close").addEventListener("click", () => {
+  const msg = { type: "taskClose", id: CONFIG.taskId };
+  window.dispatchEvent(new CustomEvent("taskClose", { detail: msg }));
+  if (window.parent !== window) window.parent.postMessage(msg, "*");
+});
+
+setRed(true); setGreen(false); showDigits("");
+
+// grésillement de l'éclairage
+const flick = $("flicker");
+(function flickerLoop() {
+  flick.setAttribute("opacity", .35);
+  setTimeout(() => flick.setAttribute("opacity", 0), 60);
+  setTimeout(() => flick.setAttribute("opacity", .2), 110);
+  setTimeout(() => flick.setAttribute("opacity", 0), 160);
+  setTimeout(flickerLoop, 4000 + Math.random() * 7000);
+})();
+
+/* ---------- Sons générés ---------- */
+let ac;
+function ctx(){ if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); return ac; }
+function tone(freq, dur, gain, type = "square", delay = 0, endFreq) {
+  if (!CONFIG.sound) return;
+  const a = ctx(), o = a.createOscillator(), g = a.createGain(), t = a.currentTime + delay;
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
+  g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur);
+}
+function noise(dur, freq, gain, type = "bandpass", delay = 0, pow = 3) {
+  if (!CONFIG.sound) return;
+  const a = ctx(), len = a.sampleRate * dur, buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, pow);
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  f.type = type; f.frequency.value = freq; g.gain.value = gain;
+  s.buffer = buf; s.connect(f).connect(g).connect(a.destination); s.start(a.currentTime + delay);
+}
+function beep(f, d) { noise(.02, 3000, .4); tone(f, d, .06); }                 // touche mécanique + bip
+function buzz(d) { tone(140, d, .12, "sawtooth"); tone(147, d, .1, "sawtooth"); }
+function relay() { noise(.04, 1800, .8); noise(.04, 1800, .6, "bandpass", .12); }
+function clunk() { tone(90, .45, .55, "sine", 0, 35); noise(.12, 900, .7); }
+function hiss() { noise(1.4, 4000, .18, "highpass", .1, .8); }
+function alarm() { for (let k = 0; k < 6; k++) tone(k % 2 ? 620 : 880, .22, .08, "square", k * .25); }
+</script>
+</body>
+</html>

@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Under Pressure – Salle des batteries</title>
+<link rel="stylesheet" href="../css/polices.css">
+<style>
+  /* Polices : voir css/polices.css */
+  svg text{font-family:var(--police-enigme)}
+  svg text.manuscrit{font-family:var(--police-dialogue);font-style:italic}
+  svg text.chiffres{font-family:var(--police-dialogue)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:rgba(3,6,8,.82);
+    display:flex;align-items:center;justify-content:center;
+    user-select:none;-webkit-user-select:none;overflow:hidden;touch-action:none;
+  }
+  .wrap{
+    position:relative;
+    width:min(96vw,1100px,calc(90vh * 1.5625));
+    border-radius:10px;
+    box-shadow:0 0 0 5px #0c0d0c,0 0 0 9px #2d322d,0 30px 80px rgba(0,0,0,.85);
+  }
+  svg{display:block;width:100%;height:auto;border-radius:10px}
+  .close{
+    position:absolute;top:-20px;left:-20px;z-index:5;width:46px;height:46px;border-radius:50%;
+    border:3px solid #0d0d0d;
+    background:radial-gradient(circle at 35% 30%,#9aa197,#4e554c 60%,#2a2e29);
+    color:#e9e4d6;font:bold 24px/1 var(--police-enigme);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.7);
+  }
+  .close:hover{filter:brightness(1.2)}
+
+  /* interactifs */
+  .focusable{cursor:pointer;outline:none}
+  .ring{opacity:0;pointer-events:none}
+  .focusable:focus-visible .ring{opacity:1}
+  .blade{transform-box:view-box;transition:transform .16s cubic-bezier(.5,1.6,.6,1)}
+  .btnCap{transform-box:fill-box;transform-origin:center;transition:transform .1s}
+  .btnCap.pressed{transform:scale(.88)}
+  #cloud{transition:opacity 1.4s ease-out,transform 1.8s ease-out;transform:translateY(260px) scale(.7);transform-origin:500px 640px;opacity:0}
+  #cloud.on{opacity:.92;transform:none}
+  #lampOn,#bulbGlow{transition:opacity .08s}
+
+  /* chlore : vapeur et bulles */
+  .vapor{transform-box:fill-box;transform-origin:50% 100%;animation:rise 4.6s ease-in infinite}
+  @keyframes rise{0%{transform:translateY(12px) scaleX(.7);opacity:0}25%{opacity:.8}100%{transform:translateY(-70px) scaleX(1.5);opacity:0}}
+
+  .wrap.shake{animation:shake .5s linear 3}
+  @keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-4px,2px)}40%{transform:translate(3px,-2px)}60%{transform:translate(-3px,-1px)}80%{transform:translate(4px,1px)}}
+
+  #subtitle{
+    position:absolute;left:50%;bottom:4%;transform:translateX(-50%);z-index:4;
+    max-width:80%;padding:.45em 1.1em;border-radius:4px;
+    background:rgba(0,0,0,.7);color:#efe6cf;
+    font:500 clamp(14px,1.9vw,20px)/1.35 var(--police-dialogue);text-align:center;
+    opacity:0;transition:opacity .25s;pointer-events:none;
+  }
+  #subtitle.show{opacity:1}
+
+  @media (prefers-reduced-motion: reduce){
+    .wrap.shake{animation:none}
+    .vapor{animation:none;opacity:.55}
+    .blade,#cloud,.btnCap{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+<button class="close" id="close" title="Fermer">✕</button>
+
+<svg id="scene" viewBox="0 0 1000 640" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="4"/>
+    <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.6 0 0 0 -.62"/>
+  </filter>
+  <filter id="stains" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".012 .03" numOctaves="4" seed="23"/>
+    <feColorMatrix values="0 0 0 0 .12  0 0 0 0 .08  0 0 0 0 .04  2.4 0 0 0 -1.2"/>
+  </filter>
+  <filter id="paperStain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="8"/>
+    <feColorMatrix values="0 0 0 0 .45  0 0 0 0 .33  0 0 0 0 .12  2 0 0 0 -1.05"/>
+  </filter>
+  <filter id="soft"><feGaussianBlur stdDeviation="4"/></filter>
+  <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="8"/></filter>
+
+  <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#4d5a4b"/><stop offset=".75" stop-color="#3a4539"/><stop offset="1" stop-color="#2b332a"/>
+  </linearGradient>
+  <radialGradient id="dialFace" cx="50%" cy="45%" r="60%">
+    <stop offset="0" stop-color="#fff4d6"/><stop offset=".7" stop-color="#efdfb5"/><stop offset="1" stop-color="#c7b27f"/>
+  </radialGradient>
+  <radialGradient id="knobG" cx="38%" cy="32%" r="75%">
+    <stop offset="0" stop-color="#5a524c"/><stop offset=".5" stop-color="#231f1c"/><stop offset="1" stop-color="#0a0908"/>
+  </radialGradient>
+  <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#e4e5df"/><stop offset=".35" stop-color="#8c8e86"/><stop offset=".6" stop-color="#c9cbc3"/><stop offset="1" stop-color="#3a3b37"/>
+  </linearGradient>
+  <radialGradient id="lampLight" cx="60%" cy="-5%" r="85%">
+    <stop offset="0" stop-color="#ffe3a8" stop-opacity=".16"/><stop offset=".55" stop-color="#ffd890" stop-opacity=".03"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="vignette" cx="50%" cy="45%" r="75%">
+    <stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/>
+  </radialGradient>
+  <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ece6d4"/><stop offset="1" stop-color="#d3c9ad"/>
+  </linearGradient>
+  <!-- matières propres à la salle des batteries -->
+  <linearGradient id="copper" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#6e3a1c"/><stop offset=".45" stop-color="#e08c55"/><stop offset="1" stop-color="#7a4020"/>
+  </linearGradient>
+  <linearGradient id="slate" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#3b4044"/><stop offset="1" stop-color="#22262a"/>
+  </linearGradient>
+  <linearGradient id="ebonite" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#0d0c0b"/><stop offset=".25" stop-color="#2a2724"/><stop offset=".6" stop-color="#171513"/><stop offset="1" stop-color="#070606"/>
+  </linearGradient>
+  <linearGradient id="lead" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#4a4c4e"/><stop offset=".45" stop-color="#9a9c9a"/><stop offset="1" stop-color="#3a3c3e"/>
+  </linearGradient>
+  <radialGradient id="btnRed" cx="38%" cy="32%" r="75%">
+    <stop offset="0" stop-color="#e2524a"/><stop offset=".55" stop-color="#9c1810"/><stop offset="1" stop-color="#4a0805"/>
+  </radialGradient>
+  <linearGradient id="rust" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#7a3a14" stop-opacity=".85"/><stop offset="1" stop-color="#7a3a14" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="lampOnG" cx="16.5%" cy="13%" r="95%">
+    <stop offset="0" stop-color="#ffe6a6" stop-opacity=".5"/><stop offset=".45" stop-color="#ffd890" stop-opacity=".14"/><stop offset="1" stop-color="#ffd890" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="gasPuff">
+    <stop offset="0" stop-color="#d6dc5a" stop-opacity=".85"/><stop offset=".6" stop-color="#b3c040" stop-opacity=".45"/><stop offset="1" stop-color="#9aa830" stop-opacity="0"/>
+  </radialGradient>
+  <clipPath id="sceneClip"><rect width="1000" height="640" rx="8"/></clipPath>
+  <clipPath id="vmClip"><circle cx="165" cy="255" r="96"/></clipPath>
+</defs>
+
+<g clip-path="url(#sceneClip)">
+  <!-- ========== CLOISON ========== -->
+  <rect width="1000" height="640" fill="url(#wall)"/>
+  <rect x="0" y="40" width="1000" height="5" fill="#252c24"/>
+  <rect x="0" y="45" width="1000" height="2" fill="#5d6a5a" opacity=".5"/>
+  <g id="rustDrips"></g>
+  <!-- crasse au pied de la cloison -->
+  <rect x="0" y="540" width="1000" height="100" fill="#0e110d" opacity=".35" filter="url(#soft)"/>
+  <!-- plancher -->
+  <rect x="0" y="626" width="1000" height="14" fill="#1b1f1a"/>
+  <rect x="0" y="626" width="1000" height="2" fill="#4a5347" opacity=".6"/>
+  <g id="puddles"></g>
+
+  <!-- ========== LAMPE DE PLAFOND (éteinte) ========== -->
+  <line x1="165" y1="0" x2="165" y2="44" stroke="#151515" stroke-width="3"/>
+  <rect x="152" y="42" width="26" height="16" rx="4" fill="url(#chrome)"/>
+  <rect x="152" y="42" width="26" height="16" rx="4" fill="none" stroke="#1a1a1a"/>
+  <circle id="bulbGlow" cx="165" cy="80" r="46" fill="#ffd27a" opacity="0" filter="url(#glow)"/>
+  <rect x="159" y="58" width="12" height="10" fill="url(#chrome)" stroke="#1a1a1a" stroke-width=".8"/>
+  <circle id="bulb" cx="165" cy="78" r="10" fill="#4b4a40"/>
+  <g id="lampCage" stroke="#2a2a26" stroke-width="2.4" fill="none">
+    <path d="M147 58 C138 78 140 98 165 108 C190 98 192 78 183 58"/>
+    <path d="M165 58 L165 108"/>
+    <path d="M141 82 Q165 90 189 82"/>
+  </g>
+
+  <!-- ========== VOLTMÈTRE ========== -->
+  <circle cx="171" cy="263" r="110" fill="#000" opacity=".55" filter="url(#soft)"/>
+  <circle cx="165" cy="255" r="108" fill="url(#chrome)"/>
+  <circle cx="165" cy="255" r="101" fill="#0e0d0c"/>
+  <circle cx="165" cy="255" r="96" fill="url(#dialFace)"/>
+  <rect x="65" y="155" width="200" height="200" fill="#000" filter="url(#paperStain)" clip-path="url(#vmClip)" opacity=".55"/>
+  <g id="vmTicks"></g>
+  <text x="165" y="306" text-anchor="middle" font-weight="bold" font-size="26" fill="#1f1a10">V</text>
+  <text x="165" y="322" text-anchor="middle" font-weight="bold" font-size="8" fill="#3a2a10" letter-spacing="2">VOLTMÈTRE</text>
+  <text x="165" y="334" text-anchor="middle" font-size="7" fill="#5a4a2a" letter-spacing="1">ЭЛЕКТРОПРИБОР · 1931</text>
+  <g id="vmNeedle"><path d="M163 259 L165 170 L167 259 Z" fill="#141414"/><path d="M165 255 L165 280" stroke="#141414" stroke-width="5"/></g>
+  <circle cx="165" cy="255" r="9" fill="#1c1a18"/><circle cx="163" cy="253" r="3" fill="#888"/>
+
+  <!-- ruban adhésif : indice -->
+  <g transform="translate(48,370) rotate(-2)">
+    <rect width="240" height="32" fill="#d9cfa6" opacity=".93"/>
+    <path d="M0 0 l4 4 -4 4 4 4 -4 4 4 4 -4 4 4 4 M240 0 l-4 4 4 4 -4 4 4 4 -4 4 4 4 -4 4" stroke="#3a4539" stroke-width="2" fill="none"/>
+    <text x="120" y="21" text-anchor="middle" class="manuscrit" font-size="13" fill="#1c2a5a">220 V pile, sans chlore</text>
+  </g>
+
+  <!-- ========== PUPITRE « COMMANDE DES POMPES » ========== -->
+  <rect x="58" y="428" width="220" height="200" rx="8" fill="#000" opacity=".55" filter="url(#soft)"/>
+  <rect x="52" y="420" width="226" height="200" rx="8" fill="#384236"/>
+  <rect x="52" y="420" width="226" height="200" rx="8" fill="#000" filter="url(#grain)" opacity=".3"/>
+  <rect x="52" y="420" width="226" height="200" rx="8" fill="none" stroke="#151a14" stroke-width="3"/>
+  <rect x="72" y="430" width="186" height="26" rx="4" fill="#b08d3e"/>
+  <text x="165" y="448" text-anchor="middle" font-weight="bold" font-size="12" fill="#2a1e08" letter-spacing="1">COMMANDE DES POMPES</text>
+  <g id="pumpScrews"></g>
+  <g class="focusable" id="startBtn" tabindex="0" role="button" aria-label="Démarrer les pompes">
+    <rect class="ring" x="98" y="466" width="134" height="124" rx="10" fill="none" stroke="#ffd36a" stroke-width="3" stroke-dasharray="8 5"/>
+    <circle cx="165" cy="528" r="60" fill="transparent"/>
+    <circle cx="165" cy="528" r="56" fill="url(#chrome)"/>
+    <circle cx="165" cy="528" r="49" fill="#0d0c0b"/>
+    <g class="btnCap" id="btnCap">
+      <circle cx="167" cy="532" r="44" fill="#000" opacity=".5"/>
+      <circle cx="165" cy="528" r="44" fill="url(#btnRed)"/>
+      <circle cx="165" cy="528" r="44" fill="none" stroke="#2a0402" stroke-width="2"/>
+      <path d="M138 508 A34 34 0 0 1 180 496" stroke="#fff" stroke-width="4" fill="none" opacity=".3" stroke-linecap="round"/>
+      <text x="165" y="526" text-anchor="middle" font-weight="bold" font-size="12" fill="#f4ead2" letter-spacing=".5">DÉMARRER</text>
+      <text x="165" y="541" text-anchor="middle" font-weight="bold" font-size="11" fill="#f4ead2" letter-spacing=".5">LES POMPES</text>
+    </g>
+  </g>
+  <!-- plaque-indicateur mécanique -->
+  <rect x="104" y="594" width="122" height="20" rx="4" fill="#0d0c0b" stroke="url(#chrome)" stroke-width="2"/>
+  <text id="pumpState" x="165" y="608" text-anchor="middle" font-weight="bold" font-size="10" fill="#e6dcc0" letter-spacing=".5">POMPES : ARRÊT</text>
+
+  <!-- ========== TABLEAU D'ARDOISE ========== -->
+  <rect x="330" y="60" width="666" height="360" rx="8" fill="#000" opacity=".55" filter="url(#soft)"/>
+  <rect x="322" y="52" width="666" height="360" rx="8" fill="#1a1d1f"/>
+  <rect x="328" y="58" width="654" height="348" rx="8" fill="url(#slate)"/>
+  <rect x="328" y="58" width="654" height="348" rx="8" fill="#000" filter="url(#grain)" opacity=".35"/>
+  <!-- plaque laiton -->
+  <rect x="428" y="64" width="456" height="42" rx="4" fill="#000" opacity=".5" transform="translate(3,3)"/>
+  <rect x="428" y="64" width="456" height="42" rx="4" fill="#b08d3e"/>
+  <rect x="428" y="64" width="456" height="42" rx="4" fill="#000" filter="url(#grain)" opacity=".2"/>
+  <rect x="432" y="68" width="448" height="34" rx="4" fill="none" stroke="#5a4210" stroke-width="1"/>
+  <text x="656.6" y="87.6" text-anchor="middle" font-weight="bold" font-size="16" fill="#f3dc9c" letter-spacing="2" opacity=".5">TABLEAU DES BATTERIES</text>
+  <text x="656" y="87" text-anchor="middle" font-weight="bold" font-size="16" fill="#2a1e08" letter-spacing="2">TABLEAU DES BATTERIES</text>
+  <text x="656" y="99" text-anchor="middle" font-size="8" fill="#3a2a0c" letter-spacing="2">GROUPES MONTÉS EN SÉRIE · ЛЕНИНГРАД · 1932</text>
+  <circle cx="438" cy="85" r="3.5" fill="url(#chrome)"/><circle cx="874" cy="85" r="3.5" fill="url(#chrome)"/>
+  <g id="panelScrews"></g>
+  <g id="switches"></g>
+
+  <!-- ========== CÂBLES & BACS ========== -->
+  <g id="cables"></g>
+  <g id="bacs"></g>
+
+  <!-- ========== ÉCLAIRAGE & SALETÉ ========== -->
+  <rect width="1000" height="640" fill="#000" filter="url(#stains)" opacity=".25" pointer-events="none"/>
+  <rect width="1000" height="640" fill="#000" filter="url(#grain)" opacity=".2" pointer-events="none"/>
+  <rect width="1000" height="640" fill="url(#lampLight)" pointer-events="none"/>
+  <rect width="1000" height="640" fill="url(#vignette)" pointer-events="none"/>
+  <rect id="lampOn" width="1000" height="640" fill="url(#lampOnG)" opacity="0" pointer-events="none"/>
+  <g id="cloud" pointer-events="none"></g>
+  <rect id="flicker" width="1000" height="640" fill="#000" opacity="0" pointer-events="none"/>
+</g>
+</svg>
+<div id="subtitle" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+/* =========================================================
+   CONFIGURATION
+   groups : les six groupes de batteries, dans l'ordre affiché (№1 à №6).
+            Correspondance avec le dossier de conception : A=№1, B=№2, C=№3, D=№4, E=№5, F=№6.
+            v = tension du groupe (В), chlorine = le bac a pris l'eau et dégage du chlore.
+   target : tension exacte exigée par les pompes (somme des groupes branchés, en série).
+   Solution : №1 + №2 + №6 = 220 В. Piège : №2 + №3 + №5 = 220 В, mais chloré.
+   ========================================================= */
+const CONFIG = {
+  taskId: "batteries",
+  groups: [
+    { v: 40,  chlorine: false },  // №1 (A)
+    { v: 60,  chlorine: false },  // №2 (B)
+    { v: 70,  chlorine: true  },  // №3 (C)
+    { v: 80,  chlorine: false },  // №4 (D)
+    { v: 90,  chlorine: true  },  // №5 (E)
+    { v: 120, chlorine: false }   // №6 (F)
+  ],
+  target: 220,
+  vMax: 300,      // pleine échelle du voltmètre
+  sound: true
+};
+// Réglages du jeu (Sous-Pression) : ?son=0 coupe le son de l'interface
+if (new URLSearchParams(location.search).get("son") === "0") CONFIG.sound = false;
+
+const NS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function txt(parent, s, attrs) { const t = el("text", attrs, parent); t.textContent = s; return t; }
+function polar(cx, cy, r, deg) { const a = (deg - 90) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }
+const later = (ms, f) => setTimeout(f, ms);
+const reduceMotion = (new URLSearchParams(location.search).get("reduit") === "1" || matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+/* ---------- Logique de validation (pure) ---------- */
+function evaluate(groups, on, target) {
+  if (groups.some((g, i) => on[i] && g.chlorine)) return "chlorine";
+  const sum = groups.reduce((a, g, i) => a + (on[i] ? g.v : 0), 0);
+  return sum === target ? "ok" : "wrong";
+}
+
+/* ---------- Décor : cloison ---------- */
+{ // coulures de rouille sous les rivets
+  const r = $("rustDrips");
+  [[56, 90], [208, 60], [284, 140], [626, 30], [702, 26], [968, 120], [436, 18]].forEach(([x, h], i) => {
+    el("path", { d: `M${x - 4} 37 Q${x - 3} ${37 + h * .6} ${x - 1 + (i % 2)} ${37 + h} Q${x + 1} ${37 + h * .6} ${x + 4} 37 Z`, fill: "url(#rust)" }, r);
+  });
+}
+{ // vis
+  const ps = $("panelScrews");
+  [[338, 68], [972, 68], [338, 396], [972, 396]].forEach(([x, y]) => {
+    el("circle", { cx: x, cy: y, r: 5, fill: "url(#chrome)" }, ps);
+    el("line", { x1: x - 3.5, y1: y - 1, x2: x + 3.5, y2: y + 1, stroke: "#222", "stroke-width": 1.4 }, ps);
+  });
+  const pp = $("pumpScrews");
+  [[64, 432], [266, 432], [64, 608], [266, 608]].forEach(([x, y]) => {
+    el("circle", { cx: x, cy: y, r: 4, fill: "url(#chrome)" }, pp);
+    el("line", { x1: x - 3, y1: y - 1, x2: x + 3, y2: y + 1, stroke: "#222", "stroke-width": 1.2 }, pp);
+  });
+}
+
+/* ---------- Voltmètre ---------- */
+const VM = { cx: 165, cy: 255, a0: -135, a1: 135 };
+const vToDeg = v => VM.a0 + (VM.a1 - VM.a0) * Math.max(-4, Math.min(CONFIG.vMax + 6, v)) / CONFIG.vMax;
+{
+  const g = $("vmTicks");
+  for (let v = 0; v <= CONFIG.vMax; v += 10) {
+    const d = vToDeg(v), major = v % 50 === 0;
+    const [x1, y1] = polar(VM.cx, VM.cy, 90, d), [x2, y2] = polar(VM.cx, VM.cy, major ? 77 : 84, d);
+    el("line", { x1, y1, x2, y2, stroke: "#1f1a10", "stroke-width": major ? 2.4 : 1.1 }, g);
+    if (major) {
+      const [tx, ty] = polar(VM.cx, VM.cy, 64, d);
+      txt(g, v, { x: tx, y: ty + 5, "text-anchor": "middle", "font-weight": "bold", "font-size": 14, fill: "#1f1a10" });
+    }
+  }
+  // trait rouge peint à 220 + nombre « 220 »
+  const d = vToDeg(CONFIG.target);
+  const [x1, y1] = polar(VM.cx, VM.cy, 93, d), [x2, y2] = polar(VM.cx, VM.cy, 70, d);
+  el("line", { x1, y1, x2, y2, stroke: "#ff3a22", "stroke-width": 9, opacity: .3, filter: "url(#glow)" }, g);
+  el("line", { x1, y1, x2, y2, stroke: "#c4150a", "stroke-width": 4.5, "stroke-linecap": "round" }, g);
+  const [tx, ty] = polar(VM.cx, VM.cy, 45, d);
+  txt(g, CONFIG.target, { x: tx, y: ty + 5, "text-anchor": "middle", class: "manuscrit", "font-weight": "bold", "font-size": 15, fill: "#b3170c", transform: `rotate(-6 ${tx} ${ty})` });
+  // butée
+  const [sx, sy] = polar(VM.cx, VM.cy, 86, vToDeg(-6));
+  el("circle", { cx: sx, cy: sy, r: 2.5, fill: "#333" }, g);
+}
+
+/* ---------- Rubilniks & bacs ---------- */
+const COLX = [385, 495, 605, 715, 825, 935];
+const HINGE_Y = 270, OFF_DEG = 160;
+const swG = $("switches"), cabG = $("cables"), bacG = $("bacs");
+const blades = [], sparks = [], swNodes = [];
+
+CONFIG.groups.forEach((grp, i) => {
+  const cx = COLX[i], n = i + 1;
+  /* --- interrupteur à couteau --- */
+  const g = el("g", { class: "focusable", tabindex: 0, role: "switch", "aria-checked": "false",
+    "aria-label": `Interrupteur du groupe ${n}, ${grp.v} V${grp.chlorine ? ", CHLORE !" : ""}` }, swG);
+  swNodes.push(g);
+  el("rect", { x: cx - 53, y: 110, width: 106, height: 296, fill: "transparent" }, g);
+  el("rect", { x: cx - 40, y: 114, width: 80, height: 288, rx: 4, fill: "#15181a" }, g);
+  el("rect", { x: cx - 38, y: 116, width: 76, height: 284, rx: 4, fill: "url(#slate)" }, g);
+  el("rect", { x: cx - 38, y: 116, width: 76, height: 284, rx: 4, fill: "#000", filter: "url(#grain)", opacity: .3 }, g);
+  [[cx - 31, 124], [cx + 31, 124], [cx - 31, 393], [cx + 31, 393]].forEach(([x, y]) => el("circle", { cx: x, cy: y, r: 3, fill: "url(#chrome)" }, g));
+  // plaquette numéro
+  el("rect", { x: cx - 20, y: 120, width: 40, height: 18, rx: 4, fill: "#b08d3e" }, g);
+  txt(g, `№${n}`, { x: cx, y: 134, "text-anchor": "middle", "font-weight": "bold", "font-size": 13, fill: "#2a1e08" }, g);
+  txt(g, "▲ MARCHE", { x: cx, y: 151, "text-anchor": "middle", "font-weight": "bold", "font-size": 9, fill: "#d8cfb8", "letter-spacing": .5 });
+  txt(g, "ARRÊT▼", { x: cx - 6, y: 392, "text-anchor": "end", "font-weight": "bold", "font-size": 7, fill: "#d8cfb8" });
+  // mâchoires (contacts fixes)
+  [-10, 10].forEach(dx => {
+    el("rect", { x: cx + dx - 6, y: 180, width: 12, height: 30, rx: 1.5, fill: "url(#copper)" }, g);
+    el("rect", { x: cx + dx - 1, y: 182, width: 2, height: 26, fill: "#2a1408" }, g);
+  });
+  el("rect", { x: cx - 18, y: 208, width: 36, height: 6, fill: "#1a1816" }, g);
+  // charnière (socle)
+  [-10, 10].forEach(dx => el("rect", { x: cx + dx - 6, y: HINGE_Y - 8, width: 12, height: 22, rx: 1.5, fill: "url(#copper)" }, g));
+  // bande de cuivre vers le câble
+  el("rect", { x: cx - 4, y: HINGE_Y + 12, width: 8, height: 118, fill: "url(#copper)", opacity: .85 }, g);
+  // étincelle
+  const sp = el("circle", { cx, cy: 196, r: 16, fill: "#bfe4ff", opacity: 0, filter: "url(#glow)" }, g);
+  sparks.push(sp);
+  // couteau mobile
+  const bl = el("g", { class: "blade" }, g);
+  bl.style.transformOrigin = `${cx}px ${HINGE_Y}px`;
+  [-10, 10].forEach(dx => {
+    el("rect", { x: cx + dx - 2.5, y: 186, width: 5, height: HINGE_Y - 186 + 4, fill: "url(#copper)" }, bl);
+    el("rect", { x: cx + dx - 2.5, y: 186, width: 1.5, height: HINGE_Y - 186, fill: "#f6c49a", opacity: .5 }, bl);
+  });
+  el("rect", { x: cx - 15, y: 192, width: 30, height: 7, rx: 2, fill: "#1b1816" }, bl);
+  el("rect", { x: cx - 3.5, y: 168, width: 7, height: 28, fill: "#1b1816" }, bl);
+  el("circle", { cx, cy: 165, r: 11, fill: "url(#knobG)" }, bl);
+  el("circle", { cx: cx - 3, cy: 161, r: 3, fill: "#fff", opacity: .25 }, bl);
+  blades.push(bl);
+  // axe de la charnière (au-dessus du couteau)
+  el("line", { x1: cx - 17, y1: HINGE_Y, x2: cx + 17, y2: HINGE_Y, stroke: "#5a3018", "stroke-width": 4, "stroke-linecap": "round" }, g);
+  el("circle", { cx: cx - 17, cy: HINGE_Y, r: 3, fill: "url(#chrome)" }, g);
+  el("circle", { cx: cx + 17, cy: HINGE_Y, r: 3, fill: "url(#chrome)" }, g);
+  el("rect", { class: "ring", x: cx - 50, y: 112, width: 100, height: 292, rx: 6, fill: "none", stroke: "#ffd36a", "stroke-width": 3, "stroke-dasharray": "8 5" }, g);
+  g.addEventListener("click", () => { startAudio(); toggle(i); });
+
+  /* --- câble caoutchouc vers la borne + du bac --- */
+  el("path", { d: `M${cx} 404 C${cx} 418 ${cx - 28} 410 ${cx - 28} 428`, stroke: "#0c0c0b", "stroke-width": 7, fill: "none" }, cabG);
+  el("path", { d: `M${cx} 404 C${cx} 418 ${cx - 28} 410 ${cx - 28} 428`, stroke: "#4a4640", "stroke-width": 1.5, fill: "none", opacity: .6, transform: "translate(-1.5,-1)" }, cabG);
+
+  /* --- bac en ébonite --- */
+  const b = el("g", {}, bacG), x = cx - 50;
+  el("rect", { x: x + 4, y: 448, width: 100, height: 182, fill: "#000", opacity: .55, filter: "url(#soft)" }, b);
+  el("rect", { x, y: 450, width: 100, height: 177, rx: 4, fill: "url(#ebonite)" }, b);
+  el("rect", { x, y: 450, width: 100, height: 177, rx: 4, fill: "#000", filter: "url(#grain)", opacity: .35 }, b);
+  el("rect", { x: x + 7, y: 462, width: 1.5, height: 160, fill: "#3c3833", opacity: .7 }, b);
+  el("rect", { x: x + 91, y: 462, width: 1.5, height: 160, fill: "#3c3833", opacity: .7 }, b);
+  // couvercle
+  el("rect", { x: x - 4, y: 438, width: 108, height: 18, rx: 4, fill: "#1a1816" }, b);
+  el("rect", { x: x - 4, y: 438, width: 108, height: 2.5, rx: 1, fill: "#4a443d", opacity: .8 }, b);
+  // bornes
+  [[cx - 28, "+"], [cx + 28, "−"]].forEach(([tx, s]) => {
+    el("rect", { x: tx - 6, y: 424, width: 12, height: 16, fill: "url(#lead)" }, b);
+    el("rect", { x: tx - 9, y: 432, width: 18, height: 6, rx: 1, fill: "url(#lead)" }, b);
+    el("ellipse", { cx: tx, cy: 424, rx: 6, ry: 2, fill: "#b8bab6" }, b);
+    txt(b, s, { x: tx, y: 452, "text-anchor": "middle", "font-weight": "bold", "font-size": 11, fill: "#9a9080" });
+    if (grp.chlorine) { // bornes rongées : croûte vert-blanc
+      [[-7, 2, 4.5], [5, 5, 4], [-2, 10, 5], [8, -1, 3], [-9, 9, 3.5], [2, -2, 3]].forEach(([dx, dy, r], k) =>
+        el("circle", { cx: tx + dx, cy: 428 + dy, r, fill: k % 2 ? "#cfdcb6" : "#7fa278", opacity: .9 }, b));
+    }
+  });
+  // plaque « GROUPE n »
+  el("rect", { x: cx - 42, y: 466, width: 84, height: 20, rx: 4, fill: "#b08d3e" }, b);
+  el("circle", { cx: cx - 38, cy: 476, r: 1.6, fill: "#5a4210" }, b);
+  el("circle", { cx: cx + 38, cy: 476, r: 1.6, fill: "#5a4210" }, b);
+  txt(b, `GROUPE ${n}`, { x: cx, y: 480, "text-anchor": "middle", "font-weight": "bold", "font-size": 10.5, fill: "#2a1e08", "letter-spacing": .5 });
+  // tension peinte au pochoir
+  txt(b, `${grp.v} V`, { x: cx, y: 523, "text-anchor": "middle", "font-weight": "bold", "font-size": 27, fill: "#e6dcc0", "letter-spacing": 1, opacity: .92 });
+  // réglette de niveau métallique (sans verre) : curseur du flotteur, au trop-plein si le bac a pris l'eau
+  txt(b, "NIVEAU", { x: cx, y: 569, "text-anchor": "middle", "font-size": 7, fill: "#8a8070", "letter-spacing": 1 });
+  el("rect", { x: cx - 38, y: 572, width: 76, height: 44, rx: 4, fill: "url(#lead)", stroke: "#1a1816", "stroke-width": 1.5 }, b);
+  for (let y = 578; y <= 610; y += 4) el("line", { x1: cx - 4, y1: y, x2: cx + (y % 8 === 2 ? 14 : 8), y2: y, stroke: "#1f1f1e", "stroke-width": 1 }, b);
+  txt(b, "MAX", { x: cx - 8, y: 581, "text-anchor": "end", "font-weight": "bold", "font-size": 7, fill: "#1f1f1e" });
+  txt(b, "MIN", { x: cx - 8, y: 612, "text-anchor": "end", "font-weight": "bold", "font-size": 7, fill: "#1f1f1e" });
+  const fy = grp.chlorine ? 575 : 596;
+  el("path", { d: `M${cx + 16} ${fy} l10 -5 v10 Z`, fill: grp.chlorine ? "#7fa278" : "#a8832f", stroke: "#1a1816", "stroke-width": 1 }, b);
+  if (grp.chlorine) el("path", { d: `M${cx + 28} 573 q3 4 0 8 q-3 4 0 8`, stroke: "#cfdcb6", "stroke-width": 1.6, fill: "none", opacity: .9 }, b); // dépôt de sel au trop-plein
+  if (grp.chlorine) {
+    // avertissement à la craie : tête de mort + « CHLORE ! »
+    const ch = el("g", { transform: `rotate(-5 ${cx} 548)`, stroke: "#e9e5d6", fill: "none", "stroke-width": 1.6, opacity: .9, "stroke-linecap": "round" }, b);
+    const sx = cx - 31, sy = 546;
+    el("path", { d: `M${sx - 8} ${sy + 2} a8 8 0 1 1 16 0 l-2 4 l0 4 l-12 0 l0 -4 Z` }, ch);
+    el("circle", { cx: sx - 3, cy: sy, r: 2, fill: "#e9e5d6" }, ch);
+    el("circle", { cx: sx + 3, cy: sy, r: 2, fill: "#e9e5d6" }, ch);
+    el("path", { d: `M${sx - 3} ${sy + 7} v3 M${sx} ${sy + 7} v3 M${sx + 3} ${sy + 7} v3 M${sx - 10} ${sy + 13} L${sx + 10} ${sy + 19} M${sx + 10} ${sy + 13} L${sx - 10} ${sy + 19}` }, ch);
+    txt(ch, "CHLORE !", { x: cx + 14, y: 555, "text-anchor": "middle", class: "manuscrit", "font-weight": "bold", "font-size": 11.5, fill: "#e9e5d6", stroke: "none" });
+    el("path", { d: `M${cx - 14} 561 l54 -3`, "stroke-width": 1.2 }, ch);
+    // flaque au sol
+    const pd = $("puddles");
+    el("ellipse", { cx, cy: 631, rx: 72, ry: 6, fill: "#3b4734", opacity: .85 }, pd);
+    el("path", { d: `M${cx - 50} 629 q25 -2 50 0`, stroke: "#9aa888", "stroke-width": 1, fill: "none", opacity: .6 }, pd);
+    // vapeur jaune-verdâtre qui s'échappe du couvercle
+    [[-22, 0], [8, 1.5], [26, 3]].forEach(([dx, delay]) => {
+      const v = el("g", { class: "vapor" }, b);
+      v.style.animationDelay = `${delay}s`;
+      const d = `M${cx + dx} 436 c-10 -12 10 -24 0 -36 c-10 -12 10 -24 0 -36`;
+      el("path", { d, stroke: "#c9d24e", "stroke-width": 16, fill: "none", opacity: .28, "stroke-linecap": "round" }, v);
+      el("path", { d, stroke: "#dfe47a", "stroke-width": 6, fill: "none", opacity: .45, "stroke-linecap": "round" }, v);
+    });
+  }
+});
+
+/* ---------- Nuage de chlore (caché) ---------- */
+{
+  const c = $("cloud");
+  [[120, 520, 230], [330, 560, 240], [560, 520, 260], [800, 560, 240], [960, 480, 200], [220, 300, 220], [480, 280, 250],
+   [740, 300, 240], [940, 220, 200], [80, 140, 200], [340, 100, 220], [620, 90, 240], [880, 80, 200]].forEach(([x, y, r]) =>
+    el("circle", { cx: x, cy: y, r, fill: "url(#gasPuff)" }, c));
+}
+
+/* ---------- État ---------- */
+const on = CONFIG.groups.map(() => false);
+let busy = false, completed = false, sag = 1;
+const sumOn = () => CONFIG.groups.reduce((a, g, i) => a + (on[i] ? g.v : 0), 0);
+
+function render(i) {
+  blades[i].style.transform = on[i] ? "none" : `rotate(${OFF_DEG}deg)`;
+  swNodes[i].setAttribute("aria-checked", on[i] ? "true" : "false");
+}
+CONFIG.groups.forEach((_, i) => render(i));
+
+function toggle(i, value) {
+  if (busy || completed) return;
+  const v = value === undefined ? !on[i] : value;
+  if (v === on[i]) return;
+  on[i] = v; render(i); clack(v);
+  if (v && !reduceMotion) { sparks[i].setAttribute("opacity", .9); later(70, () => sparks[i].setAttribute("opacity", 0)); }
+}
+
+function resetSwitches() {
+  let k = 0;
+  on.forEach((v, i) => { if (v) later(k++ * 110, () => { on[i] = false; render(i); clack(false); }); });
+  return k * 110;
+}
+
+/* ---------- Sous-titres & messages ---------- */
+let subTimer;
+function post(msg, evt) {
+  window.dispatchEvent(new CustomEvent(evt, { detail: msg }));
+  if (window.parent !== window) window.parent.postMessage(msg, "*");
+}
+function say(id, text) {
+  const s = $("subtitle");
+  s.textContent = text; s.classList.add("show");
+  clearTimeout(subTimer); subTimer = later(3500, () => s.classList.remove("show"));
+  post({ type: "taskLine", id: CONFIG.taskId, line: id }, "taskLine");
+}
+function complete() {
+  if (completed) return;
+  completed = true;
+  post({ type: "taskComplete", id: CONFIG.taskId, powered: true }, "taskComplete");
+}
+$("close").addEventListener("click", () => {
+  stopAudio();
+  post({ type: "taskClose", id: CONFIG.taskId }, "taskClose");
+});
+
+/* ---------- DÉMARRER LES POMPES ---------- */
+const btnCap = $("btnCap");
+function startPumps() {
+  startAudio();
+  if (busy || completed) return;
+  const s = sumOn(), r = evaluate(CONFIG.groups, on, CONFIG.target);
+  busy = true; btnCap.classList.add("pressed"); clack(true);
+  const done = ms => later(ms, () => { btnCap.classList.remove("pressed"); busy = false; });
+
+  if (r === "chlorine") {
+    hiss(); alarm();
+    $("cloud").classList.add("on"); shake();
+    later(400, () => say("GEO-10", "Du chlore ! Débranche, vite !"));
+    later(2600, () => { const t = resetSwitches(); later(t + 500, () => $("cloud").classList.remove("on")); done(t + 1200); });
+  } else if (r === "ok") {
+    motorRun();
+    later(250, () => sag = .95);
+    later(900, () => sag = 1);
+    later(1300, lightUp);
+    later(1800, () => say("GEO-12", "La lumière. Enfin."));
+    later(2200, () => { $("pumpState").textContent = "POMPES : MARCHE"; complete(); });
+  } else if (s === 0) {
+    done(300);                                        // rien de branché : le bouton claque dans le vide
+  } else {
+    motorStall(s);
+    later(300, () => sag = .75);
+    later(900, () => { sag = .3; shake(); });
+    later(1000, () => say("GEO-11", "Ça cale. Il faut deux cent vingt, pas un volt de plus."));
+    later(2300, () => { const t = resetSwitches(); later(t + 200, () => sag = 1); done(t + 400); });
+  }
+}
+$("startBtn").addEventListener("click", startPumps);
+
+function shake() {
+  const w = $("wrap"); w.classList.remove("shake"); void w.offsetWidth; w.classList.add("shake");
+  later(1600, () => w.classList.remove("shake"));
+}
+function setLamp(v) {
+  $("bulb").setAttribute("fill", v ? "#fff1b8" : "#4b4a40");
+  $("bulbGlow").setAttribute("opacity", v ? .85 : 0);
+  $("lampOn").setAttribute("opacity", v);
+}
+function lightUp() {
+  tink();
+  if (reduceMotion) return setLamp(1);
+  [[0, .4], [70, 0], [160, .8], [230, 0], [380, 1]].forEach(([t, v]) => later(t, () => setLamp(v)));
+}
+
+/* ---------- Clavier ---------- */
+const focusables = [...swNodes, $("startBtn")];
+document.addEventListener("keydown", e => {
+  const k = e.key, idx = focusables.indexOf(document.activeElement);
+  if (k >= "1" && k <= String(CONFIG.groups.length)) { startAudio(); toggle(+k - 1); swNodes[+k - 1].focus(); return; }
+  if (k === "Enter" || k === " ") {
+    if (idx < 0) return;
+    e.preventDefault(); startAudio();
+    if (idx < swNodes.length) toggle(idx); else startPumps();
+  }
+  if ((k === "ArrowRight" || k === "ArrowLeft") && idx >= 0) {
+    e.preventDefault();
+    focusables[(idx + (k === "ArrowRight" ? 1 : focusables.length - 1)) % focusables.length].focus();
+  }
+  if ((k === "ArrowUp" || k === "ArrowDown") && idx >= 0 && idx < swNodes.length) {
+    e.preventDefault(); startAudio(); toggle(idx, k === "ArrowUp");
+  }
+});
+
+/* ---------- Audio (Web Audio, aucun fichier) ---------- */
+let ac, master, noiseBuf;
+function startAudio() {
+  if (!CONFIG.sound || ac) return;
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  master = ac.createGain(); master.gain.value = .8; master.connect(ac.destination);
+  const len = ac.sampleRate * 2, d = (noiseBuf = ac.createBuffer(1, len, ac.sampleRate)).getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  // ambiance : ronflement 50 Hz + léger sifflement du chlore qui fuit
+  const hum = ac.createOscillator(), hg = ac.createGain(); hum.frequency.value = 50; hg.gain.value = .015;
+  hum.connect(hg).connect(master); hum.start();
+  const src = ac.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+  const hp = ac.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 4000;
+  const ng = ac.createGain(); ng.gain.value = .006;
+  src.connect(hp).connect(ng).connect(master); src.start();
+}
+function stopAudio() { if (ac) { ac.close(); ac = null; } }
+function noise(dur, type, freq, peak, attack) {
+  const t = ac.currentTime, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = noiseBuf; s.loop = true; f.type = type; f.frequency.value = freq;
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + attack);
+  g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + dur + .05);
+}
+function clack(up) {
+  if (!ac) return;
+  noise(.06, "bandpass", up ? 2200 : 1500, .45, .003);
+  const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+  o.frequency.setValueAtTime(up ? 160 : 120, t); o.frequency.exponentialRampToValueAtTime(50, t + .08);
+  g.gain.setValueAtTime(.3, t); g.gain.exponentialRampToValueAtTime(.0001, t + .1);
+  o.connect(g).connect(master); o.start(t); o.stop(t + .12);
+}
+function hiss() { if (ac) noise(2.8, "highpass", 2600, .3, .25); }
+function alarm() {
+  if (!ac) return;
+  const t = ac.currentTime, o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
+  o.type = "square"; f.type = "lowpass"; f.frequency.value = 1800;
+  for (let k = 0; k < 10; k++) o.frequency.setValueAtTime(k % 2 ? 780 : 520, t + .3 + k * .3);
+  g.gain.setValueAtTime(.0001, t); g.gain.setValueAtTime(.08, t + .3); g.gain.setValueAtTime(.08, t + 3.2); g.gain.exponentialRampToValueAtTime(.0001, t + 3.4);
+  o.connect(f).connect(g).connect(master); o.start(t); o.stop(t + 3.5);
+}
+function motor() {
+  const o1 = ac.createOscillator(), o2 = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(), g2 = ac.createGain();
+  o1.type = "sawtooth"; o2.type = "square"; g2.gain.value = .35;
+  f.type = "lowpass"; f.frequency.value = 380;
+  o1.connect(f); o2.connect(g2).connect(f); f.connect(g).connect(master);
+  g.gain.value = .0001; o1.start(); o2.start();
+  return { o1, o2, g, set(fn) { fn(o1.frequency); fn(o2.frequency, 2); } };
+}
+function motorStall(sum) {
+  if (!ac) return;
+  const m = motor(), t = ac.currentTime, peak = .16 * Math.min(1, .4 + sum / CONFIG.target);
+  m.set((p, k = 1) => { p.setValueAtTime(16 * k, t); p.linearRampToValueAtTime(44 * k, t + .9); p.exponentialRampToValueAtTime(5 * k, t + 2.1); });
+  m.g.gain.exponentialRampToValueAtTime(peak, t + .3); m.g.gain.setValueAtTime(peak, t + .9); m.g.gain.exponentialRampToValueAtTime(.0001, t + 2.1);
+  m.o1.stop(t + 2.2); m.o2.stop(t + 2.2);
+  later(900, () => ac && noise(.35, "lowpass", 300, .25, .02));   // hoquet du moteur qui s'étouffe
+}
+function motorRun() {
+  if (!ac) return;
+  const m = motor(), t = ac.currentTime;
+  m.set((p, k = 1) => { p.setValueAtTime(16 * k, t); p.linearRampToValueAtTime(62 * k, t + 1.6); p.setTargetAtTime(55 * k, t + 1.6, .4); });
+  m.g.gain.exponentialRampToValueAtTime(.16, t + .4); m.g.gain.setTargetAtTime(.09, t + 1.6, .5);
+}
+function tink() {
+  if (!ac) return;
+  const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+  o.frequency.value = 1900; g.gain.setValueAtTime(.06, t); g.gain.exponentialRampToValueAtTime(.0001, t + .25);
+  o.connect(g).connect(master); o.start(t); o.stop(t + .3);
+}
+
+/* ---------- Boucle ---------- */
+const vmNeedle = $("vmNeedle"), flick = $("flicker");
+let last = performance.now(), vShown = 0, nextFlicker = 3000;
+function loop(now) {
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  const s = sumOn();
+  let target = s * sag;
+  if (s > 0 && !reduceMotion) target += (Math.random() - .5) * 1.4;   // l'aiguille frémit sous tension
+  vShown += (target - vShown) * Math.min(1, dt * 5);
+  vmNeedle.setAttribute("transform", `rotate(${vToDeg(vShown)} ${VM.cx} ${VM.cy})`);
+
+  if (!reduceMotion && now > nextFlicker) {
+    flick.setAttribute("opacity", .35);
+    later(60, () => flick.setAttribute("opacity", 0));
+    later(110, () => flick.setAttribute("opacity", .2));
+    later(160, () => flick.setAttribute("opacity", 0));
+    nextFlicker = now + 4000 + Math.random() * 7000;
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ---------- Auto-vérification (console uniquement) ---------- */
+(() => {
+  const G = CONFIG.groups, pick = ns => G.map((_, i) => ns.includes(i + 1));
+  console.assert(evaluate(G, pick([1, 2, 6]), 220) === "ok", "№1+№2+№6 doit réussir");
+  console.assert(evaluate(G, pick([2, 3, 5]), 220) === "chlorine", "piège №2+№3+№5 doit être chloré");
+  console.assert(evaluate(G, pick([1, 2]), 220) === "wrong", "100 В doit caler");
+  let n = 0;
+  for (let m = 0; m < 1 << G.length; m++) if (evaluate(G, G.map((_, i) => !!(m >> i & 1)), 220) === "ok") n++;
+  console.assert(n === 1, "une seule bonne combinaison");
+})();
+</script>
+</body>
+</html>

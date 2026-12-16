@@ -1,5 +1,7 @@
 /* Styles partagés par toutes les pages (couleurs, typo, boutons, HUD) */
 
+@import url("polices.css"); /* les 3 polices du jeu */
+
 :root {
   --abysse: #0b1a24;
   --texte: #e6f1f5;
@@ -13,7 +15,7 @@ body {
   min-height: 100vh;
   background: var(--abysse);
   color: var(--texte);
-  font-family: system-ui, sans-serif;
+  font-family: var(--police-interface);
 }
 
 /* Écran noir pendant le chargement de la 3D (voir js/commun/chargement.js).

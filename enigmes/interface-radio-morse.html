@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Under Pressure – Radio du poste central</title>
+<link rel="stylesheet" href="../css/polices.css">
+<style>
+  /* Polices : voir css/polices.css */
+  svg text{font-family:var(--police-enigme)}
+  svg text.manuscrit{font-family:var(--police-dialogue);font-style:italic}
+  svg text.chiffres{font-family:var(--police-dialogue)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:rgba(3,6,8,.82);
+    display:flex;align-items:center;justify-content:center;
+    user-select:none;-webkit-user-select:none;overflow:hidden;touch-action:none;
+  }
+  .wrap{
+    position:relative;
+    width:min(96vw,1100px,calc(90vh * 1.5625));
+    border-radius:10px;
+    box-shadow:0 0 0 5px #0c0d0c,0 0 0 9px #2d322d,0 30px 80px rgba(0,0,0,.85);
+  }
+  svg{display:block;width:100%;height:auto;border-radius:10px}
+  .knob{cursor:grab}
+  body.dragging,body.dragging .knob{cursor:grabbing}
+  .close{
+    position:absolute;top:-20px;left:-20px;z-index:5;width:46px;height:46px;border-radius:50%;
+    border:3px solid #0d0d0d;
+    background:radial-gradient(circle at 35% 30%,#9aa197,#4e554c 60%,#2a2e29);
+    color:#e9e4d6;font:bold 24px/1 var(--police-enigme);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.7);
+  }
+  .close:hover{filter:brightness(1.2)}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+<button class="close" id="close" title="Fermer">✕</button>
+
+<svg id="scene" viewBox="0 0 1000 640" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="4"/>
+    <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.6 0 0 0 -.62"/>
+  </filter>
+  <filter id="stains" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".012 .03" numOctaves="4" seed="23"/>
+    <feColorMatrix values="0 0 0 0 .12  0 0 0 0 .08  0 0 0 0 .04  2.4 0 0 0 -1.2"/>
+  </filter>
+  <filter id="paperStain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="8"/>
+    <feColorMatrix values="0 0 0 0 .45  0 0 0 0 .33  0 0 0 0 .12  2 0 0 0 -1.05"/>
+  </filter>
+  <filter id="woodGrain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".004 .12" numOctaves="3" seed="5"/>
+    <feColorMatrix values="0 0 0 0 .08  0 0 0 0 .03  0 0 0 0 .01  1.8 0 0 0 -.7"/>
+  </filter>
+  <filter id="soft"><feGaussianBlur stdDeviation="4"/></filter>
+  <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="8"/></filter>
+
+  <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#4d5a4b"/><stop offset=".75" stop-color="#3a4539"/><stop offset="1" stop-color="#2b332a"/>
+  </linearGradient>
+  <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#8a5530"/><stop offset=".5" stop-color="#6a3d1e"/><stop offset="1" stop-color="#3e220e"/>
+  </linearGradient>
+  <linearGradient id="bakelite" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#2a2522"/><stop offset=".5" stop-color="#1b1816"/><stop offset="1" stop-color="#0e0c0b"/>
+  </linearGradient>
+  <radialGradient id="dialFace" cx="50%" cy="45%" r="60%">
+    <stop offset="0" stop-color="#fff4d6"/><stop offset=".7" stop-color="#efdfb5"/><stop offset="1" stop-color="#c7b27f"/>
+  </radialGradient>
+  <radialGradient id="knobG" cx="38%" cy="32%" r="75%">
+    <stop offset="0" stop-color="#5a524c"/><stop offset=".5" stop-color="#231f1c"/><stop offset="1" stop-color="#0a0908"/>
+  </radialGradient>
+  <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#e4e5df"/><stop offset=".35" stop-color="#8c8e86"/><stop offset=".6" stop-color="#c9cbc3"/><stop offset="1" stop-color="#3a3b37"/>
+  </linearGradient>
+  <radialGradient id="lampLight" cx="60%" cy="-5%" r="85%">
+    <stop offset="0" stop-color="#ffe3a8" stop-opacity=".26"/><stop offset=".55" stop-color="#ffd890" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="vignette" cx="50%" cy="45%" r="75%">
+    <stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/>
+  </radialGradient>
+  <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ece6d4"/><stop offset="1" stop-color="#d3c9ad"/>
+  </linearGradient>
+  <clipPath id="sceneClip"><rect width="1000" height="640" rx="8"/></clipPath>
+  <clipPath id="tapeClip"><rect x="300" y="574" width="655" height="40"/></clipPath>
+  <clipPath id="bigDialClip"><circle cx="690" cy="282" r="112"/></clipPath>
+</defs>
+
+<g clip-path="url(#sceneClip)">
+  <!-- ========== CLOISON ========== -->
+  <rect width="1000" height="640" fill="url(#wall)"/>
+  <rect x="0" y="40" width="1000" height="5" fill="#252c24"/>
+  <rect x="0" y="45" width="1000" height="2" fill="#5d6a5a" opacity=".5"/>
+
+  <!-- ========== TABLE MORSE CLOUÉE AU MUR ========== -->
+  <g transform="translate(40,82) rotate(-1.5 140 240)">
+    <rect x="6" y="8" width="280" height="480" fill="#000" opacity=".5" filter="url(#soft)"/>
+    <rect width="280" height="480" fill="url(#paper)"/>
+    <rect width="280" height="480" fill="#000" filter="url(#paperStain)" opacity=".7"/>
+    <rect width="280" height="480" fill="#000" filter="url(#grain)" opacity=".18"/>
+    <!-- coin corné -->
+    <path d="M280 440 L280 480 L242 480 Z" fill="#3a4539"/>
+    <path d="M280 440 L242 480 L250 446 Z" fill="#c4b994"/>
+    <text x="140" y="44" text-anchor="middle" font-size="19" font-weight="bold" fill="#2a2620" letter-spacing="3">ALPHABET MORSE</text>
+    <line x1="30" y1="58" x2="250" y2="58" stroke="#2a2620" stroke-width="1.2"/>
+    <g id="morseTable"></g>
+    <!-- clous -->
+    <g id="nails"></g>
+  </g>
+
+  <!-- ========== POSTE RADIO ========== -->
+  <!-- support mural -->
+  <rect x="345" y="552" width="630" height="18" fill="#2b1a0c"/>
+  <rect x="345" y="552" width="630" height="4" fill="#6a4222"/>
+  <!-- ombre -->
+  <rect x="368" y="110" width="600" height="460" rx="8" fill="#000" opacity=".6" filter="url(#soft)" transform="translate(8,10)"/>
+  <!-- poignée -->
+  <path d="M630 104 C630 66 750 66 750 104" stroke="#1a1714" stroke-width="12" fill="none"/>
+  <path d="M630 104 C630 70 750 70 750 104" stroke="#55504a" stroke-width="3" fill="none" opacity=".6"/>
+  <rect x="616" y="96" width="30" height="14" rx="4" fill="#1a1714"/><rect x="734" y="96" width="30" height="14" rx="4" fill="#1a1714"/>
+  <!-- caisse bois -->
+  <rect x="360" y="104" width="600" height="452" rx="8" fill="url(#wood)"/>
+  <rect x="360" y="104" width="600" height="452" rx="8" fill="#000" filter="url(#woodGrain)" opacity=".9"/>
+  <rect x="360" y="104" width="600" height="452" rx="8" fill="none" stroke="#2a170a" stroke-width="3"/>
+  <!-- façade bakélite -->
+  <rect x="384" y="126" width="552" height="408" rx="8" fill="url(#bakelite)"/>
+  <rect x="384" y="126" width="552" height="408" rx="8" fill="#000" filter="url(#grain)" opacity=".25"/>
+  <rect x="384" y="126" width="552" height="408" rx="8" fill="none" stroke="#000" stroke-width="2"/>
+  <g id="panelScrews"></g>
+
+  <!-- haut-parleur -->
+  <rect x="404" y="148" width="132" height="366" rx="8" fill="#0c0b0a"/>
+  <g id="grille"></g>
+  <text x="470" y="530" text-anchor="middle" font-size="9" fill="#a99a84" letter-spacing="1">«ВОЛНА-М» 1933</text>
+
+  <!-- ===== Grand cadran d'accord ===== -->
+  <circle cx="690" cy="282" r="126" fill="url(#chrome)"/>
+  <circle cx="690" cy="282" r="118" fill="#0e0d0c"/>
+  <circle id="dialBacklight" cx="690" cy="282" r="112" fill="url(#dialFace)"/>
+  <rect x="570" y="160" width="240" height="240" fill="#000" filter="url(#paperStain)" clip-path="url(#bigDialClip)" opacity=".55"/>
+  <g id="bigTicks"></g>
+  <!-- trait rouge et étiquette peints à 500 -->
+  <g id="distress"></g>
+  <g id="sigMarker">
+    <line x1="690" y1="171" x2="690" y2="200" stroke="#ff3a22" stroke-width="9" opacity=".35" filter="url(#glow)"/>
+    <line x1="690" y1="171" x2="690" y2="200" stroke="#c4150a" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <text x="690" y="326" text-anchor="middle" font-style="italic" font-size="14" fill="#3a2a10">kc/s</text>
+  <g id="bigNeedle"><path d="M688 286 L690 186 L692 286 Z" fill="#141414"/></g>
+  <circle cx="690" cy="282" r="10" fill="#1c1a18"/><circle cx="688" cy="280" r="3.5" fill="#888"/>
+
+  <!-- ===== Indicateur de signal ===== -->
+  <circle cx="872" cy="196" r="46" fill="url(#chrome)"/>
+  <circle cx="872" cy="196" r="40" fill="url(#dialFace)"/>
+  <g id="smallTicks"></g>
+  <text x="872" y="222" text-anchor="middle" font-weight="bold" font-size="8" fill="#3a2a10" letter-spacing="1">SIGNAL</text>
+  <g id="smallNeedle"><path d="M871 198 L872 166 L873 198 Z" fill="#a3180e"/></g>
+  <circle cx="872" cy="196" r="5" fill="#1c1a18"/>
+
+  <!-- ===== Voyant de réception ===== -->
+  <circle id="rxGlow" cx="872" cy="300" r="22" fill="#ffb040" opacity="0" filter="url(#glow)"/>
+  <circle cx="872" cy="300" r="15" fill="url(#chrome)"/>
+  <circle id="rxLamp" cx="872" cy="300" r="10" fill="#3a2108"/>
+  <text x="872" y="331" text-anchor="middle" font-weight="bold" font-size="9" fill="#cfc5b2" letter-spacing="1">RÉCEPTION</text>
+
+  <!-- ===== Bouton d'accord ===== -->
+  <g class="knob" id="tuneKnob">
+    <circle cx="690" cy="466" r="52" fill="transparent"/>
+    <circle cx="693" cy="470" r="46" fill="#000" opacity=".6" filter="url(#soft)"/>
+    <circle cx="690" cy="466" r="46" fill="url(#knobG)"/>
+    <g id="tuneRot"></g>
+    <circle cx="690" cy="466" r="22" fill="url(#chrome)"/>
+    <circle cx="690" cy="466" r="22" fill="none" stroke="#111" stroke-width="1.5"/>
+  </g>
+  <text x="600" y="470" text-anchor="end" font-weight="bold" font-size="10" fill="#cfc5b2" letter-spacing="1">ACCORD</text>
+
+  <!-- ===== Bouton de volume ===== -->
+  <g class="knob" id="volKnob">
+    <circle cx="872" cy="440" r="38" fill="transparent"/>
+    <circle cx="874" cy="443" r="30" fill="#000" opacity=".6" filter="url(#soft)"/>
+    <circle cx="872" cy="440" r="30" fill="url(#knobG)"/>
+    <g id="volRot"></g>
+    <circle cx="872" cy="440" r="13" fill="url(#chrome)"/>
+  </g>
+  <g id="volScale"></g>
+  <text x="872" y="500" text-anchor="middle" font-weight="bold" font-size="9" fill="#cfc5b2" letter-spacing="1">VOLUME</text>
+
+  <!-- ruban adhésif : indice -->
+  <g transform="translate(372,62) rotate(-2)">
+    <rect width="220" height="32" fill="#d9cfa6" opacity=".93"/>
+    <path d="M0 0 l4 4 -4 4 4 4 -4 4 4 4 -4 4 4 4 M220 0 l-4 4 4 4 -4 4 4 4 -4 4 4 4 -4 4" stroke="#3a4539" stroke-width="2" fill="none"/>
+    <text x="110" y="21" text-anchor="middle" class="manuscrit" font-size="13" fill="#1c2a5a">suivre le trait rouge ↻</text>
+  </g>
+
+  <!-- ===== Bande Morse imprimée ===== -->
+  <rect x="300" y="578" width="660" height="42" fill="#000" opacity=".5" filter="url(#soft)"/>
+  <rect x="300" y="574" width="655" height="40" fill="url(#paper)"/>
+  <rect x="300" y="574" width="655" height="40" fill="#000" filter="url(#grain)" opacity=".15"/>
+  <line x1="300" y1="578" x2="955" y2="578" stroke="#b9ad8a" stroke-width="1"/>
+  <line x1="300" y1="610" x2="955" y2="610" stroke="#b9ad8a" stroke-width="1"/>
+  <g clip-path="url(#tapeClip)"><g id="tapeInk"></g></g>
+  <!-- tête d'impression -->
+  <rect x="950" y="560" width="50" height="68" rx="4" fill="url(#bakelite)"/>
+  <rect x="950" y="560" width="50" height="68" rx="4" fill="none" stroke="#000" stroke-width="2"/>
+  <rect x="946" y="580" width="10" height="28" fill="#0c0b0a"/>
+  <circle cx="975" cy="575" r="5" fill="url(#chrome)"/>
+  <circle cx="975" cy="613" r="5" fill="url(#chrome)"/>
+  <text x="975" y="598" text-anchor="middle" font-weight="bold" font-size="8" fill="#cfc5b2" letter-spacing=".5">BANDE</text>
+
+  <!-- ========== ÉCLAIRAGE & SALETÉ ========== -->
+  <rect width="1000" height="640" fill="#000" filter="url(#stains)" opacity=".25" pointer-events="none"/>
+  <rect width="1000" height="640" fill="#000" filter="url(#grain)" opacity=".2" pointer-events="none"/>
+  <rect width="1000" height="640" fill="url(#lampLight)" pointer-events="none"/>
+  <rect width="1000" height="640" fill="url(#vignette)" pointer-events="none"/>
+  <rect id="flicker" width="1000" height="640" fill="#000" opacity="0" pointer-events="none"/>
+</g>
+</svg>
+</div>
+
+<script>
+/* =========================================================
+   CONFIGURATION
+   message   : texte envoyé en Morse en boucle sur la fréquence de détresse
+   target    : fréquence de détresse (trait rouge)
+   unit      : durée d'un « point » en ms (plus grand = plus lent)
+   startFreq : position du cadran à l'ouverture
+   ========================================================= */
+const CONFIG = {
+  taskId: "radio-poste-central",
+  message: "418",
+  target: 500,
+  min: 300, max: 700,
+  unit: 120,
+  startFreq: 360,
+  drift: 18,        // amplitude du déplacement du signal (kc/s) – 0 = signal fixe
+  tolerance: 4,     // écart max avec le trait rouge : au-delà, le Morse et la bande s'arrêtent
+  sound: true
+};
+// Réglages du jeu (Sous-Pression) : ?son=0 coupe le son de l'interface
+if (new URLSearchParams(location.search).get("son") === "0") CONFIG.sound = false;
+
+const MORSE = {
+  A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",J:".---",K:"-.-",L:".-..",M:"--",
+  N:"-.",O:"---",P:".--.",Q:"--.-",R:".-.",S:"...",T:"-",U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--..",
+  "0":"-----","1":".----","2":"..---","3":"...--","4":"....-","5":".....","6":"-....","7":"--...","8":"---..","9":"----."
+};
+
+const NS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function txt(parent, s, attrs) { const t = el("text", attrs, parent); t.textContent = s; return t; }
+function polar(cx, cy, r, deg) { const a = (deg - 90) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }
+
+/* ---------- Décor ---------- */
+const nails = $("nails");
+[[14, 14], [266, 14], [14, 466]].forEach(([x, y]) => {
+  el("circle", { cx: x, cy: y, r: 5, fill: "#2a2a26" }, nails);
+  el("circle", { cx: x - 1, cy: y - 1, r: 2, fill: "#8a8a80" }, nails);
+  el("path", { d: `M${x} ${y + 5} l0 14`, stroke: "#6b3a14", "stroke-width": 2, opacity: .35 }, nails);
+});
+const screws = $("panelScrews");
+[[396, 138], [924, 138], [396, 522], [924, 522]].forEach(([x, y]) => {
+  el("circle", { cx: x, cy: y, r: 5, fill: "url(#chrome)" }, screws);
+  el("line", { x1: x - 3.5, y1: y - 1, x2: x + 3.5, y2: y + 1, stroke: "#222", "stroke-width": 1.4 }, screws);
+});
+const grille = $("grille");
+for (let y = 162; y < 500; y += 14) {
+  el("rect", { x: 416, y, width: 108, height: 6, rx: 3, fill: "#2a2522" }, grille);
+  el("rect", { x: 416, y: y + 5, width: 108, height: 1.5, fill: "#4a423d", opacity: .6 }, grille);
+}
+
+/* ---------- Table Morse ---------- */
+const table = $("morseTable");
+const chars = "0123456789".split("");
+txt(table, "CHIFFRES", { x: 140, y: 82, "text-anchor": "middle", "font-size": 13, fill: "#4a4338", "letter-spacing": 4 });
+chars.forEach((c, i) => {
+  const x = 62, y = 126 + i * 34;
+  txt(table, c, { x, y, "font-weight": "bold", "font-size": 24, fill: "#2a2620" });
+  let sx = x + 34;
+  MORSE[c].split("").forEach(s => {
+    if (s === ".") { el("circle", { cx: sx + 4, cy: y - 8, r: 4, fill: "#2a2620" }, table); sx += 14; }
+    else { el("rect", { x: sx, y: y - 11, width: 18, height: 6, rx: 1.5, fill: "#2a2620" }, table); sx += 24; }
+  });
+});
+txt(table, "·  point      —  trait", { x: 140, y: 470, "text-anchor": "middle", "font-size": 10, fill: "#4a4338" });
+
+/* ---------- Grand cadran ---------- */
+const BIG = { cx: 690, cy: 282, a0: -140, a1: 140 };
+const fToDeg = f => BIG.a0 + (BIG.a1 - BIG.a0) * (f - CONFIG.min) / (CONFIG.max - CONFIG.min);
+const bt = $("bigTicks");
+for (let f = CONFIG.min; f <= CONFIG.max; f += 10) {
+  const d = fToDeg(f), major = f % 50 === 0;
+  const [x1, y1] = polar(BIG.cx, BIG.cy, 106, d), [x2, y2] = polar(BIG.cx, BIG.cy, major ? 92 : 99, d);
+  el("line", { x1, y1, x2, y2, stroke: "#1f1a10", "stroke-width": major ? 2.6 : 1.2 }, bt);
+  if (f % 100 === 0) {
+    const [tx, ty] = polar(BIG.cx, BIG.cy, 78, d);
+    txt(bt, f, { x: tx, y: ty + 5, "text-anchor": "middle", "font-weight": "bold", "font-size": 15, fill: "#1f1a10" });
+  }
+}
+{ // trait rouge peint à la main + étiquette « Détresse »
+  const g = $("distress"), d = fToDeg(CONFIG.target);
+  const [lx0, ly0] = polar(BIG.cx, BIG.cy, 52, d), lx = lx0 + 8, ly = ly0;
+  txt(g, "Détresse", { x: lx, y: ly + 4, "text-anchor": "start", class: "manuscrit", "font-size": 13, "font-weight": "bold", fill: "#b3170c", transform: `rotate(-4 ${lx} ${ly})` });
+}
+
+/* ---------- Petit indicateur ---------- */
+const SM = { cx: 872, cy: 196, a0: -60, a1: 60 };
+const st = $("smallTicks");
+for (let i = 0; i <= 10; i++) {
+  const d = SM.a0 + (SM.a1 - SM.a0) * i / 10;
+  const [x1, y1] = polar(SM.cx, SM.cy, 36, d), [x2, y2] = polar(SM.cx, SM.cy, i % 5 ? 32 : 29, d);
+  el("line", { x1, y1, x2, y2, stroke: i > 7 ? "#a3180e" : "#1f1a10", "stroke-width": i % 5 ? 1 : 2 }, st);
+}
+
+/* ---------- Boutons (stries + repère) ---------- */
+function knobRidges(g, cx, cy, r, n) {
+  for (let i = 0; i < n; i++) {
+    const d = 360 / n * i;
+    const [x1, y1] = polar(cx, cy, r - 1, d), [x2, y2] = polar(cx, cy, r - 7, d);
+    el("line", { x1, y1, x2, y2, stroke: "#3c3631", "stroke-width": 2 }, g);
+  }
+  const [mx1, my1] = polar(cx, cy, r - 3, 0), [mx2, my2] = polar(cx, cy, r - 16, 0);
+  el("line", { x1: mx1, y1: my1, x2: mx2, y2: my2, stroke: "#e8dfcc", "stroke-width": 3, "stroke-linecap": "round" }, g);
+}
+knobRidges($("tuneRot"), 690, 466, 46, 36);
+knobRidges($("volRot"), 872, 440, 30, 24);
+const vs = $("volScale");
+for (let i = 0; i <= 8; i++) {
+  const d = -135 + 270 * i / 8;
+  const [x1, y1] = polar(872, 440, 36, d), [x2, y2] = polar(872, 440, 40 + (i % 4 ? 0 : 3), d);
+  el("line", { x1, y1, x2, y2, stroke: "#cfc5b2", "stroke-width": 1.4 }, vs);
+}
+
+/* ---------- Séquence Morse ---------- */
+const seq = [];   // [allumé?, durée en unités]
+CONFIG.message.toUpperCase().split("").forEach((c, ci, arr) => {
+  if (c === " ") { seq.push([false, 6]); return; }          // séparation de mots (en plus de la fin de lettre)
+  const code = MORSE[c]; if (!code) return;
+  code.split("").forEach((s, si) => {
+    seq.push([true, s === "." ? 1 : 3]);
+    seq.push([false, si < code.length - 1 ? 1 : 5]);   // 5 = pause bien marquée entre deux caractères
+  });
+});
+seq.push([false, 20]);                                      // pause avant répétition
+const total = seq.reduce((a, s) => a + s[1], 0) * CONFIG.unit;
+function morseOn(t) {
+  let pos = (t % total) / CONFIG.unit;
+  for (const [on, d] of seq) { if (pos < d) return on; pos -= d; }
+  return false;
+}
+
+/* ---------- Signal qui dérive ---------- */
+function signalFreq(ms) {
+  const t = ms / 1000;
+  return CONFIG.target + CONFIG.drift * (.5 * Math.sin(t * .37) + .33 * Math.sin(t * .91 + 1) + .17 * Math.sin(t * 1.7 + 2));
+}
+
+/* ---------- Bande imprimée ---------- */
+const tapeInk = $("tapeInk"), HEAD_X = 945, INK = "#1f2a55";
+let cursor = 0, scroll = 0;
+function addSymbol(isDash, q) {
+  const w = isDash ? 14 : 5, y = 594;
+  if (q >= .6) {                       // signal propre
+    if (isDash) el("rect", { x: cursor, y: y - 2.5, width: w, height: 5, rx: 1.5, fill: INK }, tapeInk);
+    else el("circle", { cx: cursor + 2.5, cy: y, r: 2.7, fill: INK }, tapeInk);
+  } else if (q > .2) {                 // signal faible : trace pâle et hachée
+    for (let x = 0; x < w; x += 3) el("rect", { x: cursor + x, y: y - 2 + (Math.random() * 3 - 1.5), width: 2, height: 3, fill: INK, opacity: .3 }, tapeInk);
+  } else {                             // perdu : bavure grise
+    el("rect", { x: cursor - 1, y: y - 4, width: w + 2, height: 8, rx: 3, fill: "#7a705a", opacity: .18 }, tapeInk);
+  }
+  cursor += w;
+}
+function addGap(units) {
+  if (units === 20) {                  // fin du message : coup de tampon rouge
+    cursor += 16;
+    el("rect", { x: cursor, y: 580, width: 2.5, height: 28, fill: "#a3180e", opacity: .75 }, tapeInk);
+    cursor += 34;
+  } else if (units === 5) {           // fin d'un caractère : grand blanc + petit trait de séparation
+    cursor += 15;
+    el("rect", { x: cursor, y: 583, width: 1.5, height: 22, fill: "#8a7f62", opacity: .7 }, tapeInk);
+    cursor += 16;
+  } else if (units === 6) {           // fin d'un mot : double barre oblique
+    cursor += 6;
+    [0, 7].forEach(dx => el("line", { x1: cursor + dx, y1: 604, x2: cursor + dx + 8, y2: 584, stroke: INK, "stroke-width": 2, opacity: .6, "data-x": cursor }, tapeInk));
+    cursor += 34;
+  } else cursor += 5;
+  // on jette ce qui est sorti de la bande
+  while (tapeInk.firstChild && +(tapeInk.firstChild.getAttribute("x") || tapeInk.firstChild.getAttribute("cx") || tapeInk.firstChild.getAttribute("data-x")) < cursor - 900) tapeInk.firstChild.remove();
+}
+
+/* ---------- État & interactions ---------- */
+let freq = CONFIG.startFreq, vol = .7, tunedTime = 0, completed = false;
+const svg = $("scene");
+function svgPoint(e) {
+  const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  return pt.matrixTransform(svg.getScreenCTM().inverse());
+}
+function makeKnob(node, cx, cy, onDelta) {
+  let lastA = null;
+  node.addEventListener("pointerdown", e => {
+    startAudio();
+    node.setPointerCapture(e.pointerId);
+    const p = svgPoint(e); lastA = Math.atan2(p.y - cy, p.x - cx);
+    document.body.classList.add("dragging");
+  });
+  node.addEventListener("pointermove", e => {
+    if (lastA === null) return;
+    const p = svgPoint(e), a = Math.atan2(p.y - cy, p.x - cx);
+    let d = (a - lastA) * 180 / Math.PI;
+    if (d > 180) d -= 360; if (d < -180) d += 360;
+    lastA = a; onDelta(d);
+  });
+  const up = () => { lastA = null; document.body.classList.remove("dragging"); };
+  node.addEventListener("pointerup", up); node.addEventListener("pointercancel", up);
+  node.addEventListener("wheel", e => { e.preventDefault(); startAudio(); onDelta(e.deltaY < 0 ? 6 : -6); }, { passive: false });
+}
+// 1 tour complet du bouton = 100 kc/s
+makeKnob($("tuneKnob"), 690, 466, d => {
+  freq = Math.max(CONFIG.min, Math.min(CONFIG.max, freq + d * 100 / 360));
+  if (Math.random() < .25) tick();
+});
+makeKnob($("volKnob"), 872, 440, d => { vol = Math.max(0, Math.min(1, vol + d / 270)); });
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight" || e.key === "ArrowUp") { startAudio(); freq = Math.min(CONFIG.max, freq + 1); }
+  if (e.key === "ArrowLeft" || e.key === "ArrowDown") { startAudio(); freq = Math.max(CONFIG.min, freq - 1); }
+});
+
+$("close").addEventListener("click", () => {
+  stopAudio();
+  const msg = { type: "taskClose", id: CONFIG.taskId };
+  window.dispatchEvent(new CustomEvent("taskClose", { detail: msg }));
+  if (window.parent !== window) window.parent.postMessage(msg, "*");
+});
+
+/* ---------- Audio : grésillement + signal Morse ---------- */
+let ac, master, staticGain, toneGain, osc;
+function startAudio() {
+  if (!CONFIG.sound || ac) return;
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  master = ac.createGain(); master.gain.value = vol; master.connect(ac.destination);
+  // bruit blanc en boucle
+  const len = ac.sampleRate * 2, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
+  const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1600; bp.Q.value = .6;
+  staticGain = ac.createGain(); staticGain.gain.value = 0;
+  src.connect(bp).connect(staticGain).connect(master); src.start();
+  // ronflement 50 Hz
+  const hum = ac.createOscillator(), hg = ac.createGain(); hum.frequency.value = 50; hg.gain.value = .02;
+  hum.connect(hg).connect(master); hum.start();
+  // porteuse Morse
+  osc = ac.createOscillator(); osc.type = "sine"; osc.frequency.value = 700;
+  toneGain = ac.createGain(); toneGain.gain.value = 0;
+  osc.connect(toneGain).connect(master); osc.start();
+}
+function stopAudio() { if (ac) { ac.close(); ac = null; } }
+function tick() {
+  if (!ac) return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  o.type = "square"; o.frequency.value = 2400;
+  g.gain.setValueAtTime(.015, t); g.gain.exponentialRampToValueAtTime(.0005, t + .02);
+  o.connect(g).connect(master); o.start(t); o.stop(t + .03);
+}
+
+let curIdx = 0, msgTime = 0;   // msgTime n'avance que quand on est sur le trait rouge
+function seqIndex(t) {
+  let pos = (t % total) / CONFIG.unit;
+  for (let i = 0; i < seq.length; i++) { if (pos < seq[i][1]) return i; pos -= seq[i][1]; }
+  return 0;
+}
+// message reçu en entier, proprement, d'une seule traite → tâche validée
+function complete() {
+  completed = true;
+  const msg = { type: "taskComplete", id: CONFIG.taskId, code: CONFIG.message };
+  window.dispatchEvent(new CustomEvent("taskComplete", { detail: msg }));
+  if (window.parent !== window) window.parent.postMessage(msg, "*");
+}
+
+/* ---------- Boucle ---------- */
+const bigNeedle = $("bigNeedle"), smallNeedle = $("smallNeedle"), rxLamp = $("rxLamp"), rxGlow = $("rxGlow"), flick = $("flicker");
+let last = performance.now(), meter = 0, nextFlicker = 3000, t0 = performance.now();
+function loop(now) {
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  const sig = signalFreq(now - t0);
+  const off = freq - sig;
+  const clarity = Math.max(0, 1 - Math.abs(off) / 12);      // 1 = parfaitement accordé
+  const locked = Math.abs(off) <= CONFIG.tolerance;
+  if (locked) msgTime += dt * 1000;           // hors du trait rouge : réception (et bande) à l'arrêt
+  const on = locked && morseOn(msgTime);
+
+  // aiguilles et boutons
+  $("sigMarker").setAttribute("transform", `rotate(${fToDeg(sig)} ${BIG.cx} ${BIG.cy})`);
+  bigNeedle.setAttribute("transform", `rotate(${fToDeg(freq)} ${BIG.cx} ${BIG.cy})`);
+  $("tuneRot").setAttribute("transform", `rotate(${(freq - CONFIG.min) * 3.6} 690 466)`);
+  $("volRot").setAttribute("transform", `rotate(${-135 + 270 * vol} 872 440)`);
+  const targetMeter = clarity * (on ? .95 : .75) + Math.random() * .08;
+  meter += (targetMeter - meter) * Math.min(1, dt * 10);
+  smallNeedle.setAttribute("transform", `rotate(${SM.a0 + (SM.a1 - SM.a0) * meter} ${SM.cx} ${SM.cy})`);
+
+  // voyant de réception : clignote au rythme du Morse quand on capte
+  const lit = on && clarity > .35;
+  rxLamp.setAttribute("fill", lit ? "#ffcf70" : "#3a2108");
+  rxGlow.setAttribute("opacity", lit ? .5 + .4 * clarity : 0);
+
+  // son
+  if (ac) {
+    const t = ac.currentTime;
+    master.gain.setTargetAtTime(vol, t, .05);
+    osc.frequency.setTargetAtTime(Math.max(250, Math.min(1800, 700 + off * 35)), t, .03);
+    toneGain.gain.setTargetAtTime(on ? .32 * Math.pow(clarity, .7) : 0, t, .006);
+    const crackle = Math.random() < .03 ? 2.5 : 1;
+    staticGain.gain.setTargetAtTime(.22 * (1 - clarity * .85) * (.75 + Math.random() * .5) * crackle, t, .02);
+  }
+
+  // impression de la bande
+  const idx = seqIndex(msgTime);
+  while (curIdx !== idx) {
+    const [isOn, d] = seq[curIdx];
+    if (isOn) {
+      addSymbol(d === 3, 1);
+    } else addGap(d);
+    curIdx = (curIdx + 1) % seq.length;
+    if (curIdx === 0) {                // une boucle complète vient de finir
+      if (!completed) complete();
+    }
+  }
+  scroll += (cursor - scroll) * Math.min(1, dt * 8);
+  tapeInk.setAttribute("transform", `translate(${HEAD_X - scroll} 0)`);
+
+  if (now > nextFlicker) {
+    flick.setAttribute("opacity", .35);
+    setTimeout(() => flick.setAttribute("opacity", 0), 60);
+    setTimeout(() => flick.setAttribute("opacity", .2), 110);
+    setTimeout(() => flick.setAttribute("opacity", 0), 160);
+    nextFlicker = now + 4000 + Math.random() * 7000;
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

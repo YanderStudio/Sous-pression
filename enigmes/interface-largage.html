@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Under Pressure – Largage de la capsule</title>
+<link rel="stylesheet" href="../css/polices.css">
+<style>
+  /* Polices : voir css/polices.css */
+  svg text{font-family:var(--police-enigme)}
+  svg text.manuscrit{font-family:var(--police-dialogue);font-style:italic}
+  svg text.chiffres{font-family:var(--police-dialogue)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:rgba(3,6,8,.82);
+    display:flex;align-items:center;justify-content:center;
+    user-select:none;-webkit-user-select:none;overflow:hidden;touch-action:none;
+  }
+  .wrap{
+    position:relative;
+    width:min(96vw,1100px,calc(90vh * 1.5625));
+    border-radius:10px;
+    box-shadow:0 0 0 5px #0c0d0c,0 0 0 9px #2d322d,0 30px 80px rgba(0,0,0,.85);
+  }
+  svg{display:block;width:100%;height:auto;border-radius:10px}
+  .close{
+    position:absolute;top:-20px;left:-20px;z-index:5;width:46px;height:46px;border-radius:50%;
+    border:3px solid #0d0d0d;
+    background:radial-gradient(circle at 35% 30%,#9aa197,#4e554c 60%,#2a2e29);
+    color:#e9e4d6;font:bold 24px/1 var(--police-enigme);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.7);
+  }
+  .close:hover{filter:brightness(1.2)}
+  .btn{cursor:pointer;outline:none}
+  .btn .ring{opacity:0}
+  .btn:focus-visible .ring{opacity:1}
+  .btn .cap{transition:transform .06s}
+  .btn.down .cap{transform:translateY(4px)}
+  .cover{transition:transform .35s cubic-bezier(.3,1.4,.6,1);transform-box:view-box}
+  .done .btn{cursor:default}
+  #subtitle{
+    position:absolute;left:50%;bottom:4%;transform:translateX(-50%);max-width:80%;
+    padding:.45em 1.1em;border-radius:4px;background:rgba(0,0,0,.7);color:#efe6cf;
+    font:500 clamp(14px,1.9vw,20px)/1.35 var(--police-dialogue);text-align:center;
+    opacity:0;transition:opacity .3s;pointer-events:none;
+  }
+  #subtitle.show{opacity:1}
+  @keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-2px)}}
+  .wrap.shake{animation:shake .12s linear 14}
+  @media (prefers-reduced-motion: reduce){
+    .wrap.shake{animation:none}
+    .cover,.btn .cap{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+<button class="close" id="close" title="Fermer">✕</button>
+
+<svg id="scene" viewBox="0 0 1000 640" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="4"/>
+    <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.6 0 0 0 -.62"/>
+  </filter>
+  <filter id="stains" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".012 .03" numOctaves="4" seed="23"/>
+    <feColorMatrix values="0 0 0 0 .12  0 0 0 0 .08  0 0 0 0 .04  2.4 0 0 0 -1.2"/>
+  </filter>
+  <filter id="paperStain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="8"/>
+    <feColorMatrix values="0 0 0 0 .45  0 0 0 0 .33  0 0 0 0 .12  2 0 0 0 -1.05"/>
+  </filter>
+  <filter id="soft"><feGaussianBlur stdDeviation="4"/></filter>
+  <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="8"/></filter>
+
+  <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#4d5a4b"/><stop offset=".75" stop-color="#3a4539"/><stop offset="1" stop-color="#2b332a"/>
+  </linearGradient>
+  <linearGradient id="console" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#56634f"/><stop offset=".5" stop-color="#434f40"/><stop offset="1" stop-color="#2a3228"/>
+  </linearGradient>
+  <linearGradient id="bakelite" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#2a2522"/><stop offset=".5" stop-color="#1b1816"/><stop offset="1" stop-color="#0e0c0b"/>
+  </linearGradient>
+  <radialGradient id="dialFace" cx="50%" cy="45%" r="60%">
+    <stop offset="0" stop-color="#fff4d6"/><stop offset=".7" stop-color="#efdfb5"/><stop offset="1" stop-color="#c7b27f"/>
+  </radialGradient>
+  <radialGradient id="capG" cx="38%" cy="32%" r="75%">
+    <stop offset="0" stop-color="#5a524c"/><stop offset=".5" stop-color="#231f1c"/><stop offset="1" stop-color="#0a0908"/>
+  </radialGradient>
+  <radialGradient id="capRed" cx="38%" cy="32%" r="75%">
+    <stop offset="0" stop-color="#e0503a"/><stop offset=".55" stop-color="#9a1a0e"/><stop offset="1" stop-color="#4a0805"/>
+  </radialGradient>
+  <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#e4e5df"/><stop offset=".35" stop-color="#8c8e86"/><stop offset=".6" stop-color="#c9cbc3"/><stop offset="1" stop-color="#3a3b37"/>
+  </linearGradient>
+  <linearGradient id="coverG" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#6e1009"/><stop offset=".3" stop-color="#c3291a"/><stop offset=".55" stop-color="#a51e12"/><stop offset="1" stop-color="#5a0c06"/>
+  </linearGradient>
+  <linearGradient id="drumShade" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#000" stop-opacity=".85"/><stop offset=".3" stop-color="#000" stop-opacity="0"/>
+    <stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".85"/>
+  </linearGradient>
+  <linearGradient id="rust" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#7a3a12" stop-opacity=".8"/><stop offset="1" stop-color="#7a3a12" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="lampLight" cx="60%" cy="-5%" r="85%">
+    <stop offset="0" stop-color="#ffe3a8" stop-opacity=".26"/><stop offset=".55" stop-color="#ffd890" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="vignette" cx="50%" cy="45%" r="75%">
+    <stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/>
+  </radialGradient>
+  <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ece6d4"/><stop offset="1" stop-color="#d3c9ad"/>
+  </linearGradient>
+  <linearGradient id="gloss" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/>
+    <stop offset=".5" stop-color="#fff" stop-opacity=".22"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <clipPath id="sceneClip"><rect width="1000" height="640" rx="8"/></clipPath>
+  <clipPath id="odoClip"><rect x="797" y="136" width="106" height="46"/></clipPath>
+  <clipPath id="gaugeClip"><circle cx="500" cy="165" r="84"/></clipPath>
+</defs>
+
+<g clip-path="url(#sceneClip)">
+  <!-- ========== CLOISON ========== -->
+  <rect width="1000" height="640" fill="url(#wall)"/>
+  <rect x="0" y="40" width="1000" height="5" fill="#252c24"/>
+  <rect x="0" y="45" width="1000" height="2" fill="#5d6a5a" opacity=".5"/>
+  <g id="drips"></g>
+  <text x="680" y="74" text-anchor="middle" font-weight="bold" font-size="15" fill="#e8e4d8" opacity=".55" letter-spacing="4">СПАСАТЕЛЬНАЯ КАМЕРА № 1</text>
+
+  <!-- ========== MANUEL PLASTIFIÉ ========== -->
+  <g transform="translate(28,82) rotate(-1.2 131 250)">
+    <rect x="6" y="8" width="262" height="500" rx="8" fill="#000" opacity=".5" filter="url(#soft)"/>
+    <rect x="-4" y="-4" width="270" height="508" rx="8" fill="#d8dccf" opacity=".35"/>
+    <rect width="262" height="500" rx="2" fill="url(#paper)"/>
+    <rect width="262" height="500" rx="8" fill="#000" filter="url(#paperStain)" opacity=".6"/>
+    <rect width="262" height="500" rx="8" fill="#000" filter="url(#grain)" opacity=".16"/>
+    <g id="manual"></g>
+    <rect x="-4" y="-4" width="270" height="508" rx="8" fill="url(#gloss)" pointer-events="none"/>
+    <!-- œillet + cordon -->
+    <circle cx="131" cy="14" r="7" fill="url(#chrome)"/><circle cx="131" cy="14" r="3.5" fill="#2b332a"/>
+    <path d="M131 14 L131 -40" stroke="#2a221a" stroke-width="2.5"/>
+  </g>
+
+  <!-- ========== PROFONDIMÈTRE ========== -->
+  <circle cx="504" cy="170" r="96" fill="#000" opacity=".55" filter="url(#soft)"/>
+  <circle cx="500" cy="165" r="96" fill="url(#chrome)"/>
+  <circle cx="500" cy="165" r="89" fill="#0e0d0c"/>
+  <circle cx="500" cy="165" r="84" fill="url(#dialFace)"/>
+  <rect x="416" y="81" width="168" height="168" fill="#000" filter="url(#paperStain)" clip-path="url(#gaugeClip)" opacity=".5"/>
+  <g id="depthTicks"></g>
+  <text x="500" y="200" text-anchor="middle" font-weight="bold" font-size="9.5" fill="#3a2a10" letter-spacing="1">PROFONDEUR</text>
+  <text x="500" y="216" text-anchor="middle" font-style="italic" font-size="13" fill="#3a2a10">m</text>
+  <text id="depthRead" x="500" y="140" text-anchor="middle" class="chiffres" font-weight="bold" font-size="12" fill="#3a2a10"></text>
+  <g id="depthNeedle"><path d="M497 170 L500 92 L503 170 Z" fill="#141414"/><path d="M500 165 L500 188" stroke="#141414" stroke-width="4"/></g>
+  <circle cx="500" cy="165" r="8" fill="#1c1a18"/><circle cx="498" cy="163" r="3" fill="#888"/>
+
+  <!-- ========== PANNEAU ВНИМАНИЕ ========== -->
+  <g transform="translate(616,96) rotate(1.5)">
+    <rect x="3" y="4" width="128" height="76" fill="#000" opacity=".5" filter="url(#soft)"/>
+    <rect width="128" height="76" fill="#efeadc"/>
+    <rect width="128" height="24" fill="#b3170c"/>
+    <text x="64" y="17" text-anchor="middle" font-weight="bold" font-size="14" fill="#fff" letter-spacing="1">ВНИМАНИЕ!</text>
+    <text x="64" y="42" text-anchor="middle" font-weight="bold" font-size="10" fill="#1c1a16">SUIVRE</text>
+    <text x="64" y="56" text-anchor="middle" font-weight="bold" font-size="10" fill="#1c1a16">STRICTEMENT LES</text>
+    <text x="64" y="70" text-anchor="middle" font-weight="bold" font-size="10" fill="#1c1a16">← INSTRUCTIONS</text>
+    <rect width="128" height="76" fill="#000" filter="url(#grain)" opacity=".2"/>
+    <circle cx="6" cy="30" r="2.5" fill="#555"/><circle cx="122" cy="30" r="2.5" fill="#555"/>
+  </g>
+
+  <!-- ========== COMPTEUR DE PROFONDEUR À ROULEAUX ========== -->
+  <rect x="774" y="105" width="160" height="116" rx="8" fill="#000" opacity=".55" filter="url(#soft)"/>
+  <rect x="770" y="100" width="160" height="116" rx="8" fill="#b08d3e"/>
+  <rect x="770" y="100" width="160" height="116" rx="8" fill="#000" filter="url(#grain)" opacity=".3"/>
+  <rect x="770" y="100" width="160" height="116" rx="8" fill="none" stroke="#3a2a10" stroke-width="1.5"/>
+  <text x="850" y="124" text-anchor="middle" font-weight="bold" font-size="11" fill="#2a1d08" letter-spacing="2">PROFONDEUR</text>
+  <rect x="791" y="132" width="118" height="54" rx="4" fill="#0c0b0a"/>
+  <g id="odo" clip-path="url(#odoClip)"></g>
+  <text x="850" y="205" text-anchor="middle" font-weight="bold" font-size="11" fill="#2a1d08" letter-spacing="2">MÈTRES</text>
+  <circle cx="780" cy="110" r="3" fill="#3a2a10"/><circle cx="920" cy="110" r="3" fill="#3a2a10"/>
+  <circle cx="780" cy="206" r="3" fill="#3a2a10"/><circle cx="920" cy="206" r="3" fill="#3a2a10"/>
+
+  <!-- ruban adhésif : indice -->
+  <g transform="translate(560,252) rotate(-2)">
+    <rect width="250" height="32" fill="#d9cfa6" opacity=".93"/>
+    <path d="M0 0 l4 4 -4 4 4 4 -4 4 4 4 -4 4 4 4 M250 0 l-4 4 4 4 -4 4 4 4 -4 4 4 4 -4 4" stroke="#3a4539" stroke-width="2" fill="none"/>
+    <text x="125" y="21" text-anchor="middle" class="manuscrit" font-size="12.5" fill="#1c2a5a">écoutille en 1er, largage à la fin</text>
+  </g>
+
+  <!-- ========== PUPITRE ========== -->
+  <path d="M322 300 L998 300 L1010 650 L300 650 Z" fill="#000" opacity=".6" filter="url(#soft)" transform="translate(0,-6)"/>
+  <path d="M330 296 L990 296 L1004 640 L312 640 Z" fill="url(#console)"/>
+  <path d="M330 296 L990 296 L1004 640 L312 640 Z" fill="#000" filter="url(#grain)" opacity=".25"/>
+  <path d="M330 296 L990 296 L1004 640 L312 640 Z" fill="#000" filter="url(#stains)" opacity=".35"/>
+  <rect x="330" y="292" width="660" height="8" fill="url(#chrome)"/>
+  <g id="consoleScrews"></g>
+  <!-- plaque titre -->
+  <rect x="470" y="306" width="370" height="30" rx="4" fill="#b08d3e"/>
+  <rect x="470" y="306" width="370" height="30" rx="4" fill="none" stroke="#3a2a10" stroke-width="1.5"/>
+  <text x="655" y="326" text-anchor="middle" font-weight="bold" font-size="13" fill="#2a1d08" letter-spacing="1">PUPITRE DE LARGAGE DE LA CAPSULE</text>
+  <circle cx="478" cy="321" r="3" fill="#3a2a10"/><circle cx="832" cy="321" r="3" fill="#3a2a10"/>
+  <text x="975" y="628" text-anchor="end" font-size="9" fill="#c9c2ae" letter-spacing="1" opacity=".8">ОБР. 1934 г. · ALIM. 24 V</text>
+  <g id="buttons"></g>
+
+  <!-- ========== ÉCLAIRAGE & SALETÉ ========== -->
+  <rect width="1000" height="640" fill="#000" filter="url(#stains)" opacity=".25" pointer-events="none"/>
+  <rect width="1000" height="640" fill="#000" filter="url(#grain)" opacity=".2" pointer-events="none"/>
+  <rect width="1000" height="640" fill="url(#lampLight)" pointer-events="none"/>
+  <rect width="1000" height="640" fill="url(#vignette)" pointer-events="none"/>
+  <rect id="flicker" width="1000" height="640" fill="#000" opacity="0" pointer-events="none"/>
+</g>
+</svg>
+<div id="subtitle" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+/* =========================================================
+   CONFIGURATION
+   taskId : identifiant envoyé au jeu (taskComplete / taskClose / taskLine)
+   order  : ordre correct des boutons (ids ci-dessous)
+            lyuk = FERMER L'ÉCOUTILLE, davlenie = ÉGALISER LA PRESSION,
+            zakhvaty = LIBÉRER LES CROCHETS, buy = BALISE DE DÉTRESSE,
+            otdelenie = LARGAGE (sous le capot rouge)
+   sound  : sons Web Audio
+   ========================================================= */
+const CONFIG = {
+  taskId: "largage-capsule",
+  order: ["lyuk", "davlenie", "zakhvaty", "buy", "otdelenie"],
+  sound: true
+};
+// Réglages du jeu (Sous-Pression) : ?son=0 coupe le son de l'interface
+if (new URLSearchParams(location.search).get("son") === "0") CONFIG.sound = false;
+
+// Boutons tels que posés sur le pupitre, de gauche à droite (volontairement PAS l'ordre de la solution)
+const PANEL = ["buy", "zakhvaty", "lyuk", "otdelenie", "davlenie"];
+const BTN = {
+  lyuk:      { label: ["FERMER", "L'ÉCOUTILLE"] },
+  davlenie:  { label: ["ÉGALISER", "LA PRESSION"] },
+  zakhvaty:  { label: ["LIBÉRER", "LES CROCHETS"] },
+  buy:       { label: ["BALISE", "DE DÉTRESSE"] },
+  otdelenie: { label: ["LARGAGE"] }
+};
+
+const NS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function txt(parent, s, attrs) { const t = el("text", attrs, parent); t.textContent = s; return t; }
+function polar(cx, cy, r, deg) { const a = (deg - 90) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }
+const reduceMotion = (new URLSearchParams(location.search).get("reduit") === "1" || matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+/* ---------- Logique pure : appui suivant ---------- */
+// renvoie la nouvelle progression, ou -1 si ce n'est pas le bon bouton
+function nextStep(progress, id, order) { return order[progress] === id ? progress + 1 : -1; }
+
+/* ---------- Symboles gravés ---------- */
+function sym(kind, g, cx, cy, s, col) {
+  const st = { stroke: col, "stroke-width": Math.max(1.4, s * .14), fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" };
+  if (kind === "lyuk") {                         // volant d'écoutille
+    el("circle", { cx, cy, r: s, ...st }, g);
+    el("circle", { cx, cy, r: s * .3, ...st }, g);
+    [0, 90, 180, 270].forEach(d => { const [x1, y1] = polar(cx, cy, s * .3, d), [x2, y2] = polar(cx, cy, s, d); el("line", { x1, y1, x2, y2, ...st }, g); });
+  } else if (kind === "davlenie") {              // manomètre
+    const [ax, ay] = polar(cx, cy, s, -120), [bx, by] = polar(cx, cy, s, 120);
+    el("path", { d: `M${ax} ${ay} A${s} ${s} 0 1 1 ${bx} ${by}`, ...st }, g);
+    [-80, -40, 0, 40, 80].forEach(d => { const [x1, y1] = polar(cx, cy, s * .72, d), [x2, y2] = polar(cx, cy, s, d); el("line", { x1, y1, x2, y2, ...st, "stroke-width": st["stroke-width"] * .6 }, g); });
+    const [nx, ny] = polar(cx, cy, s * .75, 45); el("line", { x1: cx, y1: cy, x2: nx, y2: ny, ...st }, g);
+    el("circle", { cx, cy, r: s * .14, fill: col }, g);
+  } else if (kind === "zakhvaty") {              // croc ouvert
+    el("path", { d: `M${cx - s * .2} ${cy - s} L${cx - s * .2} ${cy + s * .2} A${s * .45} ${s * .45} 0 0 0 ${cx + s * .7} ${cy + s * .2} L${cx + s * .7} ${cy - s * .15}`, ...st }, g);
+    el("line", { x1: cx - s * .6, y1: cy - s, x2: cx + s * .2, y2: cy - s, ...st }, g);
+    el("path", { d: `M${cx - s * .95} ${cy - s * .1} l${-s * .1} ${s * .45} M${cx - s * .95} ${cy - s * .1} l${s * .25} ${s * .35}`, ...st, "stroke-width": st["stroke-width"] * .7 }, g);
+  } else if (kind === "buy") {                   // bouée-balise
+    el("path", { d: `M${cx - s * .55} ${cy + s * .65} L${cx + s * .55} ${cy + s * .65} L${cx + s * .25} ${cy - s * .05} L${cx - s * .25} ${cy - s * .05} Z`, ...st }, g);
+    el("line", { x1: cx, y1: cy - s * .05, x2: cx, y2: cy - s * .5, ...st }, g);
+    el("circle", { cx, cy: cy - s * .65, r: s * .15, fill: col }, g);
+    [-1, 1].forEach(k => el("path", { d: `M${cx + k * s * .35} ${cy - s * .95} Q${cx + k * s * .55} ${cy - s * .65} ${cx + k * s * .35} ${cy - s * .35}`, ...st, "stroke-width": st["stroke-width"] * .7 }, g));
+    el("path", { d: `M${cx - s} ${cy + s * .92} q${s * .25} ${-s * .2} ${s * .5} 0 t${s * .5} 0 t${s * .5} 0 t${s * .5} 0`, ...st, "stroke-width": st["stroke-width"] * .7 }, g);
+  } else if (kind === "otdelenie") {             // flèche vers le haut + ligne de séparation
+    el("line", { x1: cx, y1: cy + s * .25, x2: cx, y2: cy - s, ...st }, g);
+    el("path", { d: `M${cx - s * .45} ${cy - s * .55} L${cx} ${cy - s} L${cx + s * .45} ${cy - s * .55}`, ...st }, g);
+    el("line", { x1: cx - s, y1: cy + s * .6, x2: cx - s * .2, y2: cy + s * .6, ...st }, g);
+    el("line", { x1: cx + s * .2, y1: cy + s * .6, x2: cx + s, y2: cy + s * .6, ...st }, g);
+    el("line", { x1: cx - s * .7, y1: cy + s * .95, x2: cx + s * .7, y2: cy + s * .95, ...st, "stroke-width": st["stroke-width"] * .6, "stroke-dasharray": `${s * .2} ${s * .15}` }, g);
+  }
+}
+
+/* ---------- Décor ---------- */
+{ // coulures de rouille et crasse
+  const d = $("drips");
+  [[340, 48, 120], [372, 48, 70], [612, 48, 150], [760, 48, 95], [955, 48, 180], [985, 48, 60]].forEach(([x, y, h]) => {
+    el("path", { d: `M${x - 4} ${y} Q${x} ${y + h * .3} ${x - 1} ${y + h} Q${x + 2} ${y + h * .3} ${x + 5} ${y} Z`, fill: "url(#rust)" }, d);
+    el("circle", { cx: x - 2, cy: y + 4, r: 3, fill: "#6a3410", opacity: .7 }, d);
+  });
+  el("ellipse", { cx: 940, cy: 270, rx: 60, ry: 22, fill: "#000", opacity: .18, filter: "url(#soft)" }, d);
+}
+{ // vis du pupitre
+  const s = $("consoleScrews");
+  [[342, 310], [978, 310], [330, 620], [988, 620]].forEach(([x, y]) => {
+    el("circle", { cx: x, cy: y, r: 5, fill: "url(#chrome)" }, s);
+    el("line", { x1: x - 3.5, y1: y - 1, x2: x + 3.5, y2: y + 1, stroke: "#222", "stroke-width": 1.4 }, s);
+  });
+}
+
+/* ---------- Manuel ---------- */
+{
+  const m = $("manual"), INK = "#2a2620";
+  txt(m, "INSTRUCTIONS", { x: 131, y: 50, "text-anchor": "middle", "font-weight": "bold", "font-size": 20, fill: INK, "letter-spacing": 2 });
+  txt(m, "DE LARGAGE", { x: 131, y: 74, "text-anchor": "middle", "font-weight": "bold", "font-size": 17, fill: INK, "letter-spacing": 2 });
+  txt(m, "de la capsule de sauvetage", { x: 131, y: 92, "text-anchor": "middle", "font-style": "italic", "font-size": 13, fill: "#4a4338" });
+  el("line", { x1: 24, y1: 104, x2: 238, y2: 104, stroke: INK, "stroke-width": 1.2 }, m);
+  [["1.", "Fermer d'abord l'écoutille."],
+   ["2.", "Égaliser la pression avant", "de libérer les crochets."],
+   ["3.", "La balise en quatrième."],
+   ["4.", "Le largage en dernier."]].reduce((y, [n, ...lines]) => {
+    txt(m, n, { x: 20, y, "font-weight": "bold", "font-size": 14, fill: INK });
+    lines.forEach((l, i) => txt(m, l, { x: 40, y: y + i * 18, "font-size": 14, fill: INK }));
+    return y + lines.length * 18 + 14;
+  }, 132);
+  txt(m, "Toute erreur d'ordre réinitialise", { x: 131, y: 302, "text-anchor": "middle", "font-size": 10.5, "font-style": "italic", fill: "#5a2a1a" });
+  txt(m, "le pupitre. Tout recommencer.", { x: 131, y: 316, "text-anchor": "middle", "font-size": 10.5, "font-style": "italic", fill: "#5a2a1a" });
+  el("line", { x1: 24, y1: 330, x2: 238, y2: 330, stroke: INK, "stroke-width": .8, "stroke-dasharray": "3 3" }, m);
+  txt(m, "LÉGENDE", { x: 131, y: 350, "text-anchor": "middle", "font-size": 11, fill: "#4a4338", "letter-spacing": 3 });
+  ["zakhvaty", "otdelenie", "lyuk", "buy", "davlenie"].forEach((k, i) => {   // ordre de légende quelconque
+    const y = 374 + i * 25;
+    sym(k, m, 42, y, 9, INK);
+    txt(m, BTN[k].label.join(" "), { x: 64, y: y + 4, "font-weight": "bold", "font-size": 11, fill: INK });
+  });
+}
+
+/* ---------- Profondimètre ---------- */
+const DG = { cx: 500, cy: 165, max: 300 };
+const mToDeg = m => -135 + 270 * m / DG.max;
+{
+  const t = $("depthTicks");
+  for (let v = 0; v <= DG.max; v += 10) {
+    const d = mToDeg(v), major = v % 50 === 0;
+    const [x1, y1] = polar(DG.cx, DG.cy, 80, d), [x2, y2] = polar(DG.cx, DG.cy, major ? 68 : 74, d);
+    el("line", { x1, y1, x2, y2, stroke: "#1f1a10", "stroke-width": major ? 2.4 : 1.1 }, t);
+    if (major) { const [tx, ty] = polar(DG.cx, DG.cy, 56, d); txt(t, v, { x: tx, y: ty + 4, "text-anchor": "middle", "font-weight": "bold", "font-size": 12, fill: "#1f1a10" }); }
+  }
+  const [a1x, a1y] = polar(DG.cx, DG.cy, 81, mToDeg(200)), [a2x, a2y] = polar(DG.cx, DG.cy, 81, mToDeg(300));
+  el("path", { d: `M${a1x} ${a1y} A81 81 0 0 1 ${a2x} ${a2y}`, stroke: "#b3170c", "stroke-width": 3, fill: "none", opacity: .7 }, t);
+  const [r1x, r1y] = polar(DG.cx, DG.cy, 84, mToDeg(200)), [r2x, r2y] = polar(DG.cx, DG.cy, 62, mToDeg(200));
+  el("line", { x1: r1x, y1: r1y, x2: r2x, y2: r2y, stroke: "#c4150a", "stroke-width": 5, "stroke-linecap": "round" }, t);
+}
+
+/* ---------- Compteur à rouleaux ---------- */
+const ODO_H = 46, drums = [];
+for (let i = 0; i < 3; i++) {                                  // centaines, dizaines, unités
+  const x = 797 + i * 36, g = el("g", {}, $("odo"));
+  el("rect", { x, y: 136 - ODO_H, width: 34, height: ODO_H * 12, fill: "#1d1a17" }, g);
+  for (let j = -1; j <= 10; j++) txt(g, (j + 10) % 10, { x: x + 17, y: 136 + j * ODO_H + 34, "text-anchor": "middle", class: "chiffres", "font-weight": "bold", "font-size": 32, fill: "#efe6cf" });
+  el("rect", { x, y: 136, width: 34, height: ODO_H, fill: "url(#drumShade)" }, $("odo"));
+  drums.push(g);
+}
+// position (0–10) d'un rouleau : le rang k ne tourne que pendant le dernier mètre/dizaine du rang inférieur
+function drumPos(d, k) { const p = 10 ** k, rem = d % p; return Math.floor(d / p) % 10 + (rem > p - 1 ? rem - (p - 1) : 0); }
+
+/* ---------- Pupitre : boutons ---------- */
+const BX0 = 420, BDX = 115, BY = 455, LY = 366, HINGE = 404;
+const nodes = {};
+PANEL.forEach((id, i) => {
+  const cx = BX0 + i * BDX, red = id === "otdelenie";
+  const g = el("g", { class: "btn", tabindex: 0, role: "button", "aria-label": BTN[id].label.join(" "), "data-id": id }, $("buttons"));
+  // voyant (ampoule nue) + numéro d'étape
+  const glow = el("circle", { cx, cy: LY, r: 20, fill: "#ffb040", opacity: 0, filter: "url(#glow)" }, g);
+  el("circle", { cx, cy: LY, r: 15, fill: "url(#chrome)" }, g);
+  const lamp = el("circle", { cx, cy: LY, r: 10.5, fill: "#3a2108" }, g);
+  const badge = el("g", { opacity: 0 }, g);
+  el("circle", { cx: cx + 30, cy: LY, r: 11, fill: "#efeadc", stroke: "#1c1a16", "stroke-width": 1.5 }, badge);
+  const num = txt(badge, "", { x: cx + 30, y: LY + 5, "text-anchor": "middle", "font-weight": "bold", "font-size": 14, fill: "#1c1a16" });
+  // collerette chromée + bouton
+  el("circle", { cx, cy: BY, r: 54, fill: "transparent" }, g);
+  el("circle", { cx: cx + 3, cy: BY + 5, r: 44, fill: "#000", opacity: .55, filter: "url(#soft)" }, g);
+  el("circle", { cx, cy: BY, r: 44, fill: "url(#chrome)" }, g);
+  el("circle", { cx, cy: BY, r: 36, fill: "#0c0b0a" }, g);
+  const cap = el("g", { class: "cap" }, g);
+  el("circle", { cx, cy: BY, r: 30, fill: red ? "url(#capRed)" : "url(#capG)" }, cap);
+  el("circle", { cx, cy: BY, r: 30, fill: "none", stroke: "#000", "stroke-width": 1.5 }, cap);
+  sym(id, cap, cx, BY, 15, "#efe6cf");
+  el("circle", { class: "ring", cx, cy: BY, r: 52, fill: "none", stroke: "#ffe9a8", "stroke-width": 3, "stroke-dasharray": "8 5" }, g);
+  // plaque gravée
+  const lab = BTN[id].label;
+  el("rect", { x: cx - 52, y: 518, width: 104, height: 44, rx: 4, fill: "#b08d3e" }, g);
+  el("rect", { x: cx - 52, y: 518, width: 104, height: 44, rx: 4, fill: "none", stroke: "#3a2a10", "stroke-width": 1.2 }, g);
+  lab.forEach((l, k) => txt(g, l, { x: cx, y: lab.length === 1 ? 545 : 536 + k * 16, "text-anchor": "middle", "font-weight": "bold", "font-size": 10.5, fill: "#2a1d08", "letter-spacing": .3 }));
+  // capot de protection rouge (articulé en haut)
+  let cover = null;
+  if (red) {
+    cover = el("g", { class: "cover" }, g);
+    cover.style.transformOrigin = `${cx}px ${HINGE}px`;
+    el("path", { d: `M${cx - 50} ${HINGE} L${cx + 50} ${HINGE} L${cx + 50} ${HINGE + 80} Q${cx + 50} ${HINGE + 102} ${cx} ${HINGE + 102} Q${cx - 50} ${HINGE + 102} ${cx - 50} ${HINGE + 80} Z`, fill: "url(#coverG)", stroke: "#2a0402", "stroke-width": 2 }, cover);
+    el("path", { d: `M${cx - 50} ${HINGE} L${cx + 50} ${HINGE} L${cx + 50} ${HINGE + 80} Q${cx + 50} ${HINGE + 102} ${cx} ${HINGE + 102} Q${cx - 50} ${HINGE + 102} ${cx - 50} ${HINGE + 80} Z`, fill: "#000", filter: "url(#grain)", opacity: .3 }, cover);
+    el("path", { d: `M${cx - 36} ${HINGE + 16} L${cx - 36} ${HINGE + 76}`, stroke: "#ff7a60", "stroke-width": 3, opacity: .35, "stroke-linecap": "round" }, cover);
+    el("path", { d: `M${cx} ${HINGE + 70} L${cx} ${HINGE + 40} M${cx - 10} ${HINGE + 50} L${cx} ${HINGE + 40} L${cx + 10} ${HINGE + 50}`, stroke: "#f2ead6", "stroke-width": 3.5, fill: "none", "stroke-linecap": "round" }, cover);
+    txt(cover, "SOULEVER", { x: cx, y: HINGE + 90, "text-anchor": "middle", "font-weight": "bold", "font-size": 10, fill: "#f2ead6", "letter-spacing": 1 });
+    el("rect", { x: cx - 54, y: HINGE - 6, width: 108, height: 10, rx: 5, fill: "url(#chrome)" }, cover);
+  }
+  nodes[id] = { g, lamp, glow, badge, num, cover };
+  g.addEventListener("pointerdown", e => { e.preventDefault(); press(id); });
+  g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); press(id); } });
+});
+
+/* ---------- État & interactions ---------- */
+let progress = 0, busy = false, completed = false, coverUp = false, ascending = false;
+
+function setLamp(id, state, n) {   // state: "off" | "on" | "err"
+  const nd = nodes[id];
+  nd.lamp.setAttribute("fill", state === "on" ? "#ffcf70" : state === "err" ? "#ff5a3a" : "#3a2108");
+  nd.glow.setAttribute("fill", state === "err" ? "#ff3a22" : "#ffb040");
+  nd.glow.setAttribute("opacity", state === "off" ? 0 : .7);
+  nd.badge.setAttribute("opacity", state === "on" && n ? 1 : 0);
+  if (n) nd.num.textContent = n;
+}
+function setCover(up) {
+  coverUp = up;
+  nodes.otdelenie.cover.style.transform = up ? "scaleY(-0.3)" : "none";
+  nodes.otdelenie.cover.style.filter = up ? "brightness(.6)" : "none";
+}
+
+function press(id) {
+  startAudio();
+  if (completed || busy) return;
+  if (id === "otdelenie" && !coverUp) { setCover(true); coverClunk(); return; }
+  const g = nodes[id].g;
+  g.classList.add("down"); setTimeout(() => g.classList.remove("down"), 140);
+  clack();
+  const r = nextStep(progress, id, CONFIG.order);
+  if (r < 0) return fail(id);
+  progress = r;
+  setLamp(id, "on", r);
+  relay();
+  if (r === CONFIG.order.length) success();
+}
+
+function fail(id) {
+  busy = true;
+  buzzer();
+  setLamp(id, "err");
+  const all = PANEL;
+  setTimeout(() => all.forEach(k => setLamp(k, "err")), 150);
+  setTimeout(() => all.forEach(k => setLamp(k, "off")), 400);
+  setTimeout(() => all.forEach(k => setLamp(k, "err")), 550);
+  setTimeout(() => {
+    all.forEach(k => setLamp(k, "off"));
+    setCover(false);
+    progress = 0; busy = false;
+  }, 850);
+  say("GEO-21", "Pas dans cet ordre. Reprends depuis le début.");
+}
+
+function success() {
+  completed = true;
+  $("wrap").classList.add("done");
+  PANEL.forEach(k => nodes[k].g.setAttribute("aria-disabled", "true"));
+  rumble();
+  [350, 650, 900, 1150].forEach(t => setTimeout(hookClunk, t));
+  setTimeout(() => {
+    ascending = true;
+    $("wrap").classList.add("shake");
+    setTimeout(() => $("wrap").classList.remove("shake"), 1800);
+    bubbleSounds();
+  }, 1150);
+  setTimeout(() => say("GEO-22", "Adieu, K-850."), 2000);
+  setTimeout(complete, 3500);
+}
+
+// clavier : flèches = bouton voisin, 1–5 = bouton n° (de gauche à droite)
+document.addEventListener("keydown", e => {
+  const i = PANEL.indexOf(document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute("data-id"));
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+    e.preventDefault();
+    const n = i < 0 ? 0 : (i + (e.key === "ArrowRight" ? 1 : PANEL.length - 1)) % PANEL.length;
+    nodes[PANEL[n]].g.focus();
+  } else if (/^[1-5]$/.test(e.key)) {
+    const id = PANEL[+e.key - 1]; nodes[id].g.focus(); press(id);
+  }
+});
+
+$("close").addEventListener("click", () => {
+  stopAudio();
+  const msg = { type: "taskClose", id: CONFIG.taskId };
+  window.dispatchEvent(new CustomEvent("taskClose", { detail: msg }));
+  if (window.parent !== window) window.parent.postMessage(msg, "*");
+});
+
+function complete() {
+  const msg = { type: "taskComplete", id: CONFIG.taskId, order: CONFIG.order };
+  window.dispatchEvent(new CustomEvent("taskComplete", { detail: msg }));
+  if (window.parent !== window) window.parent.postMessage(msg, "*");
+}
+
+/* ---------- Sous-titres ---------- */
+let subTimer;
+function say(id, text) {
+  const s = $("subtitle");
+  s.textContent = text; s.classList.add("show");
+  clearTimeout(subTimer); subTimer = setTimeout(() => s.classList.remove("show"), 3500);
+  const msg = { type: "taskLine", id: CONFIG.taskId, line: id };
+  window.dispatchEvent(new CustomEvent("taskLine", { detail: msg }));
+  if (window.parent !== window) window.parent.postMessage(msg, "*");
+}
+
+/* ---------- Audio ---------- */
+let ac, master, noise;
+function startAudio() {
+  if (!CONFIG.sound || ac) return;
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  master = ac.createGain(); master.gain.value = .8; master.connect(ac.destination);
+  const len = ac.sampleRate * 2; noise = ac.createBuffer(1, len, ac.sampleRate);
+  const d = noise.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  // ambiance : ronflement + coque qui gronde sourdement
+  const hum = ac.createOscillator(), hg = ac.createGain(); hum.frequency.value = 50; hg.gain.value = .015;
+  hum.connect(hg).connect(master); hum.start();
+  noiseSrc("lowpass", 180, .04, 0, null, true);
+}
+function stopAudio() { if (ac) { ac.close(); ac = null; } }
+function noiseSrc(type, f, gain, t, dur, loop) {
+  const s = ac.createBufferSource(); s.buffer = noise; s.loop = !!loop;
+  const fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.value = f;
+  const g = ac.createGain(); g.gain.value = gain;
+  s.connect(fl).connect(g).connect(master);
+  s.start(t || ac.currentTime);
+  if (dur) { g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0005, t + dur); s.stop(t + dur + .05); }
+  return { s, g, fl };
+}
+function tone(type, f0, f1, gain, t, dur) {
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = type;
+  o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+  o.connect(g).connect(master); o.start(t); o.stop(t + dur + .05);
+}
+function clack() { if (!ac) return; const t = ac.currentTime; noiseSrc("highpass", 2200, .3, t, .035); tone("sine", 160, 55, .35, t, .09); }
+function relay() { if (!ac) return; const t = ac.currentTime + .05; noiseSrc("bandpass", 3500, .12, t, .02); tone("square", 1800, 1700, .02, t, .03); }
+function coverClunk() { if (!ac) return; const t = ac.currentTime; tone("triangle", 420, 180, .18, t, .12); noiseSrc("bandpass", 900, .2, t, .08); }
+function buzzer() {
+  if (!ac) return; const t = ac.currentTime;
+  [118, 124].forEach(f => {
+    const o = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain();
+    o.type = "square"; o.frequency.value = f; lp.type = "lowpass"; lp.frequency.value = 900;
+    g.gain.setValueAtTime(.0005, t); g.gain.linearRampToValueAtTime(.09, t + .02);
+    g.gain.setValueAtTime(.09, t + .65); g.gain.linearRampToValueAtTime(.0005, t + .72);
+    o.connect(lp).connect(g).connect(master); o.start(t); o.stop(t + .75);
+  });
+}
+function hookClunk() { if (!ac) return; const t = ac.currentTime; tone("sine", 95, 38, .55, t, .3); noiseSrc("bandpass", 450, .35, t, .14); tone("triangle", 980, 940, .05, t, .4); }
+function rumble() {
+  if (!ac) return; const t = ac.currentTime;
+  const r = noiseSrc("lowpass", 110, 0, t, null, true);
+  r.g.gain.setValueAtTime(.0005, t); r.g.gain.linearRampToValueAtTime(.7, t + 1.2);
+  r.g.gain.setValueAtTime(.7, t + 3); r.g.gain.linearRampToValueAtTime(.0005, t + 8);
+  r.s.stop(t + 8.1);
+}
+function bubbleSounds() {
+  if (!ac) return; const t = ac.currentTime;
+  for (let i = 0; i < 30; i++) { const f = 300 + Math.random() * 400; tone("sine", f, f * 2.2, .05, t + Math.random() * 4.5, .06); }
+}
+
+/* ---------- Boucle ---------- */
+const needle = $("depthNeedle"), depthRead = $("depthRead"), flick = $("flicker");
+let last = performance.now(), depth = 212, rise = 0, nextFlicker = 3000;
+function loop(now) {
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  if (ascending) { rise = Math.min(22, rise + dt * 6); depth = Math.max(0, depth - rise * dt); }
+  else depth = Math.min(236, depth + dt * .5);                 // la capsule s'enfonce lentement avec le K-850
+  const jitter = reduceMotion || ascending ? 0 : Math.sin(now / 230) * .6;
+  needle.setAttribute("transform", `rotate(${mToDeg(depth + jitter)} ${DG.cx} ${DG.cy})`);
+  depthRead.textContent = Math.round(depth) + " m";
+  drums.forEach((g, i) => g.setAttribute("transform", `translate(0 ${-drumPos(depth, 2 - i) * ODO_H})`));
+
+  if (!reduceMotion && now > nextFlicker) {
+    flick.setAttribute("opacity", .35);
+    setTimeout(() => flick.setAttribute("opacity", 0), 60);
+    setTimeout(() => flick.setAttribute("opacity", .2), 110);
+    setTimeout(() => flick.setAttribute("opacity", 0), 160);
+    nextFlicker = now + 4000 + Math.random() * 7000;
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ---------- Auto-vérification ---------- */
+{
+  const run = seq => seq.reduce((p, id) => p < 0 ? -1 : nextStep(p, id, CONFIG.order), 0);
+  console.assert(run(["lyuk", "davlenie", "zakhvaty", "buy", "otdelenie"]) === 5, "bonne réponse");
+  console.assert(run(["lyuk", "zakhvaty"]) === -1, "piège : захваты avant давление");
+  console.assert(run(["lyuk", "davlenie", "zakhvaty", "otdelenie"]) === -1, "отделение trop tôt");
+  console.assert(run(["davlenie"]) === -1, "mauvais premier bouton");
+  console.assert(drumPos(212.5, 0) === 2.5 && drumPos(219.5, 1) === 1.5 && drumPos(199.5, 2) === 1.5, "rouleaux");
+}
+</script>
+</body>
+</html>

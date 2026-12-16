@@ -1,5 +1,7 @@
 // Salle : La salle des machines
-import { lireEtat, sauvegarderEtat } from "../commun/etat.js";
+import { enigmeReussie, possede } from "../commun/etat.js";
+import { ouvrirEnigme } from "../commun/enigmes.js";
+import { afficherMessage } from "../commun/message.js";
 import { afficherSceneSalle } from "../commun/scene-salle.js";
 import { ECLAIRAGE_SECOURS } from "../commun/eclairage-secours.js";
 import { reprendreAmbiances, ambianceBoucle, arreterAmbiance, fondu } from "../commun/son.js";
@@ -18,11 +20,22 @@ const SCENE = {
   portes: [
     { objet: "Porte_machines", vers: "couloir-2.html", sur: "porte" },
   ],
+  // Objets cliquables (voir js/commun/objets-cliquables.js)
+  objets: [
+    { objet: "S4_casier_lenkov", nom: "Casier de Pavel Lenkov", action: casier },
+    {
+      objet: ["S4_collecteur", "S4_collecteur_lien", "S4_aspiration*", "S4_vanne*", "S4_pompe*"],
+      nom: "Collecteur des pompes",
+      action: collecteur,
+    },
+  ],
+  // Le cric n'est plus dans le casier une fois ramassé
+  caches: possede("cric") ? cric() : [],
 };
 
 // ====================
 
-afficherSceneSalle(document.querySelector(".salle-vue"), SCENE);
+const vue = afficherSceneSalle(document.querySelector(".salle-vue"), SCENE);
 
 // Sons d'ambiance (alarme, bruit de fond) : ils continuent d'une salle à l'autre
 reprendreAmbiances();
@@ -44,4 +57,41 @@ document.addEventListener("depart-salle", (e) => fondu(moteurs, { volume: 0, dur
 // Filet de sécurité (retour arrière du navigateur…) : on coupe en quittant la page
 addEventListener("pagehide", () => arreterAmbiance(moteurs));
 
-// À faire : objets cliquables, énigme, déblocage de la salle suivante
+// ===== ÉNIGME 4 : CASIER DU CHEF MÉCANICIEN =====
+// Cadenas à 4 molettes : l'heure où tout s'est arrêté (l'horloge cassée des commandes, 0347).
+// Réussie : le cric va dans l'inventaire (il soulève la poutre devant les capsules, js/salles/couloir-3.js).
+// Interface : enigmes/interface-casier.html (voir enigmes/LISEZ-MOI.md)
+
+// Morceaux du cric dans le modèle (cachés quand on l'a pris)
+function cric() {
+  return ["socle", "tete", "vis", "bras_bas1", "bras_bas-1", "bras_haut1", "bras_haut-1"].map((m) => `S4_cric_${m}`);
+}
+
+function casier() {
+  if (enigmeReussie("casier-chef")) {
+    afficherMessage("Le casier est vide : j'ai le cric.");
+    return;
+  }
+  ouvrirEnigme("casier-chef", {
+    quandReussie: () => {
+      afficherMessage("Tu prends le cric du chef mécanicien.");
+      vue.then(({ masquer }) => masquer(cric()));
+    },
+  });
+}
+
+// ===== ÉNIGME 5 : COLLECTEUR DES POMPES =====
+// Ouvrir le refoulement à la mer et l'aspiration du compartiment 5, puis MARCHE.
+// Il faut du courant : énigme 3 (batteries) réussie, sinon la pompe ne démarre pas.
+// Réussie : le compartiment 5 (salle vide) est vidé, sa porte s'ouvre (js/salles/couloir-2.js).
+// Interface : enigmes/interface-collecteur-pompes.html (voir enigmes/LISEZ-MOI.md)
+function collecteur() {
+  if (enigmeReussie("pompes-collecteur")) {
+    afficherMessage("Le compartiment 5 est vidé : on peut y entrer depuis le couloir.");
+    return;
+  }
+  ouvrirEnigme("pompes-collecteur", {
+    options: { power: enigmeReussie("batteries") ? 1 : 0 },
+    quandReussie: () => afficherMessage("Le compartiment 5 est vidé : on peut y entrer depuis le couloir."),
+  });
+}
