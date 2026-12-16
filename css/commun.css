@@ -106,6 +106,49 @@ button {
 #btn-son.son-coupe .icone-son-actif { display: none; }
 #btn-son.son-coupe .icone-son-coupe { display: block; }
 
+/* Curseurs de volume (js/commun/panneau-parametres.js) : barre fine, remplie en vert
+   jusqu'au bouton carré (--rempli, mis à jour en JS) */
+.curseur-volume {
+  appearance: none;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--sonar) var(--rempli, 100%), rgba(230, 241, 245, .2) var(--rempli, 100%));
+  cursor: pointer;
+}
+.curseur-volume::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--texte);
+}
+.curseur-volume::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--texte);
+}
+.curseur-volume:focus-visible {
+  outline: 2px solid var(--sonar);
+  outline-offset: 4px;
+}
+/* Volume général : dans une pastille de la hauteur des icônes rondes */
+.volume-global {
+  align-self: center;
+  width: 110px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
+  background:
+    linear-gradient(to right, var(--sonar) var(--rempli, 100%), rgba(230, 241, 245, .2) var(--rempli, 100%)) center / calc(100% - 28px) 6px no-repeat,
+    var(--fond-icone);
+}
+/* Son coupé : le curseur s'éteint */
+
+.hud-jeu:has(.son-coupe) .volume-global,
+.hud-accueil:has(.son-coupe) .volume-global { opacity: .5; }
+
 /* Icônes son et ⚙ ajoutées en haut à droite des pages de jeu (intro, salles).
    Même place que sur l'accueil (.hud-accueil). Les autres boutons du haut se calent
    à leur gauche avec var(--largeur-hud) (largeur mesurée en JS). */
@@ -211,6 +254,19 @@ fieldset.reglage .reglage-texte {
 .choix input:focus-visible + span {
   outline: 2px solid var(--sonar);
   outline-offset: 2px;
+}
+/* Une ligne par volume du panneau : nom, curseur, valeur */
+.volume-ligne {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr 3rem;
+  align-items: center;
+  gap: .8rem;
+  margin-bottom: .6rem;
+}
+.volume-ligne output {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  opacity: .8;
 }
 .parametres-fermer {
 

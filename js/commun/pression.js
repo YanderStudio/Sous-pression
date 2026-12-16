@@ -21,7 +21,7 @@ import { effet, arreterAmbiancesContinues } from "./son.js";
 
 // ===== RÉGLAGES =====
 export const PRESSION = {
-  duree: 7 * 60,               // secondes de jeu avant l'implosion (sans la fuite réparée : 7 min)
+  duree: 15 * 60,              // secondes de jeu avant l'implosion (sans la fuite réparée : 15 min)
   profondeurDepart: 80,        // mètres, au début de la partie
   profondeurEcrasement: 200,   // mètres : la coque cède (Geoffrey le dit dans GEO-02 et GEO-24)
   danger: 0.75,                // au-delà, la jauge passe au rouge et clignote

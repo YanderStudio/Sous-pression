@@ -2,6 +2,9 @@
 // (https://howlerjs.com, licence MIT) : chargement, lecture, volume, fondus et
 // déblocage du son au premier clic (les navigateurs bloquent le son avant).
 // - Le choix son activé / coupé est mémorisé dans le navigateur (localStorage).
+// - Les volumes aussi : volume général (curseur à côté du bouton son) et un volume par
+//   catégorie (panneau Paramètres) : alarmes, dialogues (voix enregistrées), effets
+//   sonores (tout le reste). La catégorie d'un son est devinée d'après son fichier.
 //
 // Page coque : pendant une partie, l'intro et les salles s'affichent dans un cadre
 // (iframe) de index.html, qui ne se recharge jamais. Dans ce cas, c'est index.html
@@ -43,6 +46,26 @@ const ambiances = new Set(); // ambiances en cours, relancées si le navigateur 
 
 if (!coque) Howler.mute(!actif);
 
+// ---------- Volumes (0 à 1) ----------
+const CLE_VOLUMES = "sous-pression-volumes";
+export const VOLUMES_PAR_DEFAUT = { global: 0.5, alarmes: 0.2, dialogues: 1, effets: 1 };
+let niveaux = { ...VOLUMES_PAR_DEFAUT, ...JSON.parse(localStorage.getItem(CLE_VOLUMES) || "{}") };
+const vivantes = new Set(); // pistes en cours : on leur applique un nouveau volume tout de suite
+
+// Catégorie d'un son d'après son fichier : sons/voix/… = dialogues, …alarme… = alarmes
+const categorieDe = (src) => (/\/voix\//.test(src) ? "dialogues" : /alarme/.test(src) ? "alarmes" : "effets");
+const facteur = (categorie) => niveaux[categorie] ?? 1;
+
+if (!coque) Howler.volume(niveaux.global);
+
+function _definirVolume(nom, valeur) {
+  niveaux = { ...niveaux, [nom]: valeur };
+  localStorage.setItem(CLE_VOLUMES, JSON.stringify(niveaux));
+  Howler.volume(niveaux.global);
+  for (const piste of vivantes) piste.appliquerVolume();
+  document.dispatchEvent(new CustomEvent("volume-change", { detail: niveaux }));
+}
+
 function _definirSon(valeur) {
   actif = valeur;
   localStorage.setItem(CLE, actif ? "actif" : "coupe");
@@ -62,12 +85,16 @@ function _relancer() {
 }
 
 // Une piste Howler, vue comme un élément <audio> (volume, paused, currentTime…)
+// piste.volume = volume voulu par la page ; le son joue à ce volume × celui de sa catégorie.
 function creerPiste(src, { volume = 1, boucle = false } = {}) {
-  const howl = new Howl({ src: [src], loop: boucle, volume });
-  return {
+  const categorie = categorieDe(src);
+  let base = volume;
+  const howl = new Howl({ src: [src], loop: boucle, volume: base * facteur(categorie) });
+  const piste = {
     src,
-    get volume() { return howl.volume(); },
-    set volume(v) { howl.volume(v); },
+    get volume() { return base; },
+    set volume(v) { base = v; howl.volume(v * facteur(categorie)); },
+    appliquerVolume() { howl.volume(base * facteur(categorie)); },
     get paused() { return !howl.playing() || !sonDebloque(); },
     get currentTime() { return howl.state() === "loaded" ? howl.seek() : 0; },
     // Se place à `t` secondes (dès que le son est chargé), en bouclant si besoin
@@ -78,8 +105,8 @@ function creerPiste(src, { volume = 1, boucle = false } = {}) {
     },
     play() { if (!howl.playing()) howl.play(); },
     pause() { howl.pause(); },
-    arreter() { howl.unload(); },
-    fondre(vers, duree) { howl.fade(howl.volume(), vers, duree * 1000); },
+    arreter() { vivantes.delete(piste); howl.unload(); },
+    fondre(vers, duree) { base = vers; howl.fade(howl.volume(), vers * facteur(categorie), duree * 1000); },
     // Appelle `fonction` quand le son joue vraiment (tout de suite s'il joue déjà)
     quandJoue(fonction) {
       if (!this.paused) fonction();
@@ -87,6 +114,8 @@ function creerPiste(src, { volume = 1, boucle = false } = {}) {
     },
     howl,
   };
+  vivantes.add(piste);
+  return piste;
 }
 
 function _ambiance(src, { volume = 0.5 } = {}) {
@@ -148,16 +177,20 @@ function preparerBoucle(src, { fondu = 0.15, seuil = 0.003 } = {}) {
 function _ambianceBoucle(src, { volume = 0.5, fondu } = {}) {
   Howler.volume(Howler.volume()); // crée le contexte audio de Howler s'il n'existe pas encore
   const ctx = Howler.ctx;
+  const categorie = categorieDe(src);
+  let base = volume;
   const gain = ctx.createGain();
-  gain.gain.value = volume;
+  gain.gain.value = base * facteur(categorie);
   gain.connect(Howler.masterGain);
+  const regler = (v) => { gain.gain.cancelScheduledValues(ctx.currentTime); gain.gain.setValueAtTime(v, ctx.currentTime); };
   let source = null;
   let arrete = false; // pause() demandée
 
   const piste = {
     src,
-    get volume() { return gain.gain.value; },
-    set volume(v) { gain.gain.cancelScheduledValues(ctx.currentTime); gain.gain.setValueAtTime(v, ctx.currentTime); },
+    get volume() { return base; },
+    set volume(v) { base = v; regler(v * facteur(categorie)); },
+    appliquerVolume() { regler(base * facteur(categorie)); },
     get paused() { return arrete || !sonDebloque(); },
     play() {
       arrete = false;
@@ -175,15 +208,17 @@ function _ambianceBoucle(src, { volume = 0.5, fondu } = {}) {
       source?.stop();
       source = null;
     },
-    arreter() { this.pause(); },
+    arreter() { vivantes.delete(piste); this.pause(); },
     fondre(vers, duree) {
+      base = vers;
       gain.gain.cancelScheduledValues(ctx.currentTime);
       gain.gain.setValueAtTime(gain.gain.value, ctx.currentTime);
-      gain.gain.linearRampToValueAtTime(vers, ctx.currentTime + duree);
+      gain.gain.linearRampToValueAtTime(vers * facteur(categorie), ctx.currentTime + duree);
     },
     quandJoue(fonction) { fonction(); },
   };
   ambiances.add(piste);
+  vivantes.add(piste);
   piste.play();
   return piste;
 }
@@ -291,6 +326,8 @@ if (!coque) {
     arreterAmbianceContinue: _arreterAmbianceContinue,
     definirSon: _definirSon,
     sonActif: () => actif,
+    volumes: () => niveaux,
+    definirVolume: _definirVolume,
     relancer: _relancer,
     oublier: (piste) => ambiances.delete(piste),
     document,
@@ -316,6 +353,21 @@ export function definirSon(valeur) {
 
 export function basculerSon() {
   definirSon(!sonActif());
+}
+
+// Volumes de 0 à 1 : { global, alarmes, dialogues, effets }
+export function volumes() {
+  return lecteur.volumes();
+}
+
+// definirVolume("global", 0.8) · definirVolume("alarmes", 0.5) …
+export function definirVolume(nom, valeur) {
+  lecteur.definirVolume(nom, valeur);
+}
+
+// Appelle `fonction(volumes)` à chaque changement de volume (sur n'importe quelle page)
+export function quandVolumeChange(fonction) {
+  lecteur.document.addEventListener("volume-change", (e) => fonction(e.detail));
 }
 
 // Son en boucle (ambiance, musique). Renvoie la piste pour pouvoir

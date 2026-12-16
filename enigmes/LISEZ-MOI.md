@@ -34,7 +34,7 @@ Avec le cric de l’E4, on clique sur la poutre en travers de la porte des capsu
 
 ### Partie 2 · Vannes de purge – `interface-porte-etanche.html`
 **Où.** Le mur des vannes de la salle des commandes (schéma peint, robinets V1 à V5).
-**Décor.** Schéma de purge du couloir avec 5 vannes à volant (V1 à V5) et les jonctions A et B. À gauche, le tableau des arrivées d'eau : BALLAST 2, CALE et COULOIR sont inondés. À droite, le manomètre du couloir et le volant de la porte. L'horloge cassée, arrêtée à 3 h 47, sert d'indice pour l'E4.
+**Décor.** Schéma de purge du couloir avec 5 vannes à volant (V1 à V5) et les jonctions A et B. À gauche, le tableau des arrivées d'eau : BALLAST 2, CALE et COULOIR sont inondés. À droite, le manomètre du couloir et le volant de la porte. L'horloge au verre brisé, arrêtée à 3 h 47, sert d'indice pour l'E4 : un clic dessus fait dire l'heure à Geoffrey (TXT-08 : « …à 03h47. »), même une fois l'énigme réussie.
 **Jeu.** On règle les vannes puis on appuie sur PURGER.
 - V1 + V2 seules, porte 6 fermée : l'air chasse l'eau sous la ligne rouge du couloir. Geoffrey dit GEO-06 « Sous la ligne… Le verrou a lâché ! », la porte s'ouvre et le jeu reçoit `taskComplete`.
 - V1 + V2 seules, porte 6 encore ouverte : l'aiguille retombe, puis l'eau revient par la salle inondée (GEO-05 « Ça ne sert à rien, elle rentre aussi vite que je la vide. »). Rien n'est réussi et tout se remet à zéro.
@@ -42,7 +42,7 @@ Avec le cric de l’E4, on clique sur la poutre en travers de la porte des capsu
 - Aucun chemin d'air jusqu'au couloir : TXT-02.
 - Cliquer sur la porte avant la réussite : GEO-03 « Verrouillée. Tant que l'eau est au-dessus de la ligne, elle ne s'ouvrira pas. »
 **Indice.** « de l'air, pas la mer ! »
-**Réglages.** `sealed` (porte 6 fermée ; le jeu l'envoie par `?etanche=0` ou `?etanche=1`). `flooded` change seulement le tableau affiché, pas la logique. Il y a aussi `startPressure`, `redLine` et `donePressure`.
+**Réglages.** `sealed` (porte 6 fermée ; le jeu l'envoie par `?etanche=0` ou `?etanche=1`). `resolved` (énigme déjà réussie, rouverte dans son état final : `?resolue=1`). `flooded` change seulement le tableau affiché, pas la logique. Il y a aussi `startPressure`, `redLine` et `donePressure`.
 
 ## E2 · Radio – `interface-radio-morse.html`
 **Contexte.** Le code de la capsule est parti avec le commandant. La flotte le répète en Morse sur la fréquence de détresse.
@@ -62,12 +62,12 @@ Avec le cric de l’E4, on clique sur la poutre en travers de la porte des capsu
 **Réglages.** `groups` (tension et chlore de chaque groupe), `target`.
 
 ## E4 · Casier du chef mécanicien – `interface-casier.html`
-**Contexte.** Le casier de Pavel Lenkov est fermé par un cadenas à 4 molettes. Sa note : « Mon code : l'heure à laquelle tout s'est arrêté. »
+**Contexte.** Le casier de Pavel Lenkov est fermé par un cadenas à 4 molettes. Sa note : « Si tu vois ceci…, j'ai réglé le cadenas sur l'heure où tout s'est arrêté — P.L. »
 **Jeu.** On tourne les molettes puis on tire sur le cadenas.
 - 0347 (l'heure de l'horloge cassée de l'E1) : le casier s'ouvre sur le cric (GEO-15) et le jeu reçoit `item: "cric"`.
 - Piège : 0340, la dernière entrée du journal de bord scotché sur la porte.
 - Mauvais code : TXT-06, et les molettes reviennent à 0000.
-**Indice.** « à quelle heure tout a cessé ? »
+**Indice.** « trouve l'horloge dans la salle des commandes » (l'horloge est sur l'énigme des vannes de purge, qu'on peut rouvrir une fois réussie)
 **Réglages.** `code` (le nombre de molettes suit sa longueur), `item`.
 
 ## E5 · Collecteur de pompes – `interface-collecteur-pompes.html`
@@ -96,7 +96,7 @@ Avec le cric de l’E4, on clique sur la poutre en travers de la porte des capsu
 ---
 
 ## Facultative · Fuite de la conduite d'air – `interface-fuite.html`
-**Contexte.** Dans la soute, la conduite d'air comprimé est fissurée. Pendant toute la partie, le sous-marin coule et la jauge de pression monte (`js/commun/pression.js`). Le sous-marin implose au bout de 7 minutes ; réparer la fuite rend 3 minutes (10 minutes au total) (`BONUS_FUITE` dans `js/salles/soute.js`).
+**Contexte.** Dans la soute, la conduite d'air comprimé est fissurée. Pendant toute la partie, le sous-marin coule et la jauge de pression monte (`js/commun/pression.js`). Le sous-marin implose au bout de 15 minutes ; réparer la fuite rend 5 minutes (20 minutes au total) (`BONUS_FUITE` dans `js/salles/soute.js`).
 **Décor.** Vanne d'arrêt à volant rouge, manomètre, conduite bleue avec la fissure qui souffle, collier de réparation sur une caisse.
 **Jeu.**
 - Tourner le volant de 2 tours dans le sens des aiguilles d'une montre (glisser, molette ou flèches du clavier) : la pression tombe et le jet faiblit. FUI-02 « L'air est coupé, la pression retombe. Je peux poser le collier. »

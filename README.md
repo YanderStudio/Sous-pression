@@ -40,7 +40,7 @@ js/
   commun/salles.js    liste des salles + première salle
   commun/carte.js     carte du sous-marin (Three.js)
   commun/sous-marin.js chargement du modèle 3D (carte + accueil)
-  commun/son.js       son activé/coupé, ambiances, bruitages (Howler.js)
+  commun/son.js       son activé/coupé, volumes, ambiances, bruitages (Howler.js)
   commun/enigmes.js   ouverture des énigmes par-dessus la scène, sauvegarde des réussites
   commun/objets-cliquables.js objets 3D cliquables (survol, clic)
   commun/message.js   court message en bas de l'écran (porte verrouillée…)

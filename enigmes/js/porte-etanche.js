@@ -1,7 +1,7 @@
 // Énigme « Vannes de purge du couloir » (enigmes/interface-porte-etanche.html).
 // Ouvrir les bonnes vannes pour chasser l'eau du couloir avec l'air comprimé, puis ouvrir la porte étanche.
 import { gsap } from "gsap";
-import { $, polaire, dessiner, PARAMS, REDUIT, demarrerEnigme, terminer, estReussie, dire, son } from "./commun.js";
+import { $, polaire, dessiner, PARAMS, REDUIT, demarrerEnigme, terminer, estReussie, dejaReussie, dire, son } from "./commun.js";
 
 /* =========================================================
    CONFIGURATION
@@ -27,6 +27,9 @@ const CONFIG = {
   // Si elle est ouverte, la purge marche… puis l'eau revient aussitôt par cette salle.
   // Adresse : ?etanche=0 / ?etanche=1 (salle inondée ouverte / fermée)
   sealed: true,
+  // ?resolue=1 : énigme déjà réussie, rouverte pour la consulter (l'horloge sert au cadenas du casier).
+  // Elle s'affiche dans son état final : V1 + V2 ouvertes, couloir vidé, porte déverrouillée.
+  resolved: PARAMS.get("resolue") === "1",
 };
 if (PARAMS.get("etanche") === "0" || PARAMS.get("etanche") === "1") CONFIG.sealed = PARAMS.get("etanche") === "1";
 demarrerEnigme(CONFIG.taskId);
@@ -69,19 +72,52 @@ CONFIG.compartments.forEach((name, i) => {
     ${signe}${separation}`);
 });
 
-/* ---------- Horloge cassée ---------- */
+/* ---------- Horloge cassée (arrêtée à 3 h 47 : le code du cadenas du casier) ---------- */
+// Graduations : 60 minutes, les heures plus longues et plus épaisses
 for (let i = 0; i < 60; i++) {
-  const [x1, y1] = polaire(133, 514, 40, i * 6), [x2, y2] = polaire(133, 514, i % 5 ? 37.5 : 34, i * 6);
-  dessiner("clockFace", `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1f1a10" stroke-width="${i % 5 ? .7 : 1.8}"/>`);
+  const heure = i % 5 === 0;
+  const [x1, y1] = polaire(133, 514, 40, i * 6), [x2, y2] = polaire(133, 514, heure ? 34.5 : 37.5, i * 6);
+  dessiner("clockFace", `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1f1a10" stroke-width="${heure ? 2.2 : .8}"/>`);
 }
-[[12, 0], [3, 90], [6, 180], [9, 270]].forEach(([n, d]) => {
-  const [x, y] = polaire(133, 514, 27, d);
-  dessiner("clockFace", `<text x="${x}" y="${y + 4.5}" text-anchor="middle" font-weight="bold" font-size="12" fill="#1f1a10">${n}</text>`);
-});
-// arrêtée à 3 h 47
+// Les 12 chiffres
+for (let n = 1; n <= 12; n++) {
+  const [x, y] = polaire(133, 514, 28, n * 30);
+  dessiner("clockFace", `<text x="${x}" y="${y + 3.6}" text-anchor="middle" font-weight="bold" font-size="${n % 3 ? 8.5 : 10.5}" fill="#1f1a10">${n}</text>`);
+}
+// Aiguilles bien différentes : heures courte et large, minutes longue et fine, trotteuse rouge
+// (avec une petite queue de l'autre côté du centre, comme une vraie aiguille)
+const HEURE = (3 + 47 / 60) * 30, MINUTE = 47 * 6, SECONDE = 12 * 6;
 dessiner("clockHands", `
-  <path d="M131 518 L133 492 L135 518 Z" fill="#141414" transform="rotate(${(3 + 47 / 60) * 30} 133 514)"/>
-  <path d="M132 519 L132.6 494 L138 482 L133.6 494 L134 519 Z" fill="#141414" transform="rotate(${47 * 6} 133 514)"/>`);
+  <path d="M130.2 521 L130.6 500 L133 494 L135.4 500 L135.8 521 Z" fill="#1a1712" transform="rotate(${HEURE} 133 514)"/>
+  <path d="M131.6 522 L132.1 483 L133 478 L133.9 483 L134.4 522 Z" fill="#1a1712" transform="rotate(${MINUTE} 133 514)"/>
+  <g transform="rotate(${SECONDE} 133 514)">
+    <line x1="133" y1="526" x2="133" y2="478" stroke="#a3231a" stroke-width=".8"/>
+    <circle cx="133" cy="522" r="1.6" fill="#a3231a"/>
+  </g>
+  <circle cx="133" cy="514" r="3" fill="#1a1712"/>
+  <circle cx="133" cy="514" r="1.2" fill="#a3231a"/>`);
+
+// Verre brisé : l'horloge est HS. Reflet du verre (aplat très léger), trou à l'impact,
+// fissures en étoile et cercles de toile d'araignée. Chaque fissure = un trait sombre + un trait
+// clair décalé, pour se voir sur le cadran crème sans cacher les chiffres.
+{
+  const [ix, iy] = [110, 541]; // point d'impact, entre le 7 et le 8
+  // [direction en degrés (0 = vers le haut), longueur] : les plus longues partent vers le centre
+  const FISSURES = [[15, 50], [42, 62], [70, 46], [100, 26], [140, 12], [195, 10], [245, 14], [290, 30], [330, 40]];
+  const ZIGZAG = [1.6, -1.2, 2, -1.8, 1.1, -2.2, 1.4, -1, 1.9]; // cassures des fissures (fixes : même dessin à chaque fois)
+  const chemin = (pts) => "M" + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(" L");
+  const traits = FISSURES.map(([deg, long], i) => chemin([[ix, iy], ...[.35, .7, 1].map((t, k) =>
+    polaire(ix, iy, long * t, deg + (k < 2 ? ZIGZAG[(i + k) % ZIGZAG.length] * 4 : 0)))]));
+  // toile d'araignée : deux anneaux brisés autour de l'impact
+  traits.push(chemin(FISSURES.map(([deg]) => polaire(ix, iy, 6, deg))));
+  traits.push(chemin(FISSURES.slice(0, 6).map(([deg], i) => polaire(ix, iy, 13 + ZIGZAG[i], deg))));
+  const d = traits.join(" ");
+  dessiner("clockGlass", `
+    <path d="M96 496 A40 40 0 0 1 121 476 L124 481 A34 34 0 0 0 102 499 Z" fill="#fff" opacity=".18"/>
+    <path d="${d}" stroke="#2b2618" stroke-width=".8" fill="none" opacity=".55" stroke-linejoin="bevel"/>
+    <path d="${d}" stroke="#fff" stroke-width=".4" fill="none" opacity=".85" transform="translate(.45 -.45)" stroke-linejoin="bevel"/>
+    <path d="M107 538 L112 537 L114 541 L111 545 L106 543 Z" fill="#2b2618" opacity=".55"/>`);
+}
 
 /* ---------- Schéma : tuyaux, nœuds ---------- */
 // segments orientés de la source vers la destination (sens du flux animé)
@@ -315,13 +351,20 @@ async function doorClick() {
   busy = false;
 }
 
+// Horloge : Geoffrey lit l'heure (indice du cadenas du casier, E4). Aussi quand l'énigme est résolue.
+function clockClick() {
+  if (busy) return;
+  dire("TXT-08", "Le verre est brisé… Elle s'est arrêtée à 03h47.");
+}
+
 function act(name) {
   if (name === "purge") purge();
+  else if (name === "clock") clockClick();
   else if (name === "door") doorClick();
   else if (name && name[0] === "v") toggleValve(+name.slice(1));
 }
 document.querySelectorAll("[data-act]").forEach((n) => n.addEventListener("click", () => act(n.getAttribute("data-act"))));
-const focusables = [...vannes.map((v) => v.g), $("purge"), $("doorWheel")];
+const focusables = [$("clock"), ...vannes.map((v) => v.g), $("purge"), $("doorWheel")];
 document.addEventListener("keydown", (e) => {
   if (e.key >= "1" && e.key <= "5") { toggleValve(+e.key - 1); return; }
   const cur = document.activeElement;
@@ -379,6 +422,15 @@ function sndCreak() {
   osc.start(t).stop(t + .85);
   vibrato.start(t).stop(t + .85);
   son.note({ forme: "square", frequence: 60, vers: 45, duree: .15, volume: .15, dans: .65 });
+}
+
+/* ---------- Énigme déjà résolue : état final, rien ne bouge plus ---------- */
+if (CONFIG.resolved) {
+  dejaReussie();
+  [0, 1].forEach((i) => { open[i] = true; vannes[i].ang = 90; drawValve(i); });
+  Object.assign(etat, { eau: 0, pression: CONFIG.donePressure, air: .35, porte: 540 });
+  showFlow(["s1", "s2"], "air");
+  document.querySelectorAll(".flow").forEach((f) => f.classList.add("still"));
 }
 
 /* ---------- Boucle : redessine ce qui bouge ---------- */

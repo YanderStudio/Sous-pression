@@ -8,7 +8,7 @@ import { ECLAIRAGE_SECOURS } from "../commun/eclairage-secours.js";
 import { reprendreAmbiances } from "../commun/son.js";
 
 // ===== RÉGLAGES =====
-const BONUS_FUITE = 3 * 60; // secondes gagnées quand la fuite est réparée (7 min de base → 10 min)
+const BONUS_FUITE = 5 * 60; // secondes gagnées quand la fuite est réparée (15 min de base → 20 min)
 // Morceaux de la fuite dans le modèle (cachés une fois réparée)
 const JET = ["S8_jet"];
 

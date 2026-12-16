@@ -44,7 +44,9 @@
   <text x="40" y="626" font-weight="900" font-size="20" fill="#e9e4d6" opacity=".35" letter-spacing="4">ОТСЕК № 2</text>
 
   <!-- ========== PLAQUE « ARRIVÉES D'EAU » ========== -->
-  <g transform="translate(30,80)">
+  <!-- colonne de gauche : l'horloge (définie plus bas) au-dessus de la plaque, toutes deux centrées en x = 131,
+       l'ensemble occupe y 48 à 562 (remontoir compris), avec 15 unités d'écart entre les deux -->
+  <g transform="translate(30,202)">
     <rect x="5" y="8" width="202" height="360" rx="8" fill="#000" opacity=".55" filter="url(#soft)"/>
     <rect width="202" height="360" rx="8" fill="#b08d3e"/>
     <rect width="202" height="360" rx="8" fill="#000" filter="url(#grain)" opacity=".2"/>
@@ -56,20 +58,28 @@
   </g>
 
   <!-- ========== HORLOGE DE BORD CASSÉE (décor, arrêtée à 3 h 47) ========== -->
-  <!-- agrandie : 45 % plus grande, recentrée dans le coin bas gauche -->
-  <g id="clock" transform="translate(120 516) scale(1.45) translate(-133 -514)">
+  <!-- agrandie de 25 %, au-dessus de la plaque « ARRIVÉES D'EAU » -->
+  <!-- cliquable : Geoffrey lit l'heure dans la boîte de dialogue (enigmes/js/porte-etanche.js) -->
+  <g id="clock" class="hot" tabindex="0" role="button" aria-label="Horloge de bord, verre brisé" data-act="clock" transform="translate(131 122) scale(1.25) translate(-133 -514)">
+    <!-- ombre portée sur la cloison -->
     <circle cx="133" cy="514" r="54" fill="#000" opacity=".55" filter="url(#soft)" transform="translate(4,6)"/>
-    <circle cx="133" cy="514" r="52" fill="#9a9c94"/>
-    <circle cx="133" cy="514" r="45" fill="#121310"/>
-    <circle cx="133" cy="514" r="42" fill="url(#dialFace)"/>
+    <!-- remontoir en haut du boîtier : on reconnaît tout de suite une horloge -->
+    <rect x="129.5" y="458" width="7" height="6" rx="1.5" fill="#6f726b"/>
+    <rect x="127.5" y="455" width="11" height="4" rx="1.5" fill="#8e918a"/>
+    <!-- boîtier en laiton terni, à plat (couleurs pleines, pas de dégradé) -->
+    <circle cx="133" cy="514" r="52" fill="#8c7a4a"/>
+    <!-- lunette noire puis cadran crème -->
+    <circle cx="133" cy="514" r="45" fill="#15140f"/>
+    <circle cx="133" cy="514" r="42" fill="#ece3c8"/>
     <g id="clockFace"></g>
-    <text x="133" y="534" text-anchor="middle" font-size="6" fill="#3a2a10" letter-spacing="1">ЧАСЫ МОРСК. 1931</text>
-    <!-- cadran abîmé (pas de verre) : émail écaillé + bosse ; l'aiguille des minutes est tordue (voir script) -->
-    <path d="M146 489 l7 -5 l6 3 l4 -2 l3 6 l-3 5 l2 5 l-6 3 l-5 -4 l-6 1 z" fill="#4d3f22" opacity=".85"/>
-    <path d="M150 492 l5 -3 l4 3 l1 5 l-4 3 l-5 -2 z" fill="#2a2620"/>
-    <path d="M100 520 q6 -3 10 2 q4 5 10 1" stroke="#3a2a10" stroke-width=".8" fill="none" opacity=".6"/>
+    <text x="133" y="525" text-anchor="middle" font-size="3.8" fill="#5a4b2a" letter-spacing=".5">ЧАСЫ МОРСК.</text>
+    <text x="133" y="530" text-anchor="middle" font-size="3.8" fill="#5a4b2a" letter-spacing=".5">1931</text>
     <g id="clockHands"></g>
-    <circle cx="133" cy="514" r="3.5" fill="#1c1a18"/>
+    <!-- verre brisé (dessiné par le script) : impact entre le 7 et le 8, là où ne passe aucune aiguille -->
+    <clipPath id="clockGlassClip"><circle cx="133" cy="514" r="42"/></clipPath>
+    <g id="clockGlass" clip-path="url(#clockGlassClip)"></g>
+    <!-- contour de focus clavier -->
+    <circle class="ring" cx="133" cy="514" r="56"/>
   </g>
 
   <!-- ========== SCHÉMA MNÉMONIQUE PEINT SUR TÔLE ========== -->

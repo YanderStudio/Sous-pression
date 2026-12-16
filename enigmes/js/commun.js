@@ -20,6 +20,13 @@ export const PARAMS = new URLSearchParams(location.search);
 export const SON_ACTIF = PARAMS.get("son") !== "0";
 export const REDUIT = PARAMS.get("reduit") === "1" || matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// Volumes choisis dans le jeu (js/commun/son.js, même clé dans le navigateur) :
+// global × effets pour les sons de l'énigme, global × dialogues pour les voix.
+const CLE_VOLUMES = "sous-pression-volumes";
+const lireVolumes = () => ({ global: 0.5, dialogues: 1, effets: 1, ...JSON.parse(localStorage.getItem(CLE_VOLUMES) || "{}") });
+let volumes = lireVolumes();
+const VOLUME_SORTIE = 0.8; // volume général des sons de l'énigme, avant les réglages du joueur
+
 // ==================== Petits outils ====================
 export const $ = (id) => document.getElementById(id);
 export const plusTard = (ms, fonction) => setTimeout(fonction, ms);
@@ -132,6 +139,8 @@ export function terminer(resultat = {}) {
   envoyer({ type: "taskComplete", id: idEnigme, ...resultat });
 }
 export const estReussie = () => reussie;
+// Énigme déjà réussie dans une partie précédente (rouverte pour la consulter) : rien n'est renvoyé au jeu
+export function dejaReussie() { reussie = true; }
 
 // Croix de fermeture
 $("close")?.addEventListener("click", () => {
@@ -183,7 +192,7 @@ function jouerVoix(idReplique) {
     if (numero !== numeroVoix) return; // une autre réplique a pris la place entre-temps
     // directement vers les haut-parleurs : le volume de la radio ne baisse pas la voix
     const lecteur = new Tone.Player(audio).toDestination();
-    lecteur.volume.value = VOLUME_VOIX;
+    lecteur.volume.value = VOLUME_VOIX + Tone.gainToDb(volumes.global * volumes.dialogues);
     lecteur.onstop = () => { lecteur.dispose(); if (voixEnCours === lecteur) voixEnCours = null; };
     lecteur.start();
     voixEnCours = lecteur;
@@ -219,6 +228,13 @@ export function secouer(duree = 1600) {
 }
 
 // ==================== Son (Tone.js) ====================
+// Volume changé dans le panneau Paramètres pendant que l'énigme est ouverte
+addEventListener("storage", (e) => {
+  if (e.key !== CLE_VOLUMES) return;
+  volumes = lireVolumes();
+  sortie?.gain.rampTo(VOLUME_SORTIE * volumes.global * volumes.effets, 0.1);
+  if (voixEnCours) voixEnCours.volume.value = VOLUME_VOIX + Tone.gainToDb(volumes.global * volumes.dialogues);
+});
 // Le son ne peut démarrer qu'après un clic ou une touche : chaque énigme appelle
 // son.demarrer() dans ses gestionnaires de clic / clavier. Ensuite :
 //   son.note({ frequence: 880, duree: .2, volume: .1 })                         bip
@@ -250,7 +266,7 @@ export const son = {
     if (Tone.getContext().state !== "running") Tone.start();
     if (sortie) return false;
     Tone.getContext().lookAhead = 0; // les sons partent tout de suite
-    sortie = new Tone.Gain(0.8).toDestination();
+    sortie = new Tone.Gain(VOLUME_SORTIE * volumes.global * volumes.effets).toDestination();
     return true;
   },
 

@@ -88,8 +88,9 @@ function porteCouloir() {
 }
 
 function vannes() {
+  // Déjà réussie : on peut la rouvrir (résolue) pour revoir l'horloge, utile pour le cadenas du casier
   if (enigmeReussie("porte-etanche")) {
-    afficherMessage("Le couloir est vidé : la porte est débloquée.");
+    ouvrirEnigme("porte-etanche", { options: { resolue: 1 } });
     return;
   }
   ouvrirEnigme("porte-etanche", {
