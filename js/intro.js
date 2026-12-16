@@ -56,8 +56,7 @@ lumiere.style.setProperty("--periode", `${LUMIERE_ALARME.periode}s`);
 lumiere.style.setProperty("--intensite", LUMIERE_ALARME.intensite);
 const alarme = pistes[0];
 const allumer = () => lumiere.classList.add("active");
-if (!alarme.paused) allumer();
-else alarme.addEventListener("playing", allumer, { once: true });
+alarme.quandJoue(allumer);
 // Son coupé par le joueur : la lumière clignote quand même, dès le premier clic
 addEventListener("pointerdown", allumer, { once: true });
 addEventListener("keydown", allumer, { once: true });

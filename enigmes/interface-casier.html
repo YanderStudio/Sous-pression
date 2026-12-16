@@ -6,6 +6,15 @@
 <title>Under Pressure – Casier du chef mécanicien</title>
 <link rel="stylesheet" href="css/commun.css">
 <link rel="stylesheet" href="css/casier.css">
+
+<!-- Librairies (CDN, versions figées) : Tone.js pour les sons -->
+<script type="importmap">
+{
+  "imports": {
+    "tone": "https://cdn.jsdelivr.net/npm/tone@15.1.22/+esm"
+  }
+}
+</script>
 </head>
 <body>
 <div class="wrap" id="wrap">
@@ -13,24 +22,7 @@
 
 <svg id="scene" viewBox="0 0 1000 640" xmlns="http://www.w3.org/2000/svg">
 <defs>
-  <filter id="grain" x="0" y="0" width="100%" height="100%">
-    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="4"/>
-    <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.6 0 0 0 -.62"/>
-  </filter>
-  <filter id="stains" x="0" y="0" width="100%" height="100%">
-    <feTurbulence type="fractalNoise" baseFrequency=".012 .03" numOctaves="4" seed="23"/>
-    <feColorMatrix values="0 0 0 0 .12  0 0 0 0 .08  0 0 0 0 .04  2.4 0 0 0 -1.2"/>
-  </filter>
-  <filter id="paperStain" x="0" y="0" width="100%" height="100%">
-    <feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="8"/>
-    <feColorMatrix values="0 0 0 0 .45  0 0 0 0 .33  0 0 0 0 .12  2 0 0 0 -1.05"/>
-  </filter>
-  <filter id="soft"><feGaussianBlur stdDeviation="4"/></filter>
-  <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="8"/></filter>
-
-  <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#4d5a4b"/><stop offset=".75" stop-color="#3a4539"/><stop offset="1" stop-color="#2b332a"/>
-  </linearGradient>
+  <!-- Filtres et dégradés communs (grain, taches, chrome…) : ajoutés par js/commun.js -->
   <linearGradient id="locker" x1="0" y1="0" x2="1" y2="1">
     <stop offset="0" stop-color="#5c6a5d"/><stop offset=".5" stop-color="#4a574b"/><stop offset="1" stop-color="#343e35"/>
   </linearGradient>
@@ -50,25 +42,12 @@
   <linearGradient id="rust" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#7a3a12" stop-opacity=".85"/><stop offset="1" stop-color="#7a3a12" stop-opacity="0"/>
   </linearGradient>
-  <radialGradient id="dialFace" cx="50%" cy="45%" r="60%">
-    <stop offset="0" stop-color="#fff4d6"/><stop offset=".7" stop-color="#efdfb5"/><stop offset="1" stop-color="#c7b27f"/>
-  </radialGradient>
-  <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#e4e5df"/><stop offset=".35" stop-color="#8c8e86"/><stop offset=".6" stop-color="#c9cbc3"/><stop offset="1" stop-color="#3a3b37"/>
-  </linearGradient>
   <radialGradient id="lampLight" cx="60%" cy="-5%" r="85%">
     <stop offset="0" stop-color="#ffe3a8" stop-opacity=".26"/><stop offset=".55" stop-color="#ffd890" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
   </radialGradient>
-  <radialGradient id="vignette" cx="50%" cy="45%" r="75%">
-    <stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/>
-  </radialGradient>
-  <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#ece6d4"/><stop offset="1" stop-color="#d3c9ad"/>
-  </linearGradient>
   <linearGradient id="oldPaper" x1="0" y1="0" x2="1" y2="1">
     <stop offset="0" stop-color="#e3d29a"/><stop offset="1" stop-color="#b9a26a"/>
   </linearGradient>
-  <clipPath id="sceneClip"><rect width="1000" height="640" rx="8"/></clipPath>
   <clipPath id="cavityClip"><rect x="104" y="66" width="652" height="600"/></clipPath>
 </defs>
 
@@ -198,347 +177,13 @@
   </g>
 
   <!-- ========== ÉCLAIRAGE & SALETÉ ========== -->
-  <rect width="1000" height="640" fill="#000" filter="url(#stains)" opacity=".25" pointer-events="none"/>
-  <rect width="1000" height="640" fill="#000" filter="url(#grain)" opacity=".2" pointer-events="none"/>
-  <rect width="1000" height="640" fill="url(#lampLight)" pointer-events="none"/>
-  <rect width="1000" height="640" fill="url(#vignette)" pointer-events="none"/>
-  <rect id="flicker" width="1000" height="640" fill="#000" opacity="0" pointer-events="none"/>
+  <!-- Éclairage et saleté (taches, grain, lampe, vignette) : ajoutés par js/commun.js -->
+  <g id="eclairage"></g>
 </g>
 </svg>
-<div id="subtitle" aria-live="polite"></div>
+<div id="subtitle" role="status" aria-live="polite"></div>
 </div>
 
-<script>
-/* =========================================================
-   CONFIGURATION
-   taskId : identifiant envoyé au jeu
-   code   : combinaison du cadenas (le nombre de molettes suit sa longueur)
-   item   : objet obtenu à l'ouverture
-   sound  : sons générés (Web Audio)
-   ========================================================= */
-const CONFIG = {
-  taskId: "casier-chef",
-  code: "0347",
-  item: "cric",
-  sound: true
-};
-// Réglages du jeu (Sous-Pression) : ?son=0 coupe le son de l'interface
-if (new URLSearchParams(location.search).get("son") === "0") CONFIG.sound = false;
-
-const NS = "http://www.w3.org/2000/svg";
-const $ = id => document.getElementById(id);
-function el(tag, attrs, parent) {
-  const e = document.createElementNS(NS, tag);
-  for (const k in attrs) e.setAttribute(k, attrs[k]);
-  if (parent) parent.appendChild(e);
-  return e;
-}
-function txt(parent, s, attrs) { const t = el("text", attrs, parent); t.textContent = s; return t; }
-function polar(cx, cy, r, deg) { const a = (deg - 90) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }
-const mod10 = n => ((n % 10) + 10) % 10;
-const reduced = (new URLSearchParams(location.search).get("reduit") === "1" || matchMedia("(prefers-reduced-motion: reduce)").matches);
-
-/* ---------- Validation (pure) ---------- */
-function isRight(entered, code) { return entered === code; }
-
-/* ---------- Décor ---------- */
-const welds = $("welds");
-[[60, 200, 90], [884, 300, 130], [910, 52, 70], [70, 470, 110]].forEach(([x, y, h]) =>
-  el("path", { d: `M${x} ${y} q2 ${h / 2} -1 ${h}`, stroke: "url(#rust)", "stroke-width": 5, fill: "none" }, welds));
-// bosses et éclats de peinture sur la porte
-const dents = $("doorDents");
-[[230, 120, 40, 18], [610, 300, 50, 26], [520, 470, 34, 20], [180, 560, 28, 14]].forEach(([x, y, rx, ry]) => {
-  el("ellipse", { cx: x, cy: y, rx, ry, fill: "#000", opacity: .28, filter: "url(#soft)" }, dents);
-  el("ellipse", { cx: x - 4, cy: y - 5, rx: rx * .7, ry: ry * .5, fill: "#9aa596", opacity: .14, filter: "url(#soft)" }, dents);
-});
-[[470, 210], [640, 160], [130, 300], [700, 600], [460, 560], [610, 420]].forEach(([x, y], i) =>
-  el("path", { d: `M${x} ${y} l${6 + i} -3 l4 5 l-3 6 l-8 1 z`, fill: "#a7ad9c", opacity: .45 }, dents));
-[[120, 90], [740, 90], [120, 640], [740, 640]].forEach(([x, y]) => {
-  el("circle", { cx: x, cy: y, r: 4, fill: "#2a312a" }, dents);
-  el("circle", { cx: x - 1, cy: y - 1, r: 1.6, fill: "#7d897a" }, dents);
-});
-const vents = $("vents");
-for (let i = 0; i < 6; i++) {
-  const y = 92 + i * 18;
-  el("rect", { x: 150, y, width: 300, height: 9, rx: 4, fill: "#0d100d" }, vents);
-  el("rect", { x: 150, y: y + 9, width: 300, height: 3, rx: 1.5, fill: "#6d7b6e", opacity: .6 }, vents);
-}
-// journal de bord : lignes réglées + entrées
-const logL = $("logLines");
-const LOG = [["23:00", "prise de quart — Lenkov"], ["00:30", "pression normale"], ["01:15", "diesel n° 2 vérifié"],
-             ["02:20", "charge des batteries"], ["03:40", "plongée, tout est normal"]];
-LOG.forEach(([h, s], i) => {
-  const y = 82 + i * 36;
-  el("line", { x1: 10, y1: y + 6, x2: 280, y2: y + 6, stroke: "#9fb0bd", "stroke-width": .8 }, logL);
-  txt(logL, h, { x: 16, y, class: "manuscrit", "font-size": 14, fill: "#1f2a55" });
-  txt(logL, s, { x: 70, y, class: "manuscrit", "font-size": 13.5, fill: "#1f2a55" });
-});
-const thread = $("thread");
-for (let y = 406; y < 456; y += 6) el("line", { x1: 546, y1: y, x2: 574, y2: y + 3, stroke: "#3a3b37", "stroke-width": 1.5 }, thread);
-
-/* ---------- Cadenas & molettes ---------- */
-const N = CONFIG.code.length, PX = 795, STEP = 80, CY = 440, RAD = 70;
-const bodyW = N * STEP + 40, bx = PX - bodyW / 2, x0 = PX - (N - 1) * STEP / 2;
-const body = $("lockBody");
-el("rect", { x: bx + 6, y: 306, width: bodyW, height: 285, rx: 24, fill: "#000", opacity: .6, filter: "url(#soft)" }, body);
-el("rect", { x: bx, y: 300, width: bodyW, height: 285, rx: 24, fill: "#b08d3e" }, body);
-el("rect", { x: bx, y: 300, width: bodyW, height: 285, rx: 24, fill: "#000", filter: "url(#grain)", opacity: .25 }, body);
-el("rect", { x: bx, y: 300, width: bodyW, height: 285, rx: 24, fill: "#000", filter: "url(#stains)", opacity: .35 }, body);
-el("rect", { x: bx + 8, y: 308, width: bodyW - 16, height: 269, rx: 18, fill: "none", stroke: "#f3dc9c", "stroke-width": 1.5, opacity: .45 }, body);
-el("path", { d: `M${bx + 30} 304 L${bx + bodyW - 30} 304`, stroke: "#fff3c8", "stroke-width": 3, opacity: .5 }, body);
-[[bx + 16, 316], [bx + bodyW - 16, 316], [bx + 16, 569], [bx + bodyW - 16, 569]].forEach(([x, y]) => {
-  el("circle", { cx: x, cy: y, r: 5, fill: "#6b4b1a" }, body);
-  el("line", { x1: x - 3.5, y1: y - 1, x2: x + 3.5, y2: y + 1, stroke: "#2e1f08", "stroke-width": 1.4 }, body);
-});
-const defs = document.querySelector("defs");
-const wheels = [], tgt = Array(N).fill(0), pos = Array(N).fill(0);
-for (let i = 0; i < N; i++) {
-  const cx = x0 + i * STEP;
-  el("clipPath", { id: "wc" + i }, defs).appendChild(el("rect", { x: cx - 30, y: CY - 88, width: 60, height: 176, rx: 4 }));
-  const g = el("g", { class: "wheel", tabindex: 0, role: "spinbutton", "aria-label": "Molette " + (i + 1), "aria-valuemin": 0, "aria-valuemax": 9, "aria-valuenow": 0 }, body);
-  el("rect", { x: cx - 34, y: CY - 92, width: 68, height: 184, rx: 4, fill: "#1a1206" }, g);
-  const cg = el("g", { "clip-path": `url(#wc${i})` }, g);
-  el("rect", { x: cx - 30, y: CY - 88, width: 60, height: 176, fill: "url(#drum)" }, cg);
-  const digits = [];
-  for (let k = 0; k < 7; k++) digits.push(txt(cg, "0", { x: 0, y: 0, "text-anchor": "middle", "dominant-baseline": "central", "font-weight": "bold", "font-size": 44, fill: "#2a1b06" }));
-  el("rect", { x: cx - 30, y: CY - 88, width: 60, height: 176, fill: "url(#drumShade)" }, cg);
-  const up = el("g", { class: "arrow" }, body), dn = el("g", { class: "arrow" }, body);
-  el("circle", { cx, cy: CY - 112, r: 17, fill: "#4a3412", stroke: "#2e1f08", "stroke-width": 2 }, up);
-  el("path", { d: `M${cx - 9} ${CY - 107} L${cx} ${CY - 120} L${cx + 9} ${CY - 107} Z`, fill: "#f0dca6" }, up);
-  el("circle", { cx, cy: CY + 112, r: 17, fill: "#4a3412", stroke: "#2e1f08", "stroke-width": 2 }, dn);
-  el("path", { d: `M${cx - 9} ${CY + 107} L${cx} ${CY + 120} L${cx + 9} ${CY + 107} Z`, fill: "#f0dca6" }, dn);
-  wheels.push({ g, cx, digits });
-
-  // glisser verticalement sur la molette
-  let lastY = null, acc = 0;
-  g.addEventListener("pointerdown", e => {
-    e.stopPropagation(); startAudio(); sel = i;
-    g.setPointerCapture(e.pointerId); lastY = svgPoint(e).y; acc = 0;
-    document.body.classList.add("dragging");
-  });
-  g.addEventListener("pointermove", e => {
-    if (lastY === null) return;
-    const y = svgPoint(e).y; acc += y - lastY; lastY = y;
-    while (acc <= -28) { turn(i, 1); acc += 28; }
-    while (acc >= 28) { turn(i, -1); acc -= 28; }
-  });
-  const end = () => { lastY = null; document.body.classList.remove("dragging"); };
-  g.addEventListener("pointerup", end); g.addEventListener("pointercancel", end);
-  let wAcc = 0;
-  g.addEventListener("wheel", e => {
-    e.preventDefault(); e.stopPropagation(); startAudio(); sel = i;
-    wAcc += e.deltaY;
-    if (Math.abs(wAcc) >= 40) { turn(i, wAcc < 0 ? 1 : -1); wAcc = 0; }
-  }, { passive: false });
-  g.addEventListener("focus", () => { sel = i; });
-  [[up, 1], [dn, -1]].forEach(([b, d]) => b.addEventListener("pointerdown", e => { e.stopPropagation(); startAudio(); turn(i, d); }));
-}
-// cadre de lecture (métal, sans vitre)
-el("rect", { x: x0 - 40, y: CY - 28, width: (N - 1) * STEP + 80, height: 56, rx: 4, fill: "none", stroke: "#000", "stroke-width": 9, opacity: .45 }, body);
-el("rect", { x: x0 - 40, y: CY - 28, width: (N - 1) * STEP + 80, height: 56, rx: 4, fill: "none", stroke: "url(#chrome)", "stroke-width": 5 }, body);
-el("path", { d: `M${x0 - 52} ${CY - 9} L${x0 - 42} ${CY} L${x0 - 52} ${CY + 9} Z M${x0 + (N - 1) * STEP + 52} ${CY - 9} L${x0 + (N - 1) * STEP + 42} ${CY} L${x0 + (N - 1) * STEP + 52} ${CY + 9} Z`, fill: "#2e1f08" }, body);
-// repère de la molette choisie (cadre pointillé, pas seulement une couleur)
-const selFrame = el("rect", { x: 0, y: CY - 98, width: 76, height: 196, rx: 4, fill: "none", stroke: "#fff3c8", "stroke-width": 2.5, "stroke-dasharray": "7 5", opacity: .85, "pointer-events": "none" }, body);
-
-/* ---------- État ---------- */
-let sel = 0, busy = false, done = false;
-let pullY = 0, shakeT = -1, shackleY = 0, shackleTarget = 0, fallY = 0, fallV = 0, fallRot = 0, falling = false, doorT0 = -1;
-const svg = $("scene");
-function svgPoint(e) {
-  const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
-  return pt.matrixTransform(svg.getScreenCTM().inverse());
-}
-function turn(i, d) {
-  if (busy || done) return;
-  sel = i; tgt[i] += d; tick();
-  wheels[i].g.setAttribute("aria-valuenow", mod10(tgt[i]));
-}
-function setDigit(i, d) {
-  let diff = mod10(d - mod10(tgt[i])); if (diff > 5) diff -= 10;
-  if (diff) turn(i, diff);
-}
-const entered = () => tgt.map(mod10).join("");
-
-/* ---------- Tirer sur l'anse ---------- */
-const lock = $("lock");
-let pullStart = null;
-lock.addEventListener("pointerdown", e => {
-  if (busy || done) return;
-  startAudio(); lock.setPointerCapture(e.pointerId);
-  pullStart = svgPoint(e).y; document.body.classList.add("dragging");
-});
-lock.addEventListener("pointermove", e => {
-  if (pullStart === null) return;
-  pullY = Math.max(0, Math.min(16, (svgPoint(e).y - pullStart) * .4));
-});
-const release = () => {
-  if (pullStart === null) return;
-  pullStart = null; pullY = 0; document.body.classList.remove("dragging");
-  tryOpen();      // simple clic ou glisser vers le bas : on tire sur l'anse
-};
-lock.addEventListener("pointerup", release); lock.addEventListener("pointercancel", () => { pullStart = null; pullY = 0; document.body.classList.remove("dragging"); });
-
-function tryOpen() {
-  if (busy || done) return;
-  startAudio();
-  if (isRight(entered(), CONFIG.code)) success(); else fail();
-}
-function fail() {
-  busy = true; rattle(); shakeT = performance.now();
-  say("GEO-14", "Non. Qu'est-ce qui s'est arrêté, Pavel ?");
-  setTimeout(() => {
-    for (let i = 0; i < N; i++) { tgt[i] = Math.round(tgt[i] / 10) * 10; wheels[i].g.setAttribute("aria-valuenow", 0); }
-    [0, 70, 140, 210].forEach(t => setTimeout(tick, t));
-    sel = 0;
-    setTimeout(() => { busy = false; }, 500);
-  }, 700);
-}
-function success() {
-  done = true; busy = true; unlockSound(); shackleTarget = -30;
-  setTimeout(() => { falling = true; fallV = -3; }, 450);
-  setTimeout(thud, 950);
-  setTimeout(() => { doorT0 = performance.now(); creak(); }, 1100);
-  setTimeout(() => say("GEO-15", "Un cric. De quoi soulever une poutre."), 1700);
-  setTimeout(complete, 2600);
-}
-
-/* ---------- Clavier ---------- */
-document.addEventListener("keydown", e => {
-  if (e.target === $("close")) return;
-  const k = e.key;
-  if (k === "ArrowLeft") { sel = Math.max(0, sel - 1); startAudio(); e.preventDefault(); }
-  else if (k === "ArrowRight") { sel = Math.min(N - 1, sel + 1); startAudio(); e.preventDefault(); }
-  else if (k === "ArrowUp") { startAudio(); turn(sel, 1); e.preventDefault(); }
-  else if (k === "ArrowDown") { startAudio(); turn(sel, -1); e.preventDefault(); }
-  else if (/^[0-9]$/.test(k)) { startAudio(); if (!busy && !done) { setDigit(sel, +k); sel = Math.min(N - 1, sel + 1); } }
-  else if (k === "Enter" || k === " ") { e.preventDefault(); tryOpen(); }
-});
-
-/* ---------- Messages ---------- */
-function send(msg, name) {
-  window.dispatchEvent(new CustomEvent(name, { detail: msg }));
-  if (window.parent !== window) window.parent.postMessage(msg, "*");
-}
-let subTimer;
-function say(id, text) {
-  const s = $("subtitle"); s.textContent = text; s.classList.add("show");
-  clearTimeout(subTimer); subTimer = setTimeout(() => s.classList.remove("show"), 3500);
-  send({ type: "taskLine", id: CONFIG.taskId, line: id }, "taskLine");
-}
-let completedSent = false;
-function complete() {
-  if (completedSent) return; completedSent = true;
-  send({ type: "taskComplete", id: CONFIG.taskId, item: CONFIG.item }, "taskComplete");
-}
-$("close").addEventListener("click", () => {
-  stopAudio();
-  send({ type: "taskClose", id: CONFIG.taskId }, "taskClose");
-});
-
-/* ---------- Audio ---------- */
-let ac, master, noiseBuf;
-function startAudio() {
-  if (!CONFIG.sound || ac) return;
-  ac = new (window.AudioContext || window.webkitAudioContext)();
-  master = ac.createGain(); master.gain.value = .8; master.connect(ac.destination);
-  const len = ac.sampleRate * 2; noiseBuf = ac.createBuffer(1, len, ac.sampleRate);
-  const d = noiseBuf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-  // grondement de la salle des machines
-  const src = ac.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
-  const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 220;
-  const ng = ac.createGain(); ng.gain.value = .07; src.connect(lp).connect(ng).connect(master); src.start();
-  [[50, .03], [100, .012]].forEach(([f, v]) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.value = v; o.connect(g).connect(master); o.start(); });
-}
-function stopAudio() { if (ac) { ac.close(); ac = null; } }
-function burst(t, dur, freq, q, gain, type = "bandpass") {
-  const s = ac.createBufferSource(); s.buffer = noiseBuf;
-  const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
-  const g = ac.createGain(); g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
-  s.connect(f).connect(g).connect(master); s.start(t, Math.random()); s.stop(t + dur + .02);
-}
-function tone(t, dur, f0, f1, gain, type = "sine") {
-  const o = ac.createOscillator(), g = ac.createGain(); o.type = type;
-  o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-  g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
-  o.connect(g).connect(master); o.start(t); o.stop(t + dur + .02);
-}
-function tick() { if (!ac) return; const t = ac.currentTime; burst(t, .025, 3500, 6, .25); tone(t, .02, 2600, 2400, .02, "square"); }
-function rattle() {
-  if (!ac) return; const t = ac.currentTime;
-  for (let k = 0; k < 6; k++) burst(t + k * .055, .05, 2200 + Math.random() * 1800, 9, .35);
-  tone(t, .12, 180, 90, .25);
-}
-function unlockSound() {
-  if (!ac) return; const t = ac.currentTime;
-  burst(t, .04, 1800, 5, .5); burst(t + .09, .06, 1200, 4, .6);
-  tone(t + .09, .35, 950, 620, .08, "triangle");
-}
-function thud() { if (!ac) return; const t = ac.currentTime; tone(t, .35, 110, 38, .6); burst(t, .25, 400, 1, .4, "lowpass"); burst(t + .02, .08, 2600, 7, .2); }
-function creak() {
-  if (!ac) return; const t = ac.currentTime, dur = 1.5;
-  const o = ac.createOscillator(); o.type = "sawtooth";
-  const curve = new Float32Array(40); for (let i = 0; i < 40; i++) curve[i] = 120 + 50 * Math.sin(i * .7) + Math.random() * 40;
-  o.frequency.setValueCurveAtTime(curve, t, dur);
-  const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 900; bp.Q.value = 3;
-  const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.22, t + .15); g.gain.linearRampToValueAtTime(.12, t + 1); g.gain.linearRampToValueAtTime(0, t + dur);
-  o.connect(bp).connect(g).connect(master); o.start(t); o.stop(t + dur);
-}
-
-/* ---------- Boucle ---------- */
-const door = $("door"), doorShade = $("doorShade"), shackle = $("shackle"), flick = $("flicker");
-let last = performance.now(), nextFlicker = 3000;
-function loop(now) {
-  const dt = Math.min(.1, (now - last) / 1000); last = now;
-  // molettes : tambour qui tourne
-  for (let i = 0; i < N; i++) {
-    pos[i] += (tgt[i] - pos[i]) * Math.min(1, dt * 14);
-    const base = Math.floor(pos[i]), w = wheels[i];
-    w.digits.forEach((t, k) => {
-      const n = base + k - 3, a = (n - pos[i]) * 36 * Math.PI / 180;
-      if (Math.abs(a) >= Math.PI / 2) { t.setAttribute("opacity", 0); return; }
-      t.textContent = mod10(n);
-      t.setAttribute("opacity", Math.cos(a));
-      t.setAttribute("transform", `translate(${w.cx} ${CY + RAD * Math.sin(a)}) scale(1 ${Math.max(.05, Math.cos(a))})`);
-    });
-  }
-  selFrame.setAttribute("x", x0 + sel * STEP - 38);
-  selFrame.setAttribute("visibility", busy || done ? "hidden" : "visible");
-
-  // cadenas : traction, tressautement, chute
-  let sx = 0, sy = 0;
-  if (shakeT >= 0) {
-    const e = (now - shakeT) / 500;
-    if (e >= 1) shakeT = -1;
-    else if (!reduced) { sx = Math.sin(e * 60) * 7 * (1 - e); sy = Math.abs(Math.sin(e * 45)) * -5 * (1 - e); }
-  }
-  shackleY += (shackleTarget - shackleY) * Math.min(1, dt * 18);
-  shackle.setAttribute("transform", `translate(0 ${shackleY})`);
-  if (falling) { fallV += 1600 * dt; fallY += fallV * dt; fallRot += 40 * dt; }
-  lock.setAttribute("transform", `translate(${sx} ${pullY + sy + fallY}) rotate(${fallRot} ${PX} 200)`);
-
-  // porte qui pivote sur ses gonds (à gauche)
-  if (doorT0 >= 0) {
-    const k = Math.min(1, (now - doorT0) / 1400), e = 1 - Math.pow(1 - k, 3);
-    door.setAttribute("transform", `translate(104 360) scale(${1 - .86 * e} ${1 + .08 * e}) translate(-104 -360)`);
-    doorShade.setAttribute("opacity", .55 * e);
-  }
-
-  if (now > nextFlicker && !reduced) {
-    flick.setAttribute("opacity", .35);
-    setTimeout(() => flick.setAttribute("opacity", 0), 60);
-    setTimeout(() => flick.setAttribute("opacity", .2), 110);
-    setTimeout(() => flick.setAttribute("opacity", 0), 160);
-    nextFlicker = now + 4000 + Math.random() * 7000;
-  }
-  requestAnimationFrame(loop);
-}
-requestAnimationFrame(loop);
-
-/* ---------- Auto-vérification ---------- */
-console.assert(isRight("0347", "0347"), "la bonne combinaison doit ouvrir");
-console.assert(!isRight("0340", "0347"), "le piège (journal) ne doit pas ouvrir");
-console.assert(!isRight("0000", "0347"), "un code faux ne doit pas ouvrir");
-console.assert(mod10(-3) === 7 && mod10(13) === 3, "rotation des molettes");
-</script>
+<script type="module" src="js/casier.js"></script>
 </body>
 </html>

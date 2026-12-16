@@ -6,6 +6,16 @@
 <title>Under Pressure – Panneau de commande des portes (salle des commandes)</title>
 <link rel="stylesheet" href="css/commun.css">
 <link rel="stylesheet" href="css/panneau-portes.css">
+
+<!-- Librairies (CDN, versions figées) : Tone.js pour les sons, GSAP pour les animations -->
+<script type="importmap">
+{
+  "imports": {
+    "tone": "https://cdn.jsdelivr.net/npm/tone@15.1.22/+esm",
+    "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.15.1/+esm"
+  }
+}
+</script>
 </head>
 <body>
 <div class="wrap" id="wrap">
@@ -13,44 +23,19 @@
 
 <svg id="scene" viewBox="0 0 1000 640" xmlns="http://www.w3.org/2000/svg">
 <defs>
-  <filter id="grain" x="0" y="0" width="100%" height="100%">
-    <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="4"/>
-    <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.6 0 0 0 -.62"/>
-  </filter>
-  <filter id="stains" x="0" y="0" width="100%" height="100%">
-    <feTurbulence type="fractalNoise" baseFrequency=".012 .03" numOctaves="4" seed="23"/>
-    <feColorMatrix values="0 0 0 0 .12  0 0 0 0 .08  0 0 0 0 .04  2.4 0 0 0 -1.2"/>
-  </filter>
-  <filter id="paperStain" x="0" y="0" width="100%" height="100%">
-    <feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="8"/>
-    <feColorMatrix values="0 0 0 0 .45  0 0 0 0 .33  0 0 0 0 .12  2 0 0 0 -1.05"/>
-  </filter>
-  <filter id="soft"><feGaussianBlur stdDeviation="4"/></filter>
+  <!-- Filtres et dégradés communs (grain, taches, chrome…) : ajoutés par js/commun.js -->
   <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6"/></filter>
 
-  <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#4d5a4b"/><stop offset=".75" stop-color="#3a4539"/><stop offset="1" stop-color="#2b332a"/>
-  </linearGradient>
   <linearGradient id="plate" x1="0" y1="0" x2="1" y2="1">
     <stop offset="0" stop-color="#6d7766"/><stop offset=".6" stop-color="#5a6454"/><stop offset="1" stop-color="#454e41"/>
   </linearGradient>
-  <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#e4e5df"/><stop offset=".35" stop-color="#8c8e86"/><stop offset=".6" stop-color="#c9cbc3"/><stop offset="1" stop-color="#3a3b37"/>
-  </linearGradient>
-  <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#ece6d4"/><stop offset="1" stop-color="#d3c9ad"/>
-  </linearGradient>
   <radialGradient id="lampLight" cx="50%" cy="-5%" r="85%">
     <stop offset="0" stop-color="#ffe3a8" stop-opacity=".26"/><stop offset=".55" stop-color="#ffd890" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
-  </radialGradient>
-  <radialGradient id="vignette" cx="50%" cy="45%" r="75%">
-    <stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/>
   </radialGradient>
   <pattern id="wavePat" width="24" height="10" patternUnits="userSpaceOnUse">
     <rect width="24" height="10" fill="#2d6f8e"/>
     <path d="M0 4 q6 -4 12 0 t12 0" stroke="#7fb6cf" stroke-width="1.4" fill="none" opacity=".8"/>
   </pattern>
-  <clipPath id="sceneClip"><rect width="1000" height="640" rx="8"/></clipPath>
   <clipPath id="corrClip"><rect x="203" y="216" width="598" height="20"/></clipPath>
 </defs>
 
@@ -92,304 +77,13 @@
   <g id="switches"></g>
 
   <!-- ========== ÉCLAIRAGE & SALETÉ ========== -->
-  <rect width="1000" height="640" fill="#000" filter="url(#stains)" opacity=".2" pointer-events="none"/>
-  <rect width="1000" height="640" fill="url(#lampLight)" pointer-events="none"/>
-  <rect width="1000" height="640" fill="url(#vignette)" pointer-events="none"/>
-  <rect id="flicker" width="1000" height="640" fill="#000" opacity="0" pointer-events="none"/>
+  <!-- Éclairage et saleté (taches, grain, lampe, vignette) : ajoutés par js/commun.js -->
+  <g id="eclairage"></g>
 </g>
 </svg>
 <div id="subtitle" role="status" aria-live="polite"></div>
 </div>
 
-<script>
-/* =========================================================
-   CONFIGURATION
-   taskId : identifiant envoyé au jeu
-   doors  : portes commandées par le pupitre (clé envoyée au jeu, numéro, nom sur la plaque)
-   leak   : compartiment qui fait eau (voyant rouge sur le tableau)
-   sound  : sons Web Audio on/off
-
-   Le pupitre n'a pas de « solution » à lui seul : il envoie au jeu l'état des portes
-   à chaque changement, { type: "doorState", id, closed: ["comp6", …] }.
-   L'énigme 1 (purge du couloir, interface-porte-etanche.html) ne réussit que si la porte
-   du compartiment 6 (salle inondée) est fermée. Une porte fermée ici est verrouillée dans
-   le jeu jusqu'à ce qu'on la rouvre ici. Rouvrir le compartiment 6 une fois le couloir
-   vidé le noie de nouveau.
-
-   Adresse : ?fermees=comp6,batteries (portes déjà fermées), ?purge=1 (couloir déjà vidé),
-             ?son=0 (sans son), ?reduit=1 (mouvements réduits)
-   ========================================================= */
-const CONFIG = {
-  taskId: "panneau-portes",
-  doors: [
-    { key: "commandes",     num: "1", name: "COMMANDES" },
-    { key: "poste-central", num: "2", name: "POSTE CENTRAL" },
-    { key: "batteries",     num: "3", name: "BATTERIES" },
-    { key: "machines",      num: "4", name: "MACHINES" },
-    { key: "comp5",         num: "5", name: "COMPARTIMENT 5" },
-    { key: "comp6",         num: "6", name: "COMPARTIMENT 6" },
-    { key: "capsules",      num: "7", name: "CAPSULES" },
-    { key: "sas",           num: "S", name: "SAS DE LA SOUTE" },
-  ],
-  leak: "comp6",
-  sound: true
-};
-const Q = new URLSearchParams(location.search);
-if (Q.get("son") === "0") CONFIG.sound = false;
-const REDUCE = (Q.get("reduit") === "1" || matchMedia("(prefers-reduced-motion: reduce)").matches);
-if (REDUCE) document.documentElement.classList.add("reduce");
-
-const NS = "http://www.w3.org/2000/svg";
-const $ = id => document.getElementById(id);
-function el(tag, attrs, parent) {
-  const e = document.createElementNS(NS, tag);
-  for (const k in attrs) e.setAttribute(k, attrs[k]);
-  if (parent) parent.appendChild(e);
-  return e;
-}
-function txt(parent, s, attrs) { const t = el("text", attrs, parent); t.textContent = s; return t; }
-
-/* ---------- État ---------- */
-const closed = new Set((Q.get("fermees") || "").split(",").filter(k => CONFIG.doors.some(d => d.key === k)));
-let purged = Q.get("purge") === "1"; // couloir vidé (énigme 1 réussie)
-
-
-/* ---------- Schéma vu de dessus ----------
-   Même disposition que le modèle 3D (models/salles/*.glb) et la carte du jeu (img/carte/plan-dessus.svg),
-   à l'échelle : 12 unités du schéma par mètre, poupe à gauche.
-   Couloir au milieu ; côté bâbord (haut) : 1, 6, 5 (avec le sas S de l'échelle de la soute) ;
-   côté tribord (bas) : 2, 4 ; 3 (batteries) à la poupe, 7 (capsules) à la proue.
-   Seuls les numéros y figurent : c'est sur les plaques des interrupteurs qu'on retrouve les noms.
-   d = contour de la salle ; lx, ly = position du numéro. */
-const ROOMS = {
-  batteries:       { num: "3", d: "M203 156 H188 L104 180 V272 L188 296 H203 Z", lx: 150, ly: 234 },
-  commandes:       { num: "1", d: "M203 156 H377 V216 H203 Z", lx: 290, ly: 194 },
-  comp6:           { num: "6", d: "M377 156 H548 V216 H377 Z", lx: 462, ly: 194 },
-  sas:             { num: "S", d: "M548 190 H582 V216 H548 Z", lx: 565, ly: 201 },
-  comp5:           { num: "5", d: "M548 156 H743 V216 H582 V190 H548 Z", lx: 662, ly: 194 },
-  "poste-central": { num: "2", d: "M203 236 H499 V296 H203 Z", lx: 351, ly: 274 },
-  machines:        { num: "4", d: "M499 236 H801 V296 H499 Z", lx: 650, ly: 274 },
-  capsules:        { num: "7", d: "M743 156 H800 C864 156 908 186 908 226 C908 266 864 296 801 296 V216 H743 Z", lx: 850, ly: 234 },
-};
-const LEAK = { x: 534, y: 170 }; // voyant de la voie d'eau (salle inondée)
-// Porte de chaque salle sur le couloir, à sa place dans le modèle 3D : segment [x1, y1, x2, y2]
-const DOORS = {
-  batteries:       [203, 219, 203, 233],
-  commandes:       [262, 216, 284, 216],
-  comp6:           [511, 216, 533, 216],
-  sas:             [557, 216, 577, 216],
-  comp5:           [586, 216, 608, 216],
-  "poste-central": [262, 236, 284, 236],
-  machines:        [511, 236, 533, 236],
-  capsules:        [801, 219, 801, 233],
-};
-const map = $("map");
-el("rect", { x: 203, y: 216, width: 598, height: 20, fill: "#f1ead6" }, map);
-const corridorWater = el("g", { "clip-path": "url(#corrClip)" }, map);
-el("rect", { class: "water", x: 203, y: 216, width: 630, height: 20, fill: "url(#wavePat)", opacity: .85 }, corridorWater);
-txt(map, "COULOIR", { x: 640, y: 230, "text-anchor": "middle", "font-weight": "bold", "font-size": 10, fill: "#1e201c", "letter-spacing": 3, opacity: .75 });
-
-const doorMarks = {};
-for (const [key, r] of Object.entries(ROOMS)) {
-  if (key === CONFIG.leak) {
-    const clip = el("clipPath", { id: "leakClip" }, $("scene").querySelector("defs"));
-    el("path", { d: r.d }, clip);
-    const g = el("g", { "clip-path": "url(#leakClip)" }, map);
-    el("rect", { class: "water", x: 90, y: 150, width: 840, height: 160, fill: "url(#wavePat)", opacity: .85 }, g);
-  }
-  el("path", { d: r.d, fill: "none", stroke: "#1e201c", "stroke-width": 2, "stroke-linejoin": "round" }, map);
-  if (key === CONFIG.leak) {
-    el("circle", { class: "leak", cx: LEAK.x, cy: LEAK.y, r: 9, fill: "#c8241a", opacity: .5, filter: "url(#glow)" }, map);
-    el("circle", { class: "leak", cx: LEAK.x, cy: LEAK.y, r: 6, fill: "#e0352a", stroke: "#3a0a06" }, map);
-  }
-  txt(map, r.num, { x: r.lx, y: r.ly + 8, "text-anchor": "middle", "font-weight": "900", "font-size": r.num === "S" ? 16 : 22, fill: "#1e201c" });
-  const [x1, y1, x2, y2] = DOORS[key];
-  // ouverture dans la cloison (porte ouverte) / trait épais (porte fermée)
-  el("line", { x1, y1, x2, y2, stroke: "#f1ead6", "stroke-width": 4 }, map);
-  doorMarks[key] = el("line", { x1, y1, x2, y2, stroke: "#1e201c", "stroke-width": 7 }, map);
-}
-
-/* ---------- Interrupteurs ---------- */
-const switches = {};
-// Les 8 interrupteurs côte à côte. Dans chaque colonne, de haut en bas :
-// numéro de la salle, voyant (vert = fermée, ambre = ouverte), OUV., levier, FERM.
-const COL = { x: 66, y: 346, largeur: 101, ecart: 8.5, hauteur: 240 };
-CONFIG.doors.forEach((d, i) => {
-  const x = COL.x + i * (COL.largeur + COL.ecart), y = COL.y, w = COL.largeur, h = COL.hauteur, cx = x + w / 2;
-  const g = el("g", { class: "hot", tabindex: 0, role: "switch", "data-key": d.key }, $("switches"));
-  el("rect", { x, y, width: w, height: h, fill: "transparent" }, g);
-  el("rect", { class: "ring", x: x - 3, y: y - 3, width: w + 6, height: h + 6, rx: 8 }, g);
-  el("rect", { x: x + 3, y: y + 5, width: w, height: h, rx: 8, fill: "#000", opacity: .35, filter: "url(#soft)" }, g);
-  el("rect", { x, y, width: w, height: h, rx: 8, fill: "#3d4538", stroke: "#1a1e17", "stroke-width": 2 }, g);
-  // plaque du numéro
-  el("rect", { x: x + 10, y: y + 10, width: w - 20, height: 34, rx: 2, fill: "url(#paper)", stroke: "#2a2c26" }, g);
-  txt(g, d.num, { x: cx, y: y + 36, "text-anchor": "middle", "font-weight": "bold", "font-size": 24, fill: "#1e201c" });
-  // voyant d'état, fin anneau noir autour
-  const lamp = el("circle", { cx, cy: y + 76, r: 13, stroke: "#111", "stroke-width": 2.5 }, g);
-  // levier : OUV. en haut, FERM. en bas
-  txt(g, "OUV.", { x: cx, y: y + 113, "text-anchor": "middle", "font-weight": "bold", "font-size": 11, fill: "#d8d2bf", "letter-spacing": 1 });
-  el("rect", { x: cx - 8, y: y + 122, width: 16, height: 76, rx: 4, fill: "#141512" }, g);
-  txt(g, "FERM.", { x: cx, y: y + 222, "text-anchor": "middle", "font-weight": "bold", "font-size": 11, fill: "#d8d2bf", "letter-spacing": 1 });
-  const py = y + 160; // pivot du levier, au milieu de la fente
-  const lever = el("g", {}, g);
-  el("rect", { x: cx - 3, y: py - 28, width: 6, height: 28, rx: 2, fill: "#2a2c28" }, lever);
-  el("circle", { cx, cy: py - 28, r: 9, fill: "#a5251a", stroke: "#3a0a06", "stroke-width": 1.5 }, lever);
-  switches[d.key] = { d, g, lever, lamp, ang: closed.has(d.key) ? 180 : 0, px: cx, py };
-  g.addEventListener("click", () => { startAudio(); toggle(d.key); });
-});
-
-function drawSwitch(key) {
-  const s = switches[key], isClosed = closed.has(key);
-  s.lever.setAttribute("transform", `rotate(${s.ang} ${s.px} ${s.py})`);
-  s.lamp.setAttribute("fill", isClosed ? "#5fbf4a" : "#e0a63a"); // voyant vert = fermée, ambre = ouverte
-  s.g.setAttribute("aria-checked", isClosed ? "true" : "false");
-  s.g.setAttribute("aria-label", `Porte ${s.d.num}, ${s.d.name.toLowerCase()} : ${isClosed ? "fermée" : "ouverte"}`);
-  doorMarks[key].setAttribute("opacity", isClosed ? 1 : 0);
-}
-function drawCorridor() { corridorWater.setAttribute("opacity", purged ? 0 : 1); }
-CONFIG.doors.forEach(d => drawSwitch(d.key));
-drawCorridor();
-
-/* ---------- Sous-titres & messages ---------- */
-function post(msg) {
-  window.dispatchEvent(new CustomEvent(msg.type, { detail: msg }));
-  if (window.parent !== window) window.parent.postMessage(msg, "*");
-}
-let subTimer;
-function say(id, text) {
-  const s = $("subtitle");
-  s.textContent = text; s.classList.add("show");
-  clearTimeout(subTimer); subTimer = setTimeout(() => s.classList.remove("show"), 3800);
-  if (id) post({ type: "taskLine", id: CONFIG.taskId, line: id });
-}
-$("close").addEventListener("click", () => {
-  stopAudio();
-  post({ type: "taskClose", id: CONFIG.taskId });
-});
-
-/* ---------- Audio (Web Audio, aucun fichier) ---------- */
-let ac, master, noiseBuf;
-function startAudio() {
-  if (!CONFIG.sound || ac) return;
-  ac = new (window.AudioContext || window.webkitAudioContext)();
-  master = ac.createGain(); master.gain.value = .8; master.connect(ac.destination);
-  const len = ac.sampleRate * 2; noiseBuf = ac.createBuffer(1, len, ac.sampleRate);
-  const d = noiseBuf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-  const hum = ac.createOscillator(), hg = ac.createGain(); hum.frequency.value = 50; hg.gain.value = .015;
-  hum.connect(hg).connect(master); hum.start();
-}
-function stopAudio() { if (ac) { ac.close(); ac = null; } }
-function noise(dur, type, freq, q, t = ac.currentTime) {
-  const src = ac.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
-  const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
-  const g = ac.createGain(); g.gain.value = 0;
-  src.connect(f).connect(g).connect(master); src.start(t); src.stop(t + dur);
-  return { src, f, g };
-}
-function tone(type, f0, f1, dur, vol, t = ac.currentTime) {
-  const o = ac.createOscillator(), g = ac.createGain();
-  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
-  o.connect(g).connect(master); o.start(t); o.stop(t + dur + .02);
-}
-function sndLever() {           // clac du levier
-  if (!ac) return; const t = ac.currentTime;
-  const n = noise(.12, "bandpass", 1800, 2, t);
-  n.g.gain.setValueAtTime(.5, t); n.g.gain.exponentialRampToValueAtTime(.001, t + .1);
-  tone("square", 160, 90, .08, .12, t);
-}
-function sndDoor(closing) {     // vérins hydrauliques au loin, puis porte qui claque
-  if (!ac) return; const t = ac.currentTime + .15;
-  const n = noise(1.4, "lowpass", 700, 1, t);
-  n.g.gain.setValueAtTime(.0001, t); n.g.gain.linearRampToValueAtTime(.18, t + .3); n.g.gain.exponentialRampToValueAtTime(.001, t + 1.3);
-  n.f.frequency.setValueAtTime(closing ? 500 : 900, t); n.f.frequency.linearRampToValueAtTime(closing ? 900 : 500, t + 1.2);
-  if (closing) {
-    const b = noise(.5, "lowpass", 220, 1, t + 1.25);
-    b.g.gain.setValueAtTime(.7, t + 1.25); b.g.gain.exponentialRampToValueAtTime(.001, t + 1.7);
-    tone("sine", 60, 38, .5, .4, t + 1.25);
-  }
-}
-function sndGargle() {          // l'eau envahit le couloir
-  if (!ac) return; const t = ac.currentTime;
-  const n = noise(2.6, "lowpass", 520, 2, t);
-  const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 7; lg.gain.value = .22;
-  lfo.connect(lg).connect(n.g.gain); lfo.start(t); lfo.stop(t + 2.6);
-  n.g.gain.setValueAtTime(.25, t); n.g.gain.linearRampToValueAtTime(.3, t + 2); n.g.gain.linearRampToValueAtTime(0, t + 2.6);
-  for (let i = 0; i < 18; i++) tone("sine", 180 + Math.random() * 150, 500 + Math.random() * 500, .06, .12, t + Math.random() * 2.3);
-}
-document.addEventListener("pointerdown", startAudio);
-document.addEventListener("keydown", startAudio);
-
-/* ---------- Animation ---------- */
-function tween(ms, fn) {
-  return new Promise(res => {
-    if (REDUCE) { fn(1); res(); return; }
-    const t0 = performance.now();
-    (function f(n) { const k = Math.min(1, (n - t0) / ms); fn(k); k < 1 ? requestAnimationFrame(f) : res(); })(t0);
-  });
-}
-const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-
-/* ---------- Interactions ---------- */
-const busy = new Set();
-async function toggle(key) {
-  if (busy.has(key)) return;
-  busy.add(key);
-  const s = switches[key];
-  const closing = !closed.has(key);
-  if (closing) closed.add(key); else closed.delete(key);
-  sndLever();
-  sndDoor(closing);
-  const from = s.ang, to = closing ? 180 : 0;
-  await tween(220, k => { s.ang = from + (to - from) * ease(k); drawSwitch(key); });
-  s.ang = to; drawSwitch(key);
-  post({ type: "doorState", id: CONFIG.taskId, closed: [...closed] });
-
-  if (key === CONFIG.leak) {
-    if (closing) {
-      say("GEO-07", "Le compartiment 6 est fermé. L'eau ne viendra plus de là.");
-    } else if (purged) {
-      // La salle inondée rouverte : l'eau envahit de nouveau le couloir
-      purged = false;
-      drawCorridor();
-      sndGargle();
-      $("wrap").classList.add("shake");
-      setTimeout(() => $("wrap").classList.remove("shake"), 1400);
-      say("GEO-09", "Non ! L'eau de la salle inondée envahit de nouveau le couloir…");
-    }
-  }
-  busy.delete(key);
-}
-
-/* ---------- Clavier ---------- */
-const order = CONFIG.doors.map(d => switches[d.key].g);
-document.addEventListener("keydown", e => {
-  const cur = document.activeElement;
-  const i = order.indexOf(cur);
-  const n = CONFIG.doors.findIndex(d => d.num.toLowerCase() === e.key.toLowerCase());
-  if (n >= 0) { toggle(CONFIG.doors[n].key); order[n].focus(); return; }
-  if ((e.key === "Enter" || e.key === " ") && i >= 0) { e.preventDefault(); toggle(cur.getAttribute("data-key")); return; }
-  const dir = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 1, ArrowUp: -1 }[e.key];
-  if (dir) {
-    e.preventDefault();
-    order[((i < 0 ? 0 : i + dir) % order.length + order.length) % order.length].focus();
-  }
-});
-
-/* ---------- Grésillement de la lumière ---------- */
-const flick = $("flicker");
-let nextFlicker = 3000;
-function loop(now) {
-  if (!REDUCE && now > nextFlicker) {
-    flick.setAttribute("opacity", .35);
-    setTimeout(() => flick.setAttribute("opacity", 0), 60);
-    setTimeout(() => flick.setAttribute("opacity", .2), 110);
-    setTimeout(() => flick.setAttribute("opacity", 0), 160);
-    nextFlicker = now + 4000 + Math.random() * 7000;
-  }
-  requestAnimationFrame(loop);
-}
-requestAnimationFrame(loop);
-</script>
+<script type="module" src="js/panneau-portes.js"></script>
 </body>
 </html>

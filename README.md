@@ -40,7 +40,7 @@ js/
   commun/salles.js    liste des salles + première salle
   commun/carte.js     carte du sous-marin (Three.js)
   commun/sous-marin.js chargement du modèle 3D (carte + accueil)
-  commun/son.js       son activé/coupé, ambiances, bruitages
+  commun/son.js       son activé/coupé, ambiances, bruitages (Howler.js)
   commun/enigmes.js   ouverture des énigmes par-dessus la scène, sauvegarde des réussites
   commun/objets-cliquables.js objets 3D cliquables (survol, clic)
   commun/message.js   court message en bas de l'écran (porte verrouillée…)
@@ -50,6 +50,8 @@ js/
 enigmes/              interfaces des énigmes (mini-jeux 2D autonomes) + LISEZ-MOI.md
   css/commun.css      cadre, bouton fermer, sous-titres et polices de toutes les énigmes
   css/<énigme>.css    styles propres à chaque énigme (ex. css/casier.css pour interface-casier.html)
+  js/commun.js        outils partagés : décor SVG commun, éclairage, messages au jeu, sous-titres, sons (Tone.js)
+  js/<énigme>.js      code propre à chaque énigme (ex. js/casier.js)
 img/accueil/, img/carte/, img/salles/
 sons/ambiances/, sons/effets/
 models/               modèles 3D .glb (ex. sous-marin.glb)
@@ -58,7 +60,14 @@ models/               modèles 3D .glb (ex. sous-marin.glb)
 ## GitHub Pages
 
 Le site doit tourner tel quel sur GitHub Pages : pas de Node ni d'étape de build.
-Librairies chargées par CDN (import map) ou copiées dans `js/lib/`.
+Librairies chargées par CDN (import map) ou copiées dans `js/lib/` :
+
+| Librairie | Sert à |
+| --- | --- |
+| [Three.js](https://threejs.org/) | scènes 3D, carte du sous-marin |
+| [GSAP](https://gsap.com/) | animations (accueil, carte, leviers et vannes des énigmes) |
+| [Howler.js](https://howlerjs.com/) | ambiances et bruitages du jeu (`js/commun/son.js`) |
+| [Tone.js](https://tonejs.github.io/) | sons synthétisés des énigmes (`enigmes/js/commun.js`) |
 
 <!-- ## Conventions
 
@@ -76,7 +85,7 @@ Librairies chargées par CDN (import map) ou copiées dans `js/lib/`.
 
 Par souci de transparence, voici comment l'intelligence artificielle a été utilisée dans ce projet.
 
-**Partie technique.** Nous avons utilisé une IA générative (Claude, d'Anthropic, via Claude Code) comme assistant de développement : mise en place de l'arborescence, intégration de Three.js et GSAP, logique de la carte, de la page d'accueil et du son. Le projet devait être réalisé en trois jours, et l'IA nous a permis d'aller plus vite sur ces aspects techniques. Chaque modification a été relue, testée et ajustée par l'équipe avant d'être intégrée : rien n'a été ajouté au projet sans relecture humaine.
+**Partie technique.** Nous avons utilisé une IA générative (Claude, d'Anthropic, via Claude Code) comme assistant de développement : mise en place de l'arborescence, intégration de Three.js, GSAP, Howler.js et Tone.js, logique de la carte, de la page d'accueil et du son. Le projet devait être réalisé en trois jours, et l'IA nous a permis d'aller plus vite sur ces aspects techniques. Chaque modification a été relue, testée et ajustée par l'équipe avant d'être intégrée : rien n'a été ajouté au projet sans relecture humaine.
 
 **Partie créative.** L'IA n'a pratiquement pas servi au processus créatif, sinon comme source d'inspiration ponctuelle. L'univers, le scénario, les énigmes et la direction artistique viennent de l'équipe. Un storyboard et plusieurs croquis ont été réalisés à la main en amont du développement.
 

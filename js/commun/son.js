@@ -1,8 +1,7 @@
-// Gestion du son, partagée par toutes les pages.
+// Gestion du son, partagée par toutes les pages, avec la librairie Howler.js
+// (https://howlerjs.com, licence MIT) : chargement, lecture, volume, fondus et
+// déblocage du son au premier clic (les navigateurs bloquent le son avant).
 // - Le choix son activé / coupé est mémorisé dans le navigateur (localStorage).
-// - Les navigateurs bloquent le son tant que le joueur n'a pas cliqué ou tapé une touche
-//   SUR LA PAGE : l'ambiance démarre donc à la première interaction si elle n'a pas pu
-//   démarrer seule.
 //
 // Page coque : pendant une partie, l'intro et les salles s'affichent dans un cadre
 // (iframe) de index.html, qui ne se recharge jamais. Dans ce cas, c'est index.html
@@ -16,6 +15,10 @@
 //   effetNomme("pas", ...) / arreterEffet("pas") / fondu(piste, { volume, duree }) : voir plus bas.
 //   brancherBoutonSon(document.getElementById("btn-son"));
 //   ambiancesContinues([...]) / reprendreAmbiances() : voir plus bas.
+//
+// Chaque son renvoyé est une « piste » : piste.volume (lecture / écriture), piste.paused,
+// piste.currentTime, piste.play(), piste.pause(), piste.quandJoue(fonction).
+import { Howl, Howler } from "howler";
 
 // La coque, si cette page est affichée dedans (même site : on peut appeler ses fonctions)
 function trouverCoque() {
@@ -36,55 +39,86 @@ const adresse = (src) => new URL(src, location.href).href;
 
 const CLE = "sous-pression-son";
 let actif = localStorage.getItem(CLE) !== "coupe";
-const ambiances = new Set();
+const ambiances = new Set(); // ambiances en cours, relancées si le navigateur les a bloquées
+
+if (!coque) Howler.mute(!actif);
 
 function _definirSon(valeur) {
   actif = valeur;
   localStorage.setItem(CLE, actif ? "actif" : "coupe");
-  for (const piste of ambiances) piste.muted = !actif;
+  Howler.mute(!actif); // coupe tous les sons d'un coup
   document.dispatchEvent(new CustomEvent("son-change", { detail: actif }));
 }
 
-// Relance les ambiances que le navigateur a bloquées (appelé à chaque interaction)
+// Le son est-il vraiment débloqué par le navigateur ?
+const sonDebloque = () => Howler.ctx?.state === "running";
+
+// Relance le son bloqué par le navigateur (appelé à chaque interaction).
+// Howler le fait déjà pour les clics sur CETTE page ; les clics dans le cadre
+// de la coque arrivent ici par relancer().
 function _relancer() {
-  for (const piste of ambiances) if (piste.paused) piste.play().catch(() => {});
+  Howler._autoResume?.();
+  for (const piste of ambiances) if (piste.paused) piste.play();
 }
-addEventListener("pointerdown", _relancer);
-addEventListener("keydown", _relancer);
+
+// Une piste Howler, vue comme un élément <audio> (volume, paused, currentTime…)
+function creerPiste(src, { volume = 1, boucle = false } = {}) {
+  const howl = new Howl({ src: [src], loop: boucle, volume });
+  return {
+    src,
+    get volume() { return howl.volume(); },
+    set volume(v) { howl.volume(v); },
+    get paused() { return !howl.playing() || !sonDebloque(); },
+    get currentTime() { return howl.state() === "loaded" ? howl.seek() : 0; },
+    // Se place à `t` secondes (dès que le son est chargé), en bouclant si besoin
+    set currentTime(t) {
+      const caler = () => howl.seek(t % (howl.duration() || Infinity));
+      if (howl.state() === "loaded") caler();
+      else howl.once("load", caler);
+    },
+    play() { if (!howl.playing()) howl.play(); },
+    pause() { howl.pause(); },
+    arreter() { howl.unload(); },
+    fondre(vers, duree) { howl.fade(howl.volume(), vers, duree * 1000); },
+    // Appelle `fonction` quand le son joue vraiment (tout de suite s'il joue déjà)
+    quandJoue(fonction) {
+      if (!this.paused) fonction();
+      else howl.once("play", fonction);
+    },
+    howl,
+  };
+}
 
 function _ambiance(src, { volume = 0.5 } = {}) {
-  const piste = new Audio(src);
-  piste.loop = true;
-  piste.volume = volume;
-  piste.muted = !actif;
+  const piste = creerPiste(src, { volume, boucle: true });
   ambiances.add(piste);
-  piste.play().catch(() => {}); // bloqué ? relancé à la première interaction
+  piste.play(); // bloqué ? Howler le lance au premier clic
   return piste;
 }
 
 function _effet(src, { volume = 1 } = {}) {
   if (!actif) return null;
-  const piste = new Audio(src);
-  piste.volume = volume;
-  piste.play().catch(() => {});
+  const piste = creerPiste(src, { volume });
+  piste.howl.once("end", () => piste.arreter());
+  piste.play();
   return piste;
 }
 
-// ---------- Boucles sans coupure (Web Audio) ----------
-// <audio loop> laisse un petit blanc à chaque tour (silence ajouté au début et à la fin
-// des MP3 par l'encodeur) : sur un son court, on entend un saut. Ici le son est décodé,
-// ses silences du début et de la fin sont coupés, et la fin est fondue dans le début
-// (fondu enchaîné) pour que la jonction ne s'entende pas.
-// L'objet renvoyé s'utilise comme un <audio> : volume, muted, paused, play(), pause().
+// ---------- Boucles sans coupure ----------
+// Un MP3 en boucle laisse un petit blanc à chaque tour (silence ajouté au début et à la
+// fin par l'encodeur) : sur un son court, on entend un saut. Howler ne sait pas l'éviter.
+// Ici le son est décodé, ses silences du début et de la fin sont coupés, et la fin est
+// fondue dans le début (fondu enchaîné) pour que la jonction ne s'entende pas.
+// Le son passe par Howler (même contexte audio) : coupure et déblocage marchent pareil.
 
-let contexteAudio = null;
 const tampons = new Map(); // adresse -> Promise<AudioBuffer> prêt à boucler
 
 function preparerBoucle(src, { fondu = 0.15, seuil = 0.003 } = {}) {
   if (tampons.has(src)) return tampons.get(src);
+  const ctx = Howler.ctx;
   const promesse = fetch(src)
     .then((reponse) => reponse.arrayBuffer())
-    .then((donnees) => contexteAudio.decodeAudioData(donnees))
+    .then((donnees) => ctx.decodeAudioData(donnees))
     .then((brut) => {
       // Silences du début et de la fin (tous canaux confondus)
       const canaux = [...Array(brut.numberOfChannels)].map((_, c) => brut.getChannelData(c));
@@ -96,7 +130,7 @@ function preparerBoucle(src, { fondu = 0.15, seuil = 0.003 } = {}) {
       const utile = fin - debut + 1;
       // Fondu enchaîné : la fin du son se fond dans son début, puis on retire cette fin
       const n = Math.min(Math.round(fondu * brut.sampleRate), Math.floor(utile / 3));
-      const boucle = contexteAudio.createBuffer(brut.numberOfChannels, utile - n, brut.sampleRate);
+      const boucle = ctx.createBuffer(brut.numberOfChannels, utile - n, brut.sampleRate);
       canaux.forEach((d, c) => {
         const sortie = boucle.getChannelData(c);
         sortie.set(d.subarray(debut, debut + utile - n));
@@ -112,72 +146,63 @@ function preparerBoucle(src, { fondu = 0.15, seuil = 0.003 } = {}) {
 }
 
 function _ambianceBoucle(src, { volume = 0.5, fondu } = {}) {
-  contexteAudio ??= new AudioContext();
-  const gain = contexteAudio.createGain();
-  gain.connect(contexteAudio.destination);
+  Howler.volume(Howler.volume()); // crée le contexte audio de Howler s'il n'existe pas encore
+  const ctx = Howler.ctx;
+  const gain = ctx.createGain();
+  gain.gain.value = volume;
+  gain.connect(Howler.masterGain);
   let source = null;
-  let volumeActuel = volume;
-  let coupe = !actif;
   let arrete = false; // pause() demandée
-  const appliquer = () => gain.gain.setValueAtTime(coupe ? 0 : volumeActuel, contexteAudio.currentTime);
-  appliquer();
 
   const piste = {
     src,
-    get volume() { return volumeActuel; },
-    set volume(v) { volumeActuel = v; appliquer(); },
-    get muted() { return coupe; },
-    set muted(v) { coupe = v; appliquer(); },
-    // Bloqué par le navigateur (pas encore d'interaction) = en pause : relancé au clic
-    get paused() { return arrete || contexteAudio.state !== "running"; },
+    get volume() { return gain.gain.value; },
+    set volume(v) { gain.gain.cancelScheduledValues(ctx.currentTime); gain.gain.setValueAtTime(v, ctx.currentTime); },
+    get paused() { return arrete || !sonDebloque(); },
     play() {
       arrete = false;
-      const demarrer = preparerBoucle(src, { fondu }).then((tampon) => {
+      preparerBoucle(src, { fondu }).then((tampon) => {
         if (arrete || source) return;
-        source = contexteAudio.createBufferSource();
+        source = ctx.createBufferSource();
         source.buffer = tampon;
         source.loop = true;
         source.connect(gain);
         source.start();
       });
-      return contexteAudio.resume().then(() => demarrer);
     },
     pause() {
       arrete = true;
       source?.stop();
       source = null;
     },
+    arreter() { this.pause(); },
+    fondre(vers, duree) {
+      gain.gain.cancelScheduledValues(ctx.currentTime);
+      gain.gain.setValueAtTime(gain.gain.value, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(vers, ctx.currentTime + duree);
+    },
+    quandJoue(fonction) { fonction(); },
   };
   ambiances.add(piste);
-  piste.play().catch(() => {}); // bloqué ? relancé à la première interaction
+  piste.play();
   return piste;
 }
 
 // Fondu de volume vers `volume` en `duree` secondes ; arrête le son s'il arrive à 0.
-// Le minuteur appartient à la page qui joue le son (la coque) : le fondu continue même
+// Le fondu appartient à la page qui joue le son (la coque) : il continue même
 // si la salle affichée dans le cadre change entre-temps.
 function _fondu(piste, { volume = 0, duree = 1 } = {}) {
   if (!piste) return;
-  clearInterval(piste.minuteurFondu);
-  const depart = piste.volume;
-  const debut = performance.now();
-  const etape = () => {
-    const p = duree > 0 ? Math.min(1, (performance.now() - debut) / (duree * 1000)) : 1;
-    piste.volume = depart + (volume - depart) * p;
-    if (p < 1) return;
-    clearInterval(piste.minuteurFondu);
-    if (volume === 0) {
-      piste.pause();
-      ambiances.delete(piste);
-    }
-  };
-  piste.minuteurFondu = setInterval(etape, 30);
-  etape();
+  clearTimeout(piste.finFondu);
+  piste.fondre(volume, duree);
+  if (volume > 0) return;
+  ambiances.delete(piste);
+  piste.finFondu = setTimeout(() => piste.arreter(), duree * 1000);
 }
 
 // Effets nommés : un son ponctuel qu'une AUTRE page pourra arrêter (ex. les pas pendant
 // le changement de salle, arrêtés quand la salle suivante apparaît)
-const nommes = new Map(); // nom -> <audio>
+const nommes = new Map(); // nom -> piste
 
 function _effetNomme(nom, src, options) {
   _arreterEffet(nom, { duree: 0 });
@@ -199,7 +224,7 @@ function _arreterEffet(nom, { duree = 0.5 } = {}) {
 // reprend au même endroit.
 
 const CLE_AMBIANCES = "sous-pression-ambiances";
-const continues = new Map(); // adresse du son -> <audio>
+const continues = new Map(); // adresse du son -> piste
 
 function _ambiancesContinues(liste, { depuis = [] } = {}) {
   return liste.map(({ fichier, volume }, i) => {
@@ -209,12 +234,7 @@ function _ambiancesContinues(liste, { depuis = [] } = {}) {
     piste.volumeDeBase = volume; // retenu tel quel, même si on baisse le volume ensuite
     continues.set(fichier, piste);
     // Reprise : on se cale là où en était le son, plus le temps du changement de page
-    const temps = depuis[i];
-    if (temps !== undefined) {
-      const caler = () => { piste.currentTime = temps % (piste.duration || Infinity); };
-      if (piste.readyState >= 1) caler();
-      else piste.addEventListener("loadedmetadata", caler, { once: true });
-    }
+    if (depuis[i] !== undefined) piste.currentTime = depuis[i];
     return piste;
   });
 }
@@ -229,7 +249,7 @@ function _reprendreAmbiances() {
 
 function _arreterAmbiancesContinues() {
   for (const piste of continues.values()) {
-    piste.pause();
+    piste.arreter();
     ambiances.delete(piste);
   }
   continues.clear();
@@ -246,6 +266,8 @@ addEventListener("pagehide", () => {
 
 // Cette page peut servir de coque aux pages affichées dans son cadre
 if (!coque) {
+  addEventListener("pointerdown", _relancer);
+  addEventListener("keydown", _relancer);
   window.sousPressionSon = {
     ambiance: _ambiance,
     ambianceBoucle: _ambianceBoucle,
@@ -285,7 +307,7 @@ export function basculerSon() {
   definirSon(!sonActif());
 }
 
-// Son en boucle (ambiance, musique). Renvoie l'élément <audio> pour pouvoir
+// Son en boucle (ambiance, musique). Renvoie la piste pour pouvoir
 // baisser le volume ou l'arrêter (ex. gsap.to(piste, { volume: 0 })).
 export function ambiance(src, options) {
   return lecteur.ambiance(adresse(src), options);
@@ -300,7 +322,7 @@ export function ambianceBoucle(src, options) {
 
 // Arrête pour de bon une ambiance (elle ne sera plus relancée au clic suivant)
 export function arreterAmbiance(piste) {
-  piste.pause();
+  piste.arreter();
   lecteur.oublier(piste);
 }
 

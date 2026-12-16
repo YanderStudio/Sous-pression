@@ -2,7 +2,7 @@
 
 Escape game web solo : en décembre 1935, Geoffrey Einstein doit sortir du sous-marin soviétique K-850 qui coule. Chaque interaction de la scène 3D ouvre un mini-jeu 2D dans une iframe par-dessus la scène.
 
-Chaque interface est un fichier HTML autonome : pas d'image, pas de son à fournir, pas de librairie. Tous les réglages sont dans le bloc `CONFIG` en haut du script. Les sons démarrent au premier clic. Il n'y a aucune vitre, et ce qui sert à jouer est en français ; le russe reste pour le décor (marques, dates, pochoirs). Chaque interface est jouable à la souris, au doigt et au clavier, et une erreur remet l'énigme à zéro.
+Chaque interface est une page HTML (le décor en SVG) avec son script dans `js/<nom>.js` : pas d'image ni de son à fournir. Tous les réglages sont dans le bloc `CONFIG` en haut du script. Les sons démarrent au premier clic. Il n'y a aucune vitre, et ce qui sert à jouer est en français ; le russe reste pour le décor (marques, dates, pochoirs). Chaque interface est jouable à la souris, au doigt et au clavier, et une erreur remet l'énigme à zéro.
 
 ## Ordre du parcours
 
@@ -115,3 +115,39 @@ window.addEventListener("message", (e) => {
 Les mêmes événements sont aussi envoyés sur la page elle-même (`window.addEventListener("taskComplete", …)`).
 
 Identifiants : `panneau-portes`, `porte-etanche`, `radio-poste-central`, `batteries`, `casier-chef`, `pompes-collecteur`, `largage-capsule`.
+
+---
+
+## Écrire ou modifier une interface
+
+Chaque énigme tient en trois fichiers : `interface-<nom>.html` (le décor SVG fixe), `css/<nom>.css` et `js/<nom>.js` (le dessin calculé et la logique). Ce qui est commun à toutes est dans `js/commun.js` et `css/commun.css`.
+
+**Dans la page HTML :**
+- `<defs>` ne garde que les dégradés et filtres propres à l'énigme. Les définitions communes (`grain`, `stains`, `paperStain`, `soft`, `glow`, `wall`, `chrome`, `dialFace`, `paper`, `lampLight`, `vignette`, `sceneClip`) sont ajoutées par `js/commun.js`. Une énigme qui garde sa propre version (même `id`) garde la sienne.
+- `<g id="eclairage"></g>`, en dernier dans le groupe `clip-path="url(#sceneClip)"` : taches, grain, lumière de la lampe et vignette y sont posés, plus le grésillement de la lumière.
+- Une import map donne `tone` (et `gsap` si l'énigme anime avec GSAP), puis `<script type="module" src="js/<nom>.js">`.
+
+**Outils de `js/commun.js` :**
+
+| Outil | Rôle |
+|---|---|
+| `demarrerEnigme(id)` | branche la croix (son coupé + `taskClose`) ; à appeler une fois |
+| `terminer({ … })` | envoie `taskComplete` une seule fois ; `estReussie()` dit si c'est fait |
+| `dire("GEO-xx", "texte")` | affiche le sous-titre et envoie `taskLine` |
+| `envoyer(message)` | envoie un autre message au jeu (ex. `doorState`) |
+| `secouer(ms)` | fait trembler l'interface |
+| ``dessiner(parent, `<svg…>`)`` | ajoute du SVG écrit tel quel dans un groupe (`parent` = id ou élément) et renvoie le dernier élément ajouté |
+| `polaire(cx, cy, r, degrés)` | point sur un cercle (0° en haut) pour les graduations et cadrans |
+| `$(id)`, `PARAMS`, `REDUIT`, `plusTard(ms, fn)` | raccourcis : élément, paramètres d'adresse, mouvements réduits, `setTimeout` |
+
+**Sons ([Tone.js](https://tonejs.github.io/), aucun fichier) :** `son.demarrer()` au premier clic ou à la première touche (renvoie `true` la première fois : c'est là qu'on lance l'ambiance), puis :
+
+```js
+son.note({ forme: "square", frequence: 160, vers: 90, duree: .08, volume: .12 });   // bip qui glisse
+son.bruit({ filtre: "bandpass", frequence: 1800, q: 2, duree: .1, volume: .5 });     // clac, souffle
+const eau = son.fondBruit({ filtre: "lowpass", frequence: 400, volume: 0 });         // son continu
+eau.volume.rampTo(.2, .5);                                                           // … qu'on règle ensuite
+son.gargouillis();                                                                   // l'eau qui envahit le couloir
+```
+
+Tous acceptent `dans` (délai en secondes). Pour un son plus travaillé : `son.Tone`, `son.sortie` et `son.maintenant()` (voir `sndDoor` dans `js/panneau-portes.js`). `?son=0` coupe tout.
