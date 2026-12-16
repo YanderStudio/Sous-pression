@@ -126,7 +126,9 @@
   opacity: 0;
   transition: opacity .3s;
 }
-.message-jeu.visible { opacity: 1; }
+.message-jeu.visible { opacity: 1; pointer-events: auto; cursor: pointer; }
+/* Dialogue ouvert : le décor est inactif (js/commun/message.js), un clic n'importe où fait avancer le texte */
+.dialogue-ouvert .salle { cursor: pointer; }
 /* Étiquette du nom au-dessus de la boîte (vide = aucune) */
 .message-nom {
   position: absolute;
@@ -202,7 +204,9 @@
   transition: opacity 2s;
 }
 .fin-jeu.visible { opacity: 1; }
-.fin-jeu.direct { transition: none; } /* fin du largage : l'écran remplace l'énigme d'un coup */
+.fin-jeu.direct { transition: none; }
+/* Répliques de fin (voix) : la boîte de dialogue passe par-dessus l'écran de fin et l'éclair */
+.fin-affichee .message-jeu { z-index: 295; } /* fin du largage : l'écran remplace l'énigme d'un coup */
 .fin-jeu h2 { font-size: clamp(1.6rem, 4vw, 2.6rem); }
 .fin-jeu p {
   max-width: 36em;

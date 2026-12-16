@@ -142,6 +142,8 @@ $("close")?.addEventListener("click", () => {
 
 // Réplique de Geoffrey : boîte de dialogue façon visual novel en bas de l'énigme (comme l'intro).
 // Le texte s'écrit lettre par lettre ; la boîte reste `duree` ms une fois le texte écrit.
+// Clic sur la boîte : tout le texte d'un coup, puis fermeture. À la fermeture, l'interface
+// envoie taskLineEnd : le jeu peut alors afficher ses propres messages (une boîte à la fois).
 const NOM_REPLIQUES = "GEOFFREY"; // étiquette au-dessus de la boîte
 let minuteurSousTitre, ecritureSousTitre, boiteSousTitre;
 function preparerSousTitre() {
@@ -151,9 +153,45 @@ function preparerSousTitre() {
     <span class="subtitle-texte" aria-hidden="true"></span>
     <span class="subtitle-lu"></span>
     <span class="subtitle-suite" aria-hidden="true">▼</span>`;
+  boite.addEventListener("click", (e) => {
+    e.stopPropagation(); // le clic ne touche pas l'énigme dessous
+    if (ecritureSousTitre) ecritureSousTitre.fin();
+    else cacherSousTitre();
+  });
   return boite;
 }
+function cacherSousTitre() {
+  clearTimeout(minuteurSousTitre);
+  if (!boiteSousTitre?.classList.contains("show")) return;
+  boiteSousTitre.classList.remove("show");
+  envoyer({ type: "taskLineEnd", id: idEnigme });
+}
+// Voix enregistrées : sons/voix/<id>.wav (script de doublage). Les autres répliques (TXT-…, FUI-…)
+// restent en texte seul.
+const VOIX = new Set(["GEO-03", "GEO-04", "GEO-05", "GEO-06", "GEO-08", "GEO-09", "GEO-10", "GEO-11", "GEO-12",
+  "GEO-13", "GEO-15", "GEO-17", "GEO-18", "GEO-20", "GEO-21", "GEO-22"]);
+const VOLUME_VOIX = -2; // en décibels
+let voixEnCours = null, numeroVoix = 0;
+function jouerVoix(idReplique) {
+  numeroVoix++;
+  voixEnCours?.stop();
+  voixEnCours = null;
+  if (!SON_ACTIF || !VOIX.has(idReplique)) return;
+  if (Tone.getContext().state !== "running") Tone.start();
+  const numero = numeroVoix;
+  tampon(`../sons/voix/${idReplique}.wav`).then((audio) => {
+    if (numero !== numeroVoix) return; // une autre réplique a pris la place entre-temps
+    // directement vers les haut-parleurs : le volume de la radio ne baisse pas la voix
+    const lecteur = new Tone.Player(audio).toDestination();
+    lecteur.volume.value = VOLUME_VOIX;
+    lecteur.onstop = () => { lecteur.dispose(); if (voixEnCours === lecteur) voixEnCours = null; };
+    lecteur.start();
+    voixEnCours = lecteur;
+  }).catch(() => console.warn("Voix introuvable :", idReplique));
+}
+
 export function dire(idReplique, texte, { duree = 3000 } = {}) {
+  jouerVoix(idReplique);
   boiteSousTitre ??= preparerSousTitre();
   const boite = boiteSousTitre;
   clearTimeout(minuteurSousTitre);
@@ -163,8 +201,9 @@ export function dire(idReplique, texte, { duree = 3000 } = {}) {
   boite.classList.add("show");
   ecritureSousTitre = ecrireTexte(boite.querySelector(".subtitle-texte"), texte, {
     quandFini: () => {
+      ecritureSousTitre = null;
       boite.classList.add("fini");
-      minuteurSousTitre = plusTard(duree, () => boite.classList.remove("show"));
+      minuteurSousTitre = plusTard(duree, cacherSousTitre);
     },
   });
   envoyer({ type: "taskLine", id: idEnigme, line: idReplique });

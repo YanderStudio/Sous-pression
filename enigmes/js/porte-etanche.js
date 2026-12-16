@@ -240,7 +240,7 @@ async function purge() {
     showFlow(w, "water");
     sndGargle();
     $("scene").classList.add("shake");
-    dire("GEO-04", "De l'eau ! Pas par là… Il faut de l'air pour chasser l'eau.");
+    dire("TXT-01", "De l'eau ! Pas par là… Il faut de l'air pour chasser l'eau.");
     await gsap.to(etat, { eau: EAU_PLEIN, duration: 2.2, ease: EASE });
     await attendre(.5);
     $("scene").classList.remove("shake");
@@ -255,7 +255,7 @@ async function purge() {
     if (open[3]) a.push("s4");
     showFlow(a, "air");
     sndHissDie();
-    dire("GEO-05", "Rien ne passe. Il faut un chemin jusqu'au couloir.");
+    dire("TXT-02", "Rien ne passe. Il faut un chemin jusqu'au couloir.");
     await gsap.to("#flow", { opacity: 0, duration: 1.6, ease: "none" });
     clearFlow(); gsap.set("#flow", { clearProps: "opacity" });
     await resetValves();
@@ -266,13 +266,13 @@ async function purge() {
     showFlow(open[0] && open[1] ? ["s1", "s2"] : ["s4", "s5"], "air");
     sndPressure();
     await gsap.to(etat, { air: .35, duration: .7, ease: "none" });
-    dire("GEO-06", "L'aiguille retombe… Ça tourne !");
+    dire("TXT-03", "L'aiguille retombe… Ça tourne !");
     await gsap.to(etat, { pression: 2.4, eau: 0, duration: 1.4, ease: EASE });
     clearFlow();
     showFlow(["s2", "s5"], "water");
     sndGargle();
     $("scene").classList.add("shake");
-    dire("GEO-08", "Non… l'eau revient ! Elle arrive par la salle inondée, sa porte est restée ouverte.");
+    dire("GEO-05", "Ça ne sert à rien, elle rentre aussi vite que je la vide.");
     await Promise.all([
       gsap.to(etat, { eau: EAU_PLEIN, pression: CONFIG.startPressure, duration: 2.2, ease: EASE }),
       gsap.to(etat, { air: 0, duration: 2.2, ease: "none" }),
@@ -290,8 +290,9 @@ async function purge() {
     showFlow(open[0] && open[1] ? ["s1", "s2"] : ["s4", "s5"], "air");
     sndPressure();
     await gsap.to(etat, { air: .35, duration: .7, ease: "none" });
-    dire("GEO-06", "L'aiguille retombe… Ça tourne !");
+    dire("TXT-03", "L'aiguille retombe… Ça tourne !");
     await gsap.to(etat, { pression: CONFIG.donePressure, eau: 0, duration: 1.8, ease: EASE });
+    dire("GEO-06", "Sous la ligne… Le verrou a lâché !");
     sndClunk();
     await gsap.to(etat, { porte: 540, duration: 2, ease: EASE });
     sndClunk();
@@ -304,7 +305,7 @@ async function doorClick() {
   if (busy || estReussie()) return;
   busy = true;
   sndCreak();
-  dire("GEO-03", "Il ne bouge pas. L'eau du couloir pousse dessus.");
+  dire("GEO-03", "Verrouillée. Tant que l'eau est au-dessus de la ligne, elle ne s'ouvrira pas.");
   const secousse = { k: 0 };
   await gsap.to(secousse, {
     k: 1, duration: .7, ease: "none",

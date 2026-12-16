@@ -81,7 +81,7 @@ function casier() {
 }
 
 // ===== ÉNIGME 5 : COLLECTEUR DES POMPES =====
-// Ouvrir le refoulement à la mer et l'aspiration du compartiment 7 (capsules), puis MARCHE.
+// Ouvrir le refoulement à la mer et l'aspiration du compartiment 5 (capsules), puis MARCHE.
 // Il faut du courant : énigme 3 (batteries) réussie, sinon la pompe ne démarre pas.
 // Réussie : la salle des capsules est vidée, sa porte peut s'ouvrir (js/salles/couloir-3.js).
 // Interface : enigmes/interface-collecteur-pompes.html (voir enigmes/LISEZ-MOI.md)

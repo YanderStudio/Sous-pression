@@ -10,8 +10,8 @@ import { $, plusTard, polaire, dessiner, PARAMS, REDUIT, demarrerEnigme, termine
    drainTime     : durée de vidange d'un compartiment (s)
    compartiments : état de chaque compartiment desservi par une aspiration
                    flooded = inondé ; sealed = étanche (false = ouvert à la mer, l'eau revient)
-   Numéros = ceux du panneau des portes (E1) : 7 = salle des capsules de sauvetage.
-   Solution (avec la config par défaut) : REFOULEMENT À LA MER ouvert + aspiration 7 seule, puis MARCHE.
+   Numéros = ceux du panneau des portes (E1) : 5 = salle des capsules de sauvetage, 7 = salle vide.
+   Solution (avec la config par défaut) : REFOULEMENT À LA MER ouvert + aspiration 5 seule, puis MARCHE.
    ========================================================= */
 const CONFIG = {
   taskId: "pompes-collecteur",
@@ -19,9 +19,9 @@ const CONFIG = {
   drainTime: 6,
   compartiments: {
     4: { flooded: false },
-    5: { flooded: false },
+    5: { flooded: true, sealed: true },  // la salle des capsules
     6: { flooded: true, sealed: false }, // la salle inondée : ouverte à la mer
-    7: { flooded: true, sealed: true },  // la salle des capsules
+    7: { flooded: false },               // la salle vide
   },
 };
 if (PARAMS.get("power") === "1" || PARAMS.get("power") === "0") CONFIG.powered = PARAMS.get("power") === "1";
@@ -295,24 +295,25 @@ function loop(now) {
       pressT = on ? (Math.random() < .2 ? 10 : 3 + Math.random() * 6) : 0;
       shakeT = on;
       if (on && now > nextBang) { bang(); nextBang = now + 220 + Math.random() * 320; press = 10; }
-      if (!anim.said && e > .6) { anim.said = 1; dire("GEO-16", "Les tuyaux cognent. Il faut d'abord ouvrir vers la mer."); }
+      if (!anim.said && e > .6) { anim.said = 1; dire("GEO-04", "Non, je la renvoie dans le couloir. Il faut l'envoyer à la mer."); }
       if (e > 3.2) reset();
     } else if (anim.type === "lost") {       // compartiment ouvert à la mer : l'eau revient
       const on = e < 4;
       motorT = on ? 1 : 0; pressT = on ? 1.6 : 0; ampT = on ? 24 : 0; waterT = on ? 1 : 0;
       const dip = e < 1.3 ? e / 1.3 : Math.max(0, 1 - (e - 1.3) / .9);
       lv[anim.lost] -= .16 * dip;
-      if (!anim.said && e > 2.2) { anim.said = 1; dire("GEO-17", "Ça tourne, mais l'eau ne baisse pas. Le six est perdu."); }
+      if (!anim.said && e > 2.2) { anim.said = 1; dire("TXT-07", "Ça tourne, mais l'eau ne baisse pas. Le six est perdu."); }
       if (e > 5) reset();
     } else if (anim.type === "dry") {        // la pompe aspire de l'air, hurle et s'arrête
       const on = e < 2.4;
       motorT = on ? 1 : 0; pressT = on ? .15 : 0; ampT = on ? 8 + Math.random() * 3 : 0; dryT = on ? 1 : 0;
+      if (!anim.said && e > .8) { anim.said = 1; dire("GEO-17", "Ça sent le brûlé… Le moteur chauffe. Pas celui-là."); }
       if (e > 3.6) reset();
     } else if (anim.type === "ok") {         // vidange
       motorT = 1; pressT = 2.6 + Math.random() * .2; ampT = 26 + Math.random() * 2; waterT = 1;
       const k = Math.min(1, Math.max(0, (e - .8) / CONFIG.drainTime));
       anim.open.forEach((n) => lv[n] = base(n) + (.02 - base(n)) * k);
-      if (!anim.said && e > 1.5) { anim.said = 1; dire("GEO-18", "La salle des capsules se vide… Allez."); }
+      if (!anim.said && e > 1.5) { anim.said = 1; dire("GEO-18", "Le cinq se vide… Allez."); }
       if (k >= 1) {
         anim.open.forEach((n) => drained.add(n));
         anim = null; ding();
@@ -350,12 +351,12 @@ requestAnimationFrame(loop);
 
 /* ---------- Auto-vérification de la logique (console uniquement) ---------- */
 {
-  const C = { 4: { flooded: false }, 5: { flooded: false }, 6: { flooded: true, sealed: false }, 7: { flooded: true, sealed: true } };
-  console.assert(outcome(true, true, ["7"], C) === "ok", "bonne réponse");
-  console.assert(outcome(true, true, ["6", "7"], C) === "lost", "piège : aspiration 6");
+  const C = { 4: { flooded: false }, 5: { flooded: true, sealed: true }, 6: { flooded: true, sealed: false }, 7: { flooded: false } };
+  console.assert(outcome(true, true, ["5"], C) === "ok", "bonne réponse");
+  console.assert(outcome(true, true, ["5", "6"], C) === "lost", "piège : aspiration 6");
   console.assert(outcome(true, true, ["6"], C) === "lost", "piège : aspiration 6 seule");
-  console.assert(outcome(true, false, ["7"], C) === "hammer", "refoulement fermé");
+  console.assert(outcome(true, false, ["5"], C) === "hammer", "refoulement fermé");
   console.assert(outcome(true, true, ["5", "7"], C) === "dry", "compartiment à sec ouvert");
   console.assert(outcome(true, true, [], C) === "dry", "aucune aspiration");
-  console.assert(outcome(false, true, ["7"], C) === "nopower", "pas de courant");
+  console.assert(outcome(false, true, ["5"], C) === "nopower", "pas de courant");
 }

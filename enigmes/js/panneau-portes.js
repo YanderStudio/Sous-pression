@@ -26,9 +26,9 @@ const CONFIG = {
     { key: "poste-central", num: "2", name: "POSTE CENTRAL" },
     { key: "batteries",     num: "3", name: "BATTERIES" },
     { key: "machines",      num: "4", name: "MACHINES" },
-    { key: "comp5",         num: "5", name: "COMPARTIMENT 5" },
+    { key: "capsules",      num: "5", name: "CAPSULES" },
     { key: "comp6",         num: "6", name: "COMPARTIMENT 6" },
-    { key: "capsules",      num: "7", name: "CAPSULES" },
+    { key: "comp7",         num: "7", name: "COMPARTIMENT 7" },
     { key: "sas",           num: "S", name: "SAS DE LA SOUTE" },
   ],
   leak: "comp6",
@@ -43,8 +43,8 @@ let purged = PARAMS.get("purge") === "1"; // couloir vidé (énigme 1 réussie)
 /* ---------- Schéma vu de dessus ----------
    Même disposition que le modèle 3D (models/salles/*.glb) et la carte du jeu (img/carte/plan-dessus.svg),
    à l'échelle : 12 unités du schéma par mètre, poupe à gauche.
-   Couloir au milieu ; côté bâbord (haut) : 1, 6, 5 (avec le sas S de l'échelle de la soute) ;
-   côté tribord (bas) : 2, 4 ; 3 (batteries) à la poupe, 7 (capsules) à la proue.
+   Couloir au milieu ; côté bâbord (haut) : 1, 6, 7 (salle vide, avec le sas S de l'échelle de la soute) ;
+   côté tribord (bas) : 2, 4 ; 3 (batteries) à la poupe, 5 (capsules) à la proue.
    Seuls les numéros y figurent : c'est sur les plaques des interrupteurs qu'on retrouve les noms.
    d = contour de la salle ; lx, ly = position du numéro. */
 const ROOMS = {
@@ -52,10 +52,10 @@ const ROOMS = {
   commandes:       { num: "1", d: "M203 156 H377 V216 H203 Z", lx: 290, ly: 194 },
   comp6:           { num: "6", d: "M377 156 H548 V216 H377 Z", lx: 462, ly: 194 },
   sas:             { num: "S", d: "M548 190 H582 V216 H548 Z", lx: 565, ly: 201 },
-  comp5:           { num: "5", d: "M548 156 H743 V216 H582 V190 H548 Z", lx: 662, ly: 194 },
+  comp7:           { num: "7", d: "M548 156 H743 V216 H582 V190 H548 Z", lx: 662, ly: 194 },
   "poste-central": { num: "2", d: "M203 236 H499 V296 H203 Z", lx: 351, ly: 274 },
   machines:        { num: "4", d: "M499 236 H801 V296 H499 Z", lx: 650, ly: 274 },
-  capsules:        { num: "7", d: "M743 156 H800 C864 156 908 186 908 226 C908 266 864 296 801 296 V216 H743 Z", lx: 850, ly: 234 },
+  capsules:        { num: "5", d: "M743 156 H800 C864 156 908 186 908 226 C908 266 864 296 801 296 V216 H743 Z", lx: 850, ly: 234 },
 };
 const LEAK = { x: 534, y: 170 }; // voyant de la voie d'eau (salle inondée)
 // Porte de chaque salle sur le couloir, à sa place dans le modèle 3D : segment [x1, y1, x2, y2]
@@ -64,7 +64,7 @@ const DOORS = {
   commandes:       [262, 216, 284, 216],
   comp6:           [511, 216, 533, 216],
   sas:             [557, 216, 577, 216],
-  comp5:           [586, 216, 608, 216],
+  comp7:           [586, 216, 608, 216],
   "poste-central": [262, 236, 284, 236],
   machines:        [511, 236, 533, 236],
   capsules:        [801, 219, 801, 233],
@@ -166,14 +166,14 @@ async function toggle(key) {
 
   if (key === CONFIG.leak) {
     if (closing) {
-      dire("GEO-07", "Le compartiment 6 est fermé. L'eau ne viendra plus de là.", { duree: 3800 });
+      dire("TXT-04", "Le compartiment 6 est fermé. L'eau ne viendra plus de là.", { duree: 3800 });
     } else if (purged) {
       // La salle inondée rouverte : l'eau envahit de nouveau le couloir
       purged = false;
       drawCorridor();
       sndGargle();
       secouer(1400);
-      dire("GEO-09", "Non ! L'eau de la salle inondée envahit de nouveau le couloir…", { duree: 3800 });
+      dire("TXT-05", "Non ! L'eau de la salle inondée envahit de nouveau le couloir…", { duree: 3800 });
     }
   }
   busy.delete(key);

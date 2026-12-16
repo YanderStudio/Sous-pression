@@ -12,7 +12,7 @@ Chaque interface est une page HTML (le décor en SVG) avec son script dans `js/<
 | E2 | Poste central | `interface-radio-morse.html` | Radio | suivre 500 kc/s, noter 418 |
 | E3 | Salle des batteries | `interface-batteries.html` | Batteries | groupes 1 + 2 + 6, puis DÉMARRER |
 | E4 | Salle des machines | `interface-casier.html` | Casier du chef | 0347 → cric |
-| E5 | Salle des machines (après E3) | `interface-collecteur-pompes.html` | Pompes | refoulement + aspiration 7 (capsules), puis MARCHE |
+| E5 | Salle des machines (après E3) | `interface-collecteur-pompes.html` | Pompes | refoulement + aspiration 5 (capsules), puis MARCHE |
 | E6 | Salle des capsules | digicode (fichier existant) puis `interface-largage.html` | Largage | 418, puis FERMER, PRESSION, CROCHETS, BALISE, LARGAGE |
 | Facultative | Soute | `interface-fuite.html` | Fuite d'air | fermer la vanne, poser le collier, rouvrir |
 
@@ -26,9 +26,9 @@ Avec le cric de l’E4, on clique sur la poutre en travers de la porte des capsu
 ### Partie 1 · Panneau de commande des portes – `interface-panneau-portes.html`
 **Où.** Le pupitre de la salle des commandes (objet `S1_console_portes`).
 **Décor.** En haut, le tableau des voies d'eau : le sous-marin vu de dessus, avec seulement les numéros des compartiments. Le 6 est plein d'eau et son voyant rouge clignote, et le couloir est inondé. En bas, 8 interrupteurs à levier avec le nom de chaque porte (1 Commandes, 2 Poste central, 3 Batteries, 4 Machines, 5 Compartiment 5, 6 Compartiment 6, 7 Capsules, S Sas de la soute) et un voyant OUVERTE / FERMÉE.
-**Jeu.** Il faut fermer la porte 6, celle de la salle inondée (GEO-07).
+**Jeu.** Il faut fermer la porte 6, celle de la salle inondée (TXT-04).
 - Le verrouillage est réel : une porte fermée ici refuse le passage dans le jeu, dans les deux sens, jusqu'à ce qu'on la rouvre depuis ce panneau.
-- Rouvrir la porte 6 une fois le couloir vidé le noie de nouveau (GEO-09). La porte des commandes se rebloque et la partie 2 est à refaire.
+- Rouvrir la porte 6 une fois le couloir vidé le noie de nouveau (TXT-05). La porte des commandes se rebloque et la partie 2 est à refaire.
 **Indice.** « fermée ici = fermée pour de bon ! »
 **Branchement.** Pas de `taskComplete` : à chaque changement, le jeu reçoit `{ type: "doorState", id: "panneau-portes", closed: ["comp6", …] }`. Adresse : `?fermees=comp6,batteries` (portes déjà fermées), `?purge=1` (couloir déjà vidé).
 
@@ -36,11 +36,11 @@ Avec le cric de l’E4, on clique sur la poutre en travers de la porte des capsu
 **Où.** Le mur des vannes de la salle des commandes (schéma peint, robinets V1 à V5).
 **Décor.** Schéma de purge du couloir avec 5 vannes à volant (V1 à V5) et les jonctions A et B. À gauche, le tableau des arrivées d'eau : BALLAST 2, CALE et COULOIR sont inondés. À droite, le manomètre du couloir et le volant de la porte. L'horloge cassée, arrêtée à 3 h 47, sert d'indice pour l'E4.
 **Jeu.** On règle les vannes puis on appuie sur PURGER.
-- V1 + V2 seules, porte 6 fermée : l'air chasse l'eau et l'aiguille retombe. Geoffrey dit GEO-06, la porte s'ouvre et le jeu reçoit `taskComplete`.
-- V1 + V2 seules, porte 6 encore ouverte : l'aiguille retombe, puis l'eau revient par la salle inondée (GEO-08). Rien n'est réussi et tout se remet à zéro.
-- Piège : V4 + V5 passe par la cale, et V3 laissée ouverte fait remonter le ballast. Dans les deux cas l'eau entre (GEO-04) et tout se remet à zéro.
-- Aucun chemin d'air jusqu'au couloir : GEO-05.
-- Cliquer sur la porte avant la réussite : GEO-03.
+- V1 + V2 seules, porte 6 fermée : l'air chasse l'eau sous la ligne rouge du couloir. Geoffrey dit GEO-06 « Sous la ligne… Le verrou a lâché ! », la porte s'ouvre et le jeu reçoit `taskComplete`.
+- V1 + V2 seules, porte 6 encore ouverte : l'aiguille retombe, puis l'eau revient par la salle inondée (GEO-05 « Ça ne sert à rien, elle rentre aussi vite que je la vide. »). Rien n'est réussi et tout se remet à zéro.
+- Piège : V4 + V5 passe par la cale, et V3 laissée ouverte fait remonter le ballast. Dans les deux cas l'eau entre (TXT-01) et tout se remet à zéro.
+- Aucun chemin d'air jusqu'au couloir : TXT-02.
+- Cliquer sur la porte avant la réussite : GEO-03 « Verrouillée. Tant que l'eau est au-dessus de la ligne, elle ne s'ouvrira pas. »
 **Indice.** « de l'air, pas la mer ! »
 **Réglages.** `sealed` (porte 6 fermée ; le jeu l'envoie par `?etanche=0` ou `?etanche=1`). `flooded` change seulement le tableau affiché, pas la logique. Il y a aussi `startPressure`, `redLine` et `donePressure`.
 
@@ -48,6 +48,7 @@ Avec le cric de l’E4, on clique sur la poutre en travers de la porte des capsu
 **Contexte.** Le code de la capsule est parti avec le commandant. La flotte le répète en Morse sur la fréquence de détresse.
 **Jeu.** On suit le trait rouge qui dérive autour de 500 kc/s avec le bouton ACCORD. Tant qu'on reste dessus, le Morse sonne et la bande s'imprime. Le joueur décode 418 avec l'alphabet Morse affiché au mur.
 **Validation.** Le message doit être imprimé en entier ; le jeu reçoit alors `code: "418"`.
+**Voix.** Première fois sur le trait rouge : GEO-08 « La flotte… Ils appellent encore. » Message reçu : GEO-09 « Code quatre-un-huit… Ils savent que je suis là. »
 **Réglages.** `message`, `target`, `drift`, `tolerance`, `unit` (vitesse du Morse) et `startFreq`.
 
 ## E3 · Batteries – `interface-batteries.html`
@@ -65,25 +66,25 @@ Avec le cric de l’E4, on clique sur la poutre en travers de la porte des capsu
 **Jeu.** On tourne les molettes puis on tire sur le cadenas.
 - 0347 (l'heure de l'horloge cassée de l'E1) : le casier s'ouvre sur le cric (GEO-15) et le jeu reçoit `item: "cric"`.
 - Piège : 0340, la dernière entrée du journal de bord scotché sur la porte.
-- Mauvais code : GEO-14, et les molettes reviennent à 0000.
+- Mauvais code : TXT-06, et les molettes reviennent à 0000.
 **Indice.** « à quelle heure tout a cessé ? »
 **Réglages.** `code` (le nombre de molettes suit sa longueur), `item`.
 
 ## E5 · Collecteur de pompes – `interface-collecteur-pompes.html`
-**Contexte.** La salle des capsules (compartiment 7) est inondée mais étanche : seule cette pompe peut la vider. Le compartiment 6 est inondé et ouvert à la mer.
+**Contexte.** La salle des capsules (compartiment 5) est inondée mais étanche : seule cette pompe peut la vider. Le compartiment 6 est inondé et ouvert à la mer.
 **Décor.** 4 aspirations (compartiments 4 à 7), chacune avec sa vanne et son cadran de niveau. Il y a aussi la vanne rouge REFOULEMENT À LA MER, le cadran de débit, la pompe, l'interrupteur MARCHE/ARRÊT et le voyant COURANT.
 **Jeu.**
-- Refoulement + aspiration 7 seule : la salle des capsules se vide en 6 s (GEO-18) et le jeu reçoit `drained: [7]`.
+- Refoulement + aspiration 5 seule : la salle des capsules se vide en 6 s (GEO-18 « Le cinq se vide… Allez. ») et le jeu reçoit `drained: [5]`.
 - Pas de courant : GEO-13.
-- Refoulement fermé : coups de bélier (GEO-16).
-- Aspiration 6 : l'eau revient sans cesse (GEO-17).
-- Compartiments 4 ou 5, ou aucune aspiration : la pompe tourne à sec.
+- Refoulement fermé : coups de bélier (GEO-04 « Non, je la renvoie dans le couloir. Il faut l'envoyer à la mer. »).
+- Aspiration 6 : l'eau revient sans cesse (TXT-07).
+- Compartiments 4 ou 7, ou aucune aspiration : la pompe tourne à sec (GEO-17 « Ça sent le brûlé… Le moteur chauffe. Pas celui-là. »).
 **Indice.** Aucun (énigme assez simple).
 **Branchement.** `powered: true` par défaut pour pouvoir tester seul. Dans le jeu, envoyer `{ type: "setPower", on: false }` tant que l'E3 n'est pas faite, ou ouvrir l'iframe avec `?power=0`.
 **Réglages.** `powered`, `drainTime`, `compartiments`.
 
 ## E6 · Largage – digicode puis `interface-largage.html`
-**Contexte.** Dans la capsule, après le digicode 418, il reste à larguer selon le manuel.
+**Contexte.** Dans la capsule, après le digicode 418 (mauvais code : GEO-20 « Ce n'est pas ça. Le code de la flotte… »), il reste à larguer selon le manuel.
 **Décor.** Pupitre à 5 boutons disposés dans le désordre, avec un capot rouge sur LARGAGE. Le manuel donne les règles sans donner l'ordre. Il y a aussi le profondimètre et un compteur à rouleaux.
 **Jeu.**
 - Ordre attendu : FERMER L'ÉCOUTILLE, ÉGALISER LA PRESSION, LIBÉRER LES CROCHETS, BALISE DE DÉTRESSE, puis LARGAGE.
@@ -98,10 +99,10 @@ Avec le cric de l’E4, on clique sur la poutre en travers de la porte des capsu
 **Contexte.** Dans la soute, la conduite d'air comprimé est fissurée. Pendant toute la partie, le sous-marin coule et la jauge de pression monte (`js/commun/pression.js`). Le sous-marin implose au bout de 7 minutes ; réparer la fuite rend 3 minutes (10 minutes au total) (`BONUS_FUITE` dans `js/salles/soute.js`).
 **Décor.** Vanne d'arrêt à volant rouge, manomètre, conduite bleue avec la fissure qui souffle, collier de réparation sur une caisse.
 **Jeu.**
-- Tourner le volant de 2 tours dans le sens des aiguilles d'une montre (glisser, molette ou flèches du clavier) : la pression tombe et le jet faiblit. GEO-24 « L'air est coupé, la pression retombe. Je peux poser le collier. »
-- Poser le collier vanne ouverte : le jet le repousse, GEO-23 « Ça souffle trop fort, impossible de poser le collier. Il faut couper l'air. »
-- Collier posé : GEO-25 « Le collier tient. Il reste à rouvrir la vanne. » Il suffit de rouvrir la vanne.
-- Réussite : GEO-26 « Plus un sifflement. Ça nous laisse un peu de temps. »
+- Tourner le volant de 2 tours dans le sens des aiguilles d'une montre (glisser, molette ou flèches du clavier) : la pression tombe et le jet faiblit. FUI-02 « L'air est coupé, la pression retombe. Je peux poser le collier. »
+- Poser le collier vanne ouverte : le jet le repousse, FUI-01 « Ça souffle trop fort, impossible de poser le collier. Il faut couper l'air. »
+- Collier posé : FUI-03 « Le collier tient. Il reste à rouvrir la vanne. » Il suffit de rouvrir la vanne.
+- Réussite : FUI-04 « Plus un sifflement. Ça nous laisse un peu de temps. »
 **Réglages.** `tours`, `pression`, `seuilCollier`.
 
 ---
@@ -113,7 +114,7 @@ Avec le cric de l’E4, on clique sur la poutre en travers de la porte des capsu
 | `taskComplete` | l'énigme est réussie | `{ type, id }`, plus `code`, `powered`, `item` ou `drained` selon l'énigme |
 | `taskClose` | clic sur la croix | `{ type, id }` |
 | `doorState` | une porte change sur le panneau (E1) | `{ type, id, closed: [clés des portes fermées] }` |
-| `taskLine` | Geoffrey parle | `{ type, id, line: "GEO-xx" }` : le jeu joue la voix, l'interface affiche déjà le sous-titre |
+| `taskLine` | Geoffrey parle | `{ type, id, line: "GEO-xx" }` : pour information, l'interface joue déjà la voix et affiche le sous-titre |
 | `setPower` (envoyé par le jeu) | E5 seulement | `{ type: "setPower", on: true/false }` |
 
 ```js
@@ -146,7 +147,7 @@ Chaque énigme tient en trois fichiers : `interface-<nom>.html` (le décor SVG f
 |---|---|
 | `demarrerEnigme(id)` | branche la croix (son coupé + `taskClose`) ; à appeler une fois |
 | `terminer({ … })` | envoie `taskComplete` une seule fois ; `estReussie()` dit si c'est fait |
-| `dire("GEO-xx", "texte")` | affiche le sous-titre et envoie `taskLine` |
+| `dire("GEO-xx", "texte")` | joue la voix enregistrée (`sons/voix/GEO-xx.wav`, si l'id est dans la liste `VOIX` de `js/commun.js`), affiche la boîte de dialogue et envoie `taskLine`. Répliques sans voix : `TXT-xx`, `FUI-xx` |
 | `envoyer(message)` | envoie un autre message au jeu (ex. `doorState`) |
 | `secouer(ms)` | fait trembler l'interface |
 | ``dessiner(parent, `<svg…>`)`` | ajoute du SVG écrit tel quel dans un groupe (`parent` = id ou élément) et renvoie le dernier élément ajouté |

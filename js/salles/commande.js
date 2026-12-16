@@ -6,6 +6,7 @@ import { porteFermee, portesFermees, enregistrerPortesFermees } from "../commun/
 import { afficherSceneSalle } from "../commun/scene-salle.js";
 import { ECLAIRAGE_SECOURS } from "../commun/eclairage-secours.js";
 import { reprendreAmbiances } from "../commun/son.js";
+import { direVoix } from "../commun/voix.js";
 
 // ===== SCÈNE 3D =====
 // Réglages communs à toutes les salles (lumières, alarme, pixelisation…) :
@@ -48,6 +49,15 @@ afficherSceneSalle(document.querySelector(".salle-vue"), SCENE);
 
 // Sons d'ambiance (alarme, bruit de fond) : ils continuent d'une salle à l'autre
 reprendreAmbiances();
+
+// Première arrivée (après l'intro) : Geoffrey se réveille seul, puis regarde le profondimètre
+const REVEIL = { debut: 1.5, entreDeux: 4.5 }; // secondes
+if (!estArrive("reveil")) {
+  noterEvenement("reveil");
+  setTimeout(() => direVoix("GEO-01", "… Camarades ? Il y a quelqu'un ? … Personne.", { duree: 1.5 }), REVEIL.debut * 1000);
+  setTimeout(() => direVoix("GEO-02", "Quatre-vingts mètres. Et on descend. La capsule ne tient pas au-delà de deux cents."),
+    (REVEIL.debut + REVEIL.entreDeux) * 1000);
+}
 
 // ===== ÉNIGME 1 : PURGER LE COULOIR =====
 // Au début, seule la porte réagit : elle est bloquée par l'eau du couloir. Ensuite, deux parties :

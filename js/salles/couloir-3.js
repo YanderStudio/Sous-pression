@@ -2,6 +2,7 @@
 import { gsap } from "gsap";
 import { enigmeReussie, possede, estUtilise, utiliserObjet } from "../commun/etat.js";
 import { afficherMessage } from "../commun/message.js";
+import { direVoix } from "../commun/voix.js";
 import { afficherSceneSalle } from "../commun/scene-salle.js";
 import { ECLAIRAGE_SECOURS } from "../commun/eclairage-secours.js";
 import { reprendreAmbiances, effet } from "../commun/son.js";
@@ -113,12 +114,14 @@ function porteBloquee() {
 function souleverPoutre() {
   if (estUtilise("cric")) return;
   if (!possede("cric")) {
-    afficherMessage("La poutre est bien trop lourde pour la soulever à mains nues.");
+    afficherMessage("La poutre est bien trop lourde pour la soulever à mains nues. Il faudrait de quoi la soulever.");
     return;
   }
   utiliserObjet("cric");
   document.dispatchEvent(new Event("objets-change")); // la poutre n'est plus cliquable
-  afficherMessage("Tu cales le cric sous la poutre et tu la soulèves : elle bascule sur le côté.", 3);
+  // Geoffrey force sur le cric (voix GEO-19), puis le récit
+  direVoix("GEO-19", "Encore un peu… Passé.", { duree: 1.5 });
+  afficherMessage("Tu cales le cric sous la poutre et tu la soulèves : elle bascule sur le côté.", { duree: 3, aLaSuite: true });
 
   vue.then(({ rendre }) => {
     const [x, y, z] = POUTRE.auSol.position, [rx, ry, rz] = POUTRE.auSol.rotation.map(rad);

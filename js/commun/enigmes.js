@@ -17,6 +17,7 @@
 import { lireEtat, sauvegarderEtat } from "./etat.js";
 import { parametres } from "./parametres.js";
 import { sonActif } from "./son.js";
+import { retenirMessages } from "./message.js";
 
 const DOSSIER = new URL("../../enigmes/", import.meta.url);
 
@@ -81,7 +82,10 @@ export function ouvrirEnigme(id, { options = {}, quandReussie, quandMessage, qua
       quandReussie?.(resultat);
     }
     else if (m.type === "taskClose") fermer();
-    else if (m.type !== "taskLine") quandMessage?.(m);
+    // Geoffrey parle dans l'énigme : les messages du jeu attendent la fin de sa réplique
+    else if (m.type === "taskLine") retenirMessages(true);
+    else if (m.type === "taskLineEnd") retenirMessages(false);
+    else quandMessage?.(m);
   }
   // Échap quand le clavier n'est plus dans l'interface (dans l'interface, la croix suffit)
   function surTouche(e) { if (e.key === "Escape") fermer(); }
@@ -93,6 +97,7 @@ export function ouvrirEnigme(id, { options = {}, quandReussie, quandMessage, qua
     cadre.remove();
     document.body.classList.remove("enigme-ouverte");
     ouverte = null;
+    retenirMessages(false);
     focusAvant?.focus?.();
     quandFermee?.();
   }

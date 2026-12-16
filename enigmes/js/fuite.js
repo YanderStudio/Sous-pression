@@ -11,7 +11,7 @@ import { $, polaire, dessiner, REDUIT, demarrerEnigme, terminer, estReussie, dir
 
    SOLUTION : fermer la vanne (2 tours dans le sens des aiguilles d'une montre),
               poser le collier sur la fissure, puis rouvrir la vanne.
-     – collier posé vanne ouverte : le jet le repousse (GEO-23)
+     – collier posé vanne ouverte : le jet le repousse (FUI-01)
    ========================================================= */
 const CONFIG = {
   taskId: "fuite-soute",
@@ -29,7 +29,7 @@ const CAISSE = { x: 875, y: 442 }; // centre du collier posé sur la caisse
 /* ---------- État ---------- */
 let angle = 0;           // 0 = vanne grande ouverte, FERME = fermée
 let collierPose = false;
-let ditFermee = false;   // GEO-24 déjà dit
+let ditFermee = false;   // FUI-02 déjà dit
 
 const ouverture = () => 1 - angle / FERME;
 const pression = () => CONFIG.pression * ouverture();
@@ -94,7 +94,7 @@ function verifier() {
   if (estReussie()) return;
   if (angle >= FERME && !collierPose && !ditFermee) {
     ditFermee = true;
-    dire("GEO-24", "L'air est coupé, la pression retombe. Je peux poser le collier.");
+    dire("FUI-02", "L'air est coupé, la pression retombe. Je peux poser le collier.");
   }
   if (collierPose && ouverture() >= 0.98) reussir();
 }
@@ -103,7 +103,7 @@ function reussir() {
   terminer({});
   sifflement?.volume.rampTo(0, 0.4);
   son.note({ frequence: 520, vers: 780, duree: 0.25, volume: 0.08 });
-  dire("GEO-26", "Plus un sifflement. Ça nous laisse un peu de temps.");
+  dire("FUI-04", "Plus un sifflement. Ça nous laisse un peu de temps.");
 }
 
 /* ---------- Volant (souris, doigt, molette, clavier) ---------- */
@@ -156,7 +156,7 @@ async function poserCollier() {
   if (pression() > CONFIG.seuilCollier) {
     // le jet repousse le collier
     sndClac();
-    dire("GEO-23", "Ça souffle trop fort, impossible de poser le collier. Il faut couper l'air.");
+    dire("FUI-01", "Ça souffle trop fort, impossible de poser le collier. Il faut couper l'air.");
     if (!REDUIT) {
       gsap.timeline()
         .to("#collierCorps", { x: FISSURE.x - CAISSE.x + 40, y: FISSURE.y - CAISSE.y, duration: 0.35, ease: "power2.out" })
@@ -171,7 +171,7 @@ async function poserCollier() {
   collier.classList.remove("hot");
   await gsap.to("#collierCorps", { x: FISSURE.x - CAISSE.x, y: FISSURE.y - CAISSE.y, duration: REDUIT ? 0 : 0.6, ease: "power2.inOut" });
   sndClac();
-  dire("GEO-25", "Le collier tient. Il reste à rouvrir la vanne.");
+  dire("FUI-03", "Le collier tient. Il reste à rouvrir la vanne.");
   volant.focus();
   maj();
   verifier();

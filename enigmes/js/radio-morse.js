@@ -1,6 +1,6 @@
 // Énigme « Radio du poste central » (enigmes/interface-radio-morse.html).
 // Accorder le cadran sur la fréquence de détresse (trait rouge) pour recevoir le code en Morse.
-import { $, polaire, dessiner, demarrerEnigme, terminer, estReussie, son } from "./commun.js";
+import { $, polaire, dessiner, demarrerEnigme, terminer, estReussie, dire, son } from "./commun.js";
 
 /* =========================================================
    CONFIGURATION
@@ -212,6 +212,7 @@ const tick = () => son.note({ forme: "square", frequence: 2400, vers: 2400, dure
 const bigNeedle = $("bigNeedle"), smallNeedle = $("smallNeedle"), rxLamp = $("rxLamp"), rxGlow = $("rxGlow");
 const sigMarker = $("sigMarker"), tuneRot = $("tuneRot"), volRot = $("volRot");
 let curIdx = 0, msgTime = 0; // msgTime n'avance que quand on est sur le trait rouge
+let ditCapte = false;        // GEO-08 déjà dit (première fois sur la bonne fréquence)
 let last = performance.now(), meter = 0;
 const t0 = performance.now();
 function loop(now) {
@@ -222,6 +223,7 @@ function loop(now) {
   const locked = Math.abs(off) <= CONFIG.tolerance;
   if (locked) msgTime += dt * 1000; // hors du trait rouge : réception (et bande) à l'arrêt
   const on = locked && morseOn(msgTime);
+  if (locked && !ditCapte) { ditCapte = true; dire("GEO-08", "La flotte… Ils appellent encore."); }
 
   // aiguilles et boutons
   sigMarker.setAttribute("transform", `rotate(${fToDeg(sig)} ${BIG.cx} ${BIG.cy})`);
@@ -256,7 +258,10 @@ function loop(now) {
     if (isOn) addSymbol(d === 3); else addGap(d);
     curIdx = (curIdx + 1) % seq.length;
     // une boucle complète reçue proprement d'une seule traite → tâche validée
-    if (curIdx === 0 && !estReussie()) terminer({ code: CONFIG.message });
+    if (curIdx === 0 && !estReussie()) {
+      terminer({ code: CONFIG.message });
+      dire("GEO-09", "Code quatre-un-huit… Ils savent que je suis là.");
+    }
   }
   scroll += (cursor - scroll) * Math.min(1, dt * 8);
   tapeInk.setAttribute("transform", `translate(${HEAD_X - scroll} 0)`);

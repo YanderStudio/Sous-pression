@@ -28,6 +28,7 @@ import { finChargement } from "./chargement.js";
 import { ajouterFleches } from "./fleches-portes.js";
 import { ajouterObjets } from "./objets-cliquables.js";
 import { ajouterLampeTorche } from "./lampe-torche.js";
+import { preparerImplosion } from "./implosion-3d.js";
 import { parametres, qualite, limiterImages } from "./parametres.js";
 
 // Réglages par défaut (chaque salle peut les remplacer)
@@ -404,5 +405,10 @@ export async function afficherSceneSalle(conteneur, options) {
 
   // rendre() : redessiner la scène (à appeler pendant une animation faite par la salle)
   const rendre = () => { aRendre = true; };
+
+  // Implosion (pression à 200 m, js/commun/pression.js) : la salle se referme sur le joueur
+  const imploser = preparerImplosion(gltf.scene, camera, rendre);
+  document.addEventListener("implosion", () => { if (!reduit) imploser(); }, { once: true });
+
   return { scene, camera, renderer, racine: gltf.scene, masquer, rendre };
 }

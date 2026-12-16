@@ -129,6 +129,8 @@ svg {
 
 #subtitle.show {
   opacity: 1;
+  pointer-events: auto; /* clic : passer le texte */
+  cursor: pointer;
 }
 
 /* Étiquette du nom au-dessus de la boîte */

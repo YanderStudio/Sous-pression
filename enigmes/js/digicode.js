@@ -1,6 +1,6 @@
 // Énigme « Digicode de la capsule » (enigmes/interface-digicode.html).
 // Taper le code sur le clavier : les tubes Nixie l'affichent, le pêne recule si c'est le bon.
-import { $, plusTard, dessiner, demarrerEnigme, terminer, secouer, son } from "./commun.js";
+import { $, plusTard, dessiner, demarrerEnigme, terminer, secouer, dire, son } from "./commun.js";
 
 /* =========================================================
    CONFIGURATION
@@ -111,6 +111,7 @@ function check() {
   // mauvais code : les chiffres clignotent avec le voyant rouge
   errors++;
   buzz(.6);
+  dire("GEO-20", "Ce n'est pas ça. Le code de la flotte…");
   secouer(1500);
   let n = 0;
   const blink = setInterval(() => {

@@ -13,7 +13,7 @@ const PORTE_DE_LA_SALLE = {
   "poste-central": "poste-central",
   "batteries": "batteries",
   "machines": "machines",
-  "salle-vide": "comp5",
+  "salle-vide": "comp7",
   "capsules": "capsules",
   "soute": "sas",
 };

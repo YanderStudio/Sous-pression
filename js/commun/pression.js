@@ -15,21 +15,26 @@ import { gsap } from "gsap";
 import { lireEtat, sauvegarderEtat } from "./etat.js";
 import { parametres } from "./parametres.js";
 import { afficherMessage } from "./message.js";
-import { fermerEnigme } from "./enigmes.js";
+import { fermerEnigme, enigmeOuverte } from "./enigmes.js";
+import { direVoix } from "./voix.js";
 import { effet, arreterAmbiancesContinues } from "./son.js";
 
 // ===== RÉGLAGES =====
 export const PRESSION = {
   duree: 7 * 60,               // secondes de jeu avant l'implosion (sans la fuite réparée : 7 min)
   profondeurDepart: 80,        // mètres, au début de la partie
-  profondeurEcrasement: 310,   // mètres : la coque cède
+  profondeurEcrasement: 200,   // mètres : la coque cède (Geoffrey le dit dans GEO-02 et GEO-24)
   danger: 0.75,                // au-delà, la jauge passe au rouge et clignote
-  // Ce que dit Geoffrey quand la jauge passe un seuil (une seule fois par partie)
+  // Ce que dit Geoffrey quand la jauge passe un seuil (une seule fois par partie) :
+  // [seuil de 0 à 1, texte, voix enregistrée (sons/voix/, facultatif)]
   alertes: [
     [0.5, "La coque grince… On continue de couler."],
     [0.75, "Les rivets claquent. Il faut se dépêcher."],
-    [0.9, "La coque ne tiendra plus longtemps !"],
+    [(180 - 80) / (200 - 80), "Cent quatre-vingts. Dix minutes, pas plus.", "GEO-23"], // à 180 m
   ],
+  // Relance (GEO-25) quand le joueur n'avance plus : secondes de jeu sans énigme réussie
+  // ni objet trouvé ou utilisé. Une seule fois, jusqu'au progrès suivant.
+  sansProgres: 60,
 };
 const SON_IMPLOSION = new URL("../../sons/effets/porte-metal.mp3", import.meta.url).href;
 // ====================
@@ -126,15 +131,38 @@ function afficher({ bonus = 0 } = {}) {
 
 function verifierAlertes() {
   const etat = lireEtat();
-  for (const [seuil, texte] of PRESSION.alertes) {
+  for (const [seuil, texte, voix] of PRESSION.alertes) {
     if (niveau() >= seuil && !etat.pression.alertes.includes(seuil)) {
       etat.pression.alertes.push(seuil);
       sauvegarderEtat(etat);
-      afficherMessage(texte);
+      if (voix) direVoix(voix, texte);
+      else afficherMessage(texte, { nom: "GEOFFREY" });
       if (!reduit()) gsap.fromTo(".salle", { x: -6 }, { x: 0, duration: 0.6, ease: "elastic.out(1, 0.2)" });
       return;
     }
   }
+}
+
+// ---------- Relance quand le joueur n'avance plus ----------
+
+// Ce qui compte comme un progrès : une énigme réussie, un objet trouvé ou utilisé
+const signatureProgres = (etat) =>
+  [Object.keys(etat.enigmes).length, etat.inventaire.length, etat.objetsUtilises.length].join("/");
+
+function verifierProgres() {
+  const etat = lireEtat();
+  const signature = signatureProgres(etat);
+  const progres = etat.pression.progres;
+  if (progres?.signature !== signature) {
+    etat.pression.progres = { signature, depuis: ecoule, dit: false };
+    sauvegarderEtat(etat);
+    return;
+  }
+  // pas pendant une énigme : le joueur est peut-être justement en train de chercher
+  if (progres.dit || enigmeOuverte() || ecoule - progres.depuis < PRESSION.sansProgres) return;
+  progres.dit = true;
+  sauvegarderEtat(etat);
+  direVoix("GEO-25", "Réfléchis, Geoffrey. Il y a forcément quelque chose.");
 }
 
 // ---------- Implosion ----------
@@ -166,18 +194,24 @@ function imploser() {
   etat.pression.ecoule = ecoule;
   sauvegarderEtat(etat);
   fermerEnigme();
+  // la boîte de dialogue reste visible par-dessus l'écran de fin (css/salle.css)
+  document.body.classList.add("fin-affichee");
+  direVoix("GEO-24", "Deux cents… Trop tard.");
 
   const flash = document.createElement("div");
   flash.className = "implosion-flash";
   document.body.append(flash);
   const fin = ecranImplosion();
   effet(SON_IMPLOSION, { volume: 1 });
+  // la salle en 3D s'écrase sur le joueur (js/commun/implosion-3d.js), en même temps que la secousse
+  document.dispatchEvent(new Event("implosion"));
 
   const tl = gsap.timeline({ onComplete: () => fin.querySelector("button").focus() });
   if (!reduit()) {
-    // La salle tremble de plus en plus fort, puis tout devient blanc
-    tl.to(".salle", { x: "random(-18, 18)", y: "random(-12, 12)", duration: 0.04, repeat: 30, repeatRefresh: true, ease: "none" })
-      .to(".salle", { scale: 0.92, filter: "brightness(2.5)", duration: 0.25, ease: "power4.in" }, "-=0.3");
+    // La salle tremble pendant que la coque se tord, puis tout devient blanc
+    // (durées calées sur IMPLOSION dans js/commun/implosion-3d.js : 1,1 s + 0,35 s)
+    tl.to(".salle", { x: "random(-18, 18)", y: "random(-12, 12)", duration: 0.04, repeat: 35, repeatRefresh: true, ease: "none" })
+      .to(".salle", { filter: "brightness(2.5)", duration: 0.25, ease: "power4.in" }, "-=0.25");
   }
   tl.to(flash, { autoAlpha: 1, duration: 0.08 })
     .add(() => arreterAmbiancesContinues())
@@ -208,6 +242,7 @@ setInterval(() => {
     sauvegarder();
     afficher();
     verifierAlertes();
+    verifierProgres();
   }
   if (niveau() >= 1) imploser();
 }, PAS * 1000);

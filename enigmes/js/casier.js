@@ -174,7 +174,7 @@ function tryOpen() {
 }
 function fail() {
   busy = true; rattle(); shakeT = performance.now();
-  dire("GEO-14", "Non. Qu'est-ce qui s'est arrêté, Pavel ?");
+  dire("TXT-06", "Non. Qu'est-ce qui s'est arrêté, Pavel ?");
   plusTard(700, () => {
     for (let i = 0; i < N; i++) { tgt[i] = Math.round(tgt[i] / 10) * 10; wheels[i].g.setAttribute("aria-valuenow", 0); }
     [0, 70, 140, 210].forEach((t) => plusTard(t, tick));

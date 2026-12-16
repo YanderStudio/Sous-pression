@@ -4,6 +4,7 @@ import { ouvrirEnigme, fermerEnigme } from "../commun/enigmes.js";
 import { afficherSceneSalle } from "../commun/scene-salle.js";
 import { ECLAIRAGE_SECOURS } from "../commun/eclairage-secours.js";
 import { reprendreAmbiances, arreterAmbianceContinue } from "../commun/son.js";
+import { direVoix } from "../commun/voix.js";
 import { tempsRestant } from "../commun/pression.js";
 
 // ===== SCÈNE 3D =====
@@ -91,6 +92,10 @@ function afficherFin({ direct = false } = {}) {
   fin.querySelector("button").addEventListener("click", () => {
     window.top.location.href = new URL("../index.html", location.href).href;
   });
+  // Les marins déjà évacués ouvrent la capsule (voix enregistrées, boîte de dialogue par-dessus l'écran)
+  document.body.classList.add("fin-affichee");
+  setTimeout(() => direVoix("SEC-01", "Il y a quelqu'un dedans ! Il est vivant !", { nom: "MARIN", duree: 1.5 }), 2000);
+  setTimeout(() => direVoix("SEC-02", "On t'avait porté disparu, camarade. Bienvenue à bord.", { nom: "MARIN", duree: 5 }), 6500);
   if (direct) fin.classList.add("visible", "direct"); // sans fondu
   document.body.append(fin);
   if (!direct) requestAnimationFrame(() => requestAnimationFrame(() => fin.classList.add("visible")));
